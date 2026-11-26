@@ -44,10 +44,77 @@
     if (!sliderEl || typeof Swiper === 'undefined') return;
 
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let transitionWatchdog = null;
 
-    new Swiper('.reviews-swiper', {
+    function armTransitionWatchdog(sw, duration) {
+      clearTimeout(transitionWatchdog);
+      if (!duration || duration <= 0) return;
+      transitionWatchdog = setTimeout(function () {
+        if (sw && !sw.destroyed && sw.animating) {
+          sw.transitionEnd(true);
+        }
+      }, duration + 80);
+    }
+
+    function goToSlideRealIndex(sw, targetIndex) {
+      if (!sw || sw.destroyed) return;
+      clearTimeout(transitionWatchdog);
+      if (sw.animating) {
+        sw.transitionEnd(false);
+      }
+
+      if (!sw.params.loop) {
+        sw.slideTo(targetIndex, sw.params.speed);
+        return;
+      }
+
+      const total = sw.slides.length;
+      if (sw.realIndex === targetIndex) return;
+
+      const spv = Math.ceil(Number(sw.params.slidesPerView) || 1);
+      let domIdx = sw.getSlideIndexByData(targetIndex);
+
+      if (total - domIdx < spv) {
+        const currentReal = sw.realIndex;
+        const forwardDist = (targetIndex - currentReal + total) % total;
+        const backwardDist = (currentReal - targetIndex + total) % total;
+        const direction = forwardDist <= backwardDist ? 'next' : 'prev';
+
+        sw.loopFix({
+          direction: direction,
+          slideTo: true,
+          activeSlideIndex: direction === 'next' ? domIdx + 1 : domIdx - total + 1,
+          slideRealIndex: direction === 'next' ? currentReal : undefined
+        });
+        domIdx = sw.getSlideIndexByData(targetIndex);
+      }
+
+      const maxSnap = sw.snapGrid.length - 1;
+      if (domIdx > maxSnap) {
+        const wrapper = sw.wrapperEl;
+        const shift = domIdx - maxSnap;
+        for (let k = 0; k < shift; k += 1) {
+          wrapper.appendChild(wrapper.firstElementChild);
+        }
+        sw.slides = Array.from(wrapper.children);
+        sw.updateSlides();
+        sw.updateSlidesClasses();
+
+        const currentDomIdx = sw.getSlideIndexByData(sw.realIndex);
+        if (currentDomIdx >= 0 && currentDomIdx <= maxSnap) {
+          sw.slideTo(currentDomIdx, 0, false, true);
+        }
+        domIdx = sw.getSlideIndexByData(targetIndex);
+      }
+
+      void sw.wrapperEl.offsetWidth;
+      sw.slideTo(domIdx, sw.params.speed, true, false);
+    }
+
+    const reviewsSwiper = new Swiper('.reviews-swiper', {
       loop: true,
-      speed: 600,
+      loopPreventsSliding: false,
+      speed: 450,
       spaceBetween: 24,
       grabCursor: true,
       watchOverflow: true,
@@ -89,8 +156,37 @@
           slidesPerView: 3,
           spaceBetween: 24
         }
+      },
+      on: {
+        setTransition: function (sw, duration) {
+          armTransitionWatchdog(sw, duration);
+        },
+        transitionEnd: function () {
+          clearTimeout(transitionWatchdog);
+        }
       }
     });
+
+    const paginationEl = document.querySelector('.reviews-pagination');
+    if (paginationEl) {
+      function handlePaginationActivate(event) {
+        const bullet = event.target.closest('.swiper-pagination-bullet');
+        if (!bullet) return;
+        const bullets = Array.from(paginationEl.querySelectorAll('.swiper-pagination-bullet'));
+        const idx = bullets.indexOf(bullet);
+        if (idx === -1) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        goToSlideRealIndex(reviewsSwiper, idx);
+      }
+
+      paginationEl.addEventListener('click', handlePaginationActivate, true);
+      paginationEl.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          handlePaginationActivate(event);
+        }
+      }, true);
+    }
   }
 
   /**
