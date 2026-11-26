@@ -6,6 +6,7 @@
   <!-- Метадані та SEO -->
   <title>LootRadar — Твій радар чесних знижок та роздач у Steam</title>
   <meta name="description" content="LootRadar — українська геймерська платформа-агрегатор знижок, історичних мінімумів та 100% безкоштовних роздач у Steam з аналітикою цін та живим ком'юніті.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
   
   <!-- Шрифти: Outfit та Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,6 +57,10 @@
       }
     }
   </script>
+  <!-- Стилі динамічних медіакомпонентів через CDN (Лабораторна робота № 10) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-surface-dark text-white font-body text-base leading-normal antialiased min-h-screen overflow-x-hidden">
@@ -87,7 +92,7 @@
         </a>
 
         <!-- Форма швидкого глобального пошуку -->
-        <form class="hidden md:flex items-center relative w-40 lg:w-52 xl:w-64 shrink-1 transition-all" role="search">
+        <form class="hidden md:flex items-center relative w-40 lg:w-32 xl:w-56 shrink-1 transition-all" role="search">
           <label for="global-search" class="sr-only">Пошук гри чи знижки на платформі LootRadar</label>
           <div class="relative w-full flex items-center">
             <img 
@@ -110,30 +115,35 @@
         </form>
 
         <!-- Головне меню навігації (Desktop) -->
-        <nav class="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0" aria-label="Головна навігація сайту">
-          <ul class="flex items-center gap-0.5 xl:gap-1 text-xs xl:text-sm font-medium">
+        <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0" aria-label="Головна навігація сайту">
+          <ul class="flex items-center gap-0.5 xl:gap-1 text-xs xl:text-sm font-medium whitespace-nowrap">
             <li>
-              <a href="#deals" class="h-10 px-2.5 xl:px-3 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+              <a href="#deals" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
                 <span aria-hidden="true">🔥</span> Знижки
               </a>
             </li>
             <li>
-              <a href="#feed" class="h-10 px-2.5 xl:px-3 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
-                <span aria-hidden="true">⚡</span> Стрічка
+              <a href="#gallery" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+                <span aria-hidden="true">🖼️</span> Галерея
               </a>
             </li>
             <li>
-              <a href="#why-us" class="h-10 px-2.5 xl:px-3 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+              <a href="#reviews" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+                <span aria-hidden="true">⭐</span> Відгуки
+              </a>
+            </li>
+            <li>
+              <a href="#why-us" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
                 <span aria-hidden="true">🛡️</span> Чому ми
               </a>
             </li>
             <li>
-              <a href="#feedback" class="h-10 px-2.5 xl:px-3 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
-                <span aria-hidden="true">💬</span> Зворотний зв'язок
+              <a href="#feedback" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+                <span aria-hidden="true">💬</span> Зв'язок
               </a>
             </li>
             <li>
-              <a href="#faq" class="h-10 px-2.5 xl:px-3 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
+              <a href="#faq" class="h-10 px-2 xl:px-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors inline-flex items-center gap-1">
                 <span aria-hidden="true">❓</span> FAQ
               </a>
             </li>
@@ -187,11 +197,11 @@
             <button 
               type="button" 
               onclick="openSteamLoginModal()"
-              class="inline-flex items-center justify-center h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-white bg-surface hover:bg-surface-hover border border-brand/50 hover:border-brand hover:scale-105 active:scale-95 hover:shadow-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0f12] rounded-lg transition-all duration-200 shadow-sm gap-2" 
+              class="inline-flex items-center justify-center h-10 px-3 xl:px-4 text-xs sm:text-sm font-semibold text-white bg-surface hover:bg-surface-hover border border-brand/50 hover:border-brand hover:scale-105 active:scale-95 hover:shadow-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0f12] rounded-lg transition-all duration-200 shadow-sm gap-2 whitespace-nowrap" 
               aria-label="Увійти в акаунт через Steam OpenID"
             >
               <i class="fa-brands fa-steam text-brand text-sm sm:text-base" aria-hidden="true"></i>
-              <span>Увійти через Steam</span>
+              <span>Увійти<span class="hidden xl:inline"> через Steam</span></span>
             </button>
           </li>
 
@@ -236,6 +246,16 @@
           <li>
             <a href="#feed" onclick="document.getElementById('mobile-nav').classList.add('hidden');" class="min-h-[44px] px-3.5 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand flex items-center gap-2.5 transition-colors">
               <span aria-hidden="true">⚡</span> Стрічка акцій Steam
+            </a>
+          </li>
+          <li>
+            <a href="#gallery" onclick="document.getElementById('mobile-nav').classList.add('hidden');" class="min-h-[44px] px-3.5 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand flex items-center gap-2.5 transition-colors">
+              <span aria-hidden="true">🖼️</span> Галерея хітів
+            </a>
+          </li>
+          <li>
+            <a href="#reviews" onclick="document.getElementById('mobile-nav').classList.add('hidden');" class="min-h-[44px] px-3.5 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand flex items-center gap-2.5 transition-colors">
+              <span aria-hidden="true">⭐</span> Відгуки спільноти
             </a>
           </li>
           <li>
@@ -314,9 +334,15 @@
             </div>
 
             <!-- Головний домінантний заголовок сторінки (H1) -->
-            <h1 id="hero-main-title" class="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold font-headings text-white leading-[1.12] tracking-tight mb-5">
+            <h1 id="hero-main-title" class="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold font-headings text-white leading-[1.12] tracking-tight mb-4">
               Твій радар чесних знижок та роздач у Steam
             </h1>
+
+            <!-- Динамічний ефект друкування тексту (Typed.js — Лабораторна робота № 10) -->
+            <p class="text-base sm:text-lg lg:text-xl font-headings font-bold text-brand min-h-[1.75rem] sm:min-h-[2rem] mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-satellite-dish text-sm shrink-0" aria-hidden="true"></i>
+              <span><span id="typed-text">Історичні мінімуми без фейкових націнок.</span></span>
+            </p>
 
             <!-- Підзаголовок цінності продукту -->
             <p class="text-base sm:text-lg lg:text-xl text-muted leading-relaxed mb-8 max-w-xl">
@@ -761,9 +787,14 @@
             </article>
 
           </div>
+        </div>
+      </section>
 
-          <!-- СТРІЧКА ЗНИЖОК STEAM (Live Feed Rows) -->
-          <section id="feed" class="scroll-mt-24 mt-14 pt-10 border-t border-subtle" aria-labelledby="feed-heading">
+      <!-- ====================================================================
+           СЕКЦІЯ 4: ЖИВА СТРІЧКА АКЦІЙ STEAM (Live Feed Rows)
+           ==================================================================== -->
+      <section id="feed" class="scroll-mt-24 py-12 lg:py-14 border-b border-subtle" aria-labelledby="feed-heading">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <header class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 id="feed-heading" class="text-xl sm:text-2xl font-bold font-headings text-white">Жива стрічка акцій Steam</h2>
@@ -909,13 +940,11 @@
                 <span>Завантажити більше пропозицій</span>
               </button>
             </div>
-          </section>
-
         </div>
       </section>
 
       <!-- ====================================================================
-           СЕКЦІЯ 4: ЧОМУ ОБИРАЮТЬ НАС (Benefits / Why Us — 3 Cards)
+           СЕКЦІЯ 5: ЧОМУ ОБИРАЮТЬ НАС (Benefits / Why Us — 3 Cards)
            ==================================================================== -->
       <section id="why-us" class="scroll-mt-24 py-16 sm:py-20 border-b border-subtle" aria-labelledby="benefits-heading">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1010,7 +1039,511 @@
       </section>
 
       <!-- ====================================================================
-           СЕКЦІЯ 5: ЧАСТІ ЗАПИТАННЯ (FAQ Section — Accessible Accordion)
+           СЕКЦІЯ 6: ГАЛЕРЕЯ ІГРОВИХ ХІТІВ (Fancybox v5 — Лабораторна робота № 10)
+           ==================================================================== -->
+      <section id="gallery" class="scroll-mt-36 py-16 sm:py-20 border-b border-subtle" aria-labelledby="gallery-heading">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <header class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-xs font-semibold text-brand mb-3">
+                <i class="fa-solid fa-images text-brand" aria-hidden="true"></i> Візуальна добірка
+              </div>
+              <h2 id="gallery-heading" class="text-2xl sm:text-3xl lg:text-4xl font-bold font-headings text-white">
+                Галерея хітів зі знижками
+              </h2>
+              <p class="text-sm md:text-base text-muted mt-1.5">
+                Натисніть на будь-який постер, щоб відкрити інтерактивний перегляд альбому із зумом та слайдшоу.
+              </p>
+            </div>
+            <span class="text-xs text-slate-400 self-start sm:self-auto flex items-center gap-1.5 bg-surface px-3 py-1.5 rounded-lg border border-subtle">
+              <i class="fa-solid fa-magnifying-glass-plus text-brand" aria-hidden="true"></i>
+              6 тайтлів у галереї
+            </span>
+          </header>
+
+          <!-- Адаптивна сітка галереї (CSS Grid + Fancybox v5) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Елемент 1: The Witcher 3: Wild Hunt -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/witcher3.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="The Witcher 3: Wild Hunt — знижка -80% (159 ₴ замість 799 ₴) · Історичний мінімум у Steam"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер The Witcher 3: Wild Hunt у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/witcher3.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/witcher3.jpg"
+                    alt="Постер гри The Witcher 3: Wild Hunt"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-80%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">The Witcher 3: Wild Hunt</h3>
+                  <p class="text-xs text-muted truncate">CD PROJEKT RED · RPG / Open World</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">799 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">159 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Елемент 2: Red Dead Redemption 2 -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/rdr2.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="Red Dead Redemption 2 — знижка -60% (599 ₴ замість 1,499 ₴) · Верифікований Historical Low"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер Red Dead Redemption 2 у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/rdr2.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/rdr2.jpg"
+                    alt="Постер гри Red Dead Redemption 2"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-60%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">Red Dead Redemption 2</h3>
+                  <p class="text-xs text-muted truncate">Rockstar Games · Open World</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">1,499 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">599 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Елемент 3: Portal 2 -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/portal2.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="Portal 2 — знижка -90% (23 ₴ замість 229 ₴) · Легендарний хіт Valve, Steam Deck Verified"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер Portal 2 у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/portal2.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/portal2.jpg"
+                    alt="Постер гри Portal 2"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-90%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">Portal 2</h3>
+                  <p class="text-xs text-muted truncate">Valve · Puzzle / Sci-Fi</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">229 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">23 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Елемент 4: Hogwarts Legacy -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/hogwarts.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="Hogwarts Legacy — знижка -70% (479 ₴ замість 1,599 ₴) · Steam Deck Verified"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер Hogwarts Legacy у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/hogwarts.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/hogwarts.jpg"
+                    alt="Постер гри Hogwarts Legacy"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-70%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">Hogwarts Legacy</h3>
+                  <p class="text-xs text-muted truncate">Avalanche Software · RPG / Fantasy</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">1,599 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">479 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Елемент 5: Cyberpunk 2077 -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/cyberpunk.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="Cyberpunk 2077 — знижка -60% (479 ₴ замість 1,199 ₴) · Історичний мінімум у Найт-Сіті"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер Cyberpunk 2077 у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/cyberpunk.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/cyberpunk.jpg"
+                    alt="Постер гри Cyberpunk 2077"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-60%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">Cyberpunk 2077</h3>
+                  <p class="text-xs text-muted truncate">CD PROJEKT RED · Action RPG</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">1,199 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">479 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Елемент 6: S.T.A.L.K.E.R. 2: Heart of Chornobyl -->
+            <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
+              <a
+                href="assets/images/games/stalker2.jpg"
+                data-fancybox="lootradar-gallery"
+                data-caption="S.T.A.L.K.E.R. 2: Heart of Chornobyl — знижка -15% (1,444 ₴ замість 1,699 ₴) · Українське озвучення"
+                class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Відкрити постер S.T.A.L.K.E.R. 2: Heart of Chornobyl у повноекранній галереї"
+              >
+                <picture>
+                  <source srcset="assets/images/games/stalker2.webp" type="image/webp">
+                  <img
+                    src="assets/images/games/stalker2.jpg"
+                    alt="Постер гри S.T.A.L.K.E.R. 2: Heart of Chornobyl"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    width="460"
+                    height="215"
+                    loading="lazy"
+                  >
+                </picture>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-15%</span>
+                <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
+                  <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                  </span>
+                </span>
+              </a>
+              <figcaption class="p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-brand transition-colors truncate">S.T.A.L.K.E.R. 2</h3>
+                  <p class="text-xs text-muted truncate">GSC Game World · FPS / Survival</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <del class="block text-[11px] text-slate-400">1,699 ₴</del>
+                  <strong class="text-sm sm:text-base font-extrabold text-brand">1,444 ₴</strong>
+                </div>
+              </figcaption>
+            </figure>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           СЕКЦІЯ 7: ВІДГУКИ ТА ОЦІНКИ СПІЛЬНОТИ (Swiper.js v11 — Лабораторна робота № 10)
+           ==================================================================== -->
+      <section id="reviews" class="scroll-mt-36 py-16 sm:py-20 border-b border-subtle" aria-labelledby="reviews-heading">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <header class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-xs font-semibold text-brand mb-3">
+                <i class="fa-solid fa-star text-brand" aria-hidden="true"></i> Жива спільнота
+              </div>
+              <h2 id="reviews-heading" class="text-2xl sm:text-3xl lg:text-4xl font-bold font-headings text-white">
+                Відгуки та оцінки гравців
+              </h2>
+              <p class="text-sm md:text-base text-muted mt-1.5">
+                Реальний досвід українських геймерів щодо знижок, сповіщень та верифікації Historical Low.
+              </p>
+            </div>
+
+            <!-- Стрілки навігації слайдера Swiper.js -->
+            <div class="flex items-center gap-2.5 self-start sm:self-auto" aria-label="Керування слайдером відгуків">
+              <button
+                type="button"
+                class="reviews-button-prev w-11 h-11 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Попередній відгук"
+              >
+                <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="reviews-button-next w-11 h-11 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                aria-label="Наступний відгук"
+              >
+                <i class="fa-solid fa-chevron-right text-sm" aria-hidden="true"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- Офіційна розмітка слайдера Swiper.js v11 -->
+          <div class="swiper reviews-swiper">
+            <div class="swiper-wrapper">
+
+              <!-- Слайд 1 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      Cyberpunk 2077 · -60%
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Ловив Cyberpunk 2077 пів року — Telegram-алерт спрацював за хвилину після старту акції. Забрав за 479 ₴ і одразу перевірив, що це справжній історичний мінімум без націнки.»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">ОМ</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Олександр Мельник</h3>
+                      <p class="text-xs text-muted truncate">Steam Lvl 62 · RPG-ентузіаст</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/cyberpunk.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+              <!-- Слайд 2 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      Witcher 3 · -80%
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Найзручніша функція — синхронізація Steam Wishlist в один клік. Купила повне видання The Witcher 3 за 159 ₴ та заощадила понад 2 500 ₴ за один сезонний розпродаж.»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">АК</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Анна Ковальчук</h3>
+                      <p class="text-xs text-muted truncate">Колекціонерка · 290+ ігор</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/witcher3.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+              <!-- Слайд 3 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      Hollow Knight · -70%
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Граю переважно на Steam Deck, тому фільтр Steam Deck Verified — справжній мастхев. За кілька секунд знайшов Hollow Knight та Hades II за чудовими цінами у гривнях.»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">ДВ</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Дмитро Величко</h3>
+                      <p class="text-xs text-muted truncate">Steam Deck OLED User</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/hollowknight.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+              <!-- Слайд 4 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      ELDEN RING · -50%
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Дуже подобається детектор фейкових знижок: бачу реальну динаміку ціни, а не просто красивий зелений бейдж. Взяла Elden Ring на чесних -50% без переплат.»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">ІП</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Ірина Поліщук</h3>
+                      <p class="text-xs text-muted truncate">Souls-like стрімерка</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/eldenring.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+              <!-- Слайд 5 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      Portal 2 · -90%
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Завдяки сповіщенням про безкоштовні роздачі та акції до 50 ₴ вже поповнив бібліотеку на 14 хітів. Portal 2 за 23 ₴ для коопу з друзями — просто знахідка!»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">МТ</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Максим Ткаченко</h3>
+                      <p class="text-xs text-muted truncate">Мисливець за роздачами</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/portal2.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+              <!-- Слайд 6 -->
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                      <i class="fa-solid fa-star" aria-hidden="true"></i>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand/10 text-brand border border-brand/25">
+                      S.T.A.L.K.E.R. 2 · UA
+                    </span>
+                  </div>
+                  <blockquote class="text-sm text-slate-200 leading-relaxed mb-6">
+                    «Класний український інтерфейс і позначки локалізації одразу на картках. Зручно відстежувати знижки на вітчизняні тайтли на кшталт S.T.A.L.K.E.R. 2 без зайвого шуму.»
+                  </blockquote>
+                </div>
+                <footer class="flex items-center justify-between gap-3 pt-4 border-t border-subtle">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-full bg-brand/15 border border-brand/40 text-brand font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">СБ</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white truncate">Софія Бондар</h3>
+                      <p class="text-xs text-muted truncate">Авторка ігрових оглядів</p>
+                    </div>
+                  </div>
+                  <img src="assets/images/games/stalker2.webp" alt="" class="w-12 h-7 rounded object-cover border border-subtle shrink-0" width="48" height="28" loading="lazy" aria-hidden="true">
+                </footer>
+              </article>
+
+            </div>
+          </div>
+
+          <!-- Пагінація Swiper.js -->
+          <div class="mt-8 flex items-center justify-center">
+            <div class="swiper-pagination reviews-pagination" aria-label="Індикатори слайдів відгуків"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           СЕКЦІЯ 8: ЧАСТІ ЗАПИТАННЯ (FAQ Section — Accessible Accordion)
            ==================================================================== -->
       <section id="faq" class="scroll-mt-24 py-16 sm:py-20 border-b border-subtle" aria-labelledby="faq-heading">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1048,13 +1581,13 @@
               </div>
             </details>
 
-            
+            <!-- Запитання 2: Частота оновлення цін -->
             <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-solid fa-clock text-brand text-lg shrink-0" aria-hidden="true"></i>
-                  Як часто оновлюються ціни та знижки у каталозі? 
-                </span>       
+                  Як часто оновлюються ціни та знижки у каталозі?
+                </span>
                 <span class="w-8 h-8 rounded-lg bg-surface-elevated border border-subtle flex items-center justify-center shrink-0 group-open:rotate-180 transition-transform duration-200 text-brand">
                   <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                 </span>
@@ -1126,7 +1659,7 @@
       </section>
 
       <!-- ====================================================================
-           СЕКЦІЯ 6: ЗВОРОТНИЙ ЗВ'ЯЗОК ТА ПІДТРИМКА (Feedback & Validation Form)
+           СЕКЦІЯ 9: ЗВОРОТНИЙ ЗВ'ЯЗОК ТА ПІДТРИМКА (Feedback & Validation Form)
            Лабораторна робота № 9: Адаптивні форми зворотного зв'язку
            ==================================================================== -->
       <section id="feedback" class="scroll-mt-24 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-subtle" aria-labelledby="feedback-heading">
@@ -1429,6 +1962,12 @@
                 <a href="#feed" class="hover:text-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded transition-colors min-h-[44px] inline-flex items-center">Стрічка акцій Steam</a>
               </li>
               <li>
+                <a href="#gallery" class="hover:text-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded transition-colors min-h-[44px] inline-flex items-center">Галерея ігрових хітів</a>
+              </li>
+              <li>
+                <a href="#reviews" class="hover:text-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded transition-colors min-h-[44px] inline-flex items-center">Відгуки спільноти</a>
+              </li>
+              <li>
                 <a href="account.html#wishlist" class="hover:text-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded transition-colors min-h-[44px] inline-flex items-center">Мій Steam Wishlist</a>
               </li>
               <li>
@@ -1474,7 +2013,7 @@
                 <a href="https://steamcommunity.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Офіційна група гравців у Steam">
                   <i class="fa-brands fa-steam" aria-hidden="true"></i>
                 </a>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Репозиторій проєкту на GitHub">
+                <a href="https://github.com/YuraPlayasd/LootRadar" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Репозиторій проєкту на GitHub">
                   <i class="fa-brands fa-github" aria-hidden="true"></i>
                 </a>
               </div>
@@ -1512,7 +2051,7 @@
   <!-- ======================================================================
        МОДАЛЬНЕ ВІКНО АВТОРИЗАЦІЇ STEAM OPENID 2.0 (Заглушка-акаунт)
        ====================================================================== -->
-  <dialog id="steam-login-modal" class="fixed inset-0 z-[100] m-auto p-0 bg-transparent backdrop:bg-black/80 backdrop:backdrop-blur-sm max-w-lg w-[92%] rounded-2xl border border-subtle bg-surface-elevated text-white shadow-2xl focus:outline-none" aria-labelledby="modal-steam-title" aria-modal="true">
+  <dialog id="steam-login-modal" class="fixed inset-0 z-[100] m-auto p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm max-w-lg w-[92%] rounded-2xl border border-subtle bg-surface-elevated text-white shadow-2xl focus:outline-none" aria-labelledby="modal-steam-title" aria-modal="true">
     <div class="p-6 sm:p-8">
       <!-- Заголовок і кнопка закриття -->
       <div class="flex items-center justify-between pb-4 border-b border-subtle mb-5">
@@ -1968,11 +2507,11 @@
           <button 
             type="button" 
             onclick="openSteamLoginModal()"
-            class="inline-flex items-center justify-center h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-white bg-surface hover:bg-surface-hover border border-brand/50 hover:border-brand hover:scale-105 active:scale-95 hover:shadow-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0f12] rounded-lg transition-all duration-200 shadow-sm gap-2" 
+            class="inline-flex items-center justify-center h-10 px-3 xl:px-4 text-xs sm:text-sm font-semibold text-white bg-surface hover:bg-surface-hover border border-brand/50 hover:border-brand hover:scale-105 active:scale-95 hover:shadow-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0f12] rounded-lg transition-all duration-200 shadow-sm gap-2 whitespace-nowrap" 
             aria-label="Увійти в акаунт через Steam OpenID"
           >
             <i class="fa-brands fa-steam text-brand text-sm sm:text-base" aria-hidden="true"></i>
-            <span>Увійти через Steam</span>
+            <span>Увійти<span class="hidden xl:inline"> через Steam</span></span>
           </button>
         `;
       }
@@ -2028,6 +2567,14 @@
 
   <!-- Скрипт валідації адаптивної форми зворотного зв'язку (Лабораторна робота № 9) -->
   <script src="assets/js/validation.js" defer></script>
+
+  <!-- JS-бібліотеки динамічних медіакомпонентів через CDN (Vanilla JS — Лабораторна робота № 10) -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+
+  <!-- Ініціалізація та конфігурація Swiper.js, Fancybox v5 та Typed.js -->
+  <script src="assets/js/media-plugins.js"></script>
 
 </body>
 </html>

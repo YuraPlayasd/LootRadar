@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Особистий кабінет Steam & Wishlist — LootRadar</title>
   <meta name="description" content="Особистий кабінет гравця LootRadar. Синхронізований Steam Wishlist, управління персональними сповіщеннями про знижки та історичні мінімуми через Valve OpenID 2.0.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
 
   <!-- Шрифти: Outfit та Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,13 +277,13 @@
 
               <!-- Швидкі фільтри Wishlist -->
               <div class="flex items-center flex-wrap gap-1.5 bg-surface p-1.5 rounded-xl border border-subtle text-xs font-medium self-start md:self-auto">
-                <button type="button" onclick="filterWishlist('all')" class="wl-filter-btn px-3 py-1.5 rounded-lg bg-brand text-black font-bold transition-all">
+                <button type="button" onclick="filterWishlist('all', this)" class="wl-filter-btn px-3 py-1.5 rounded-lg bg-brand text-black font-bold transition-all">
                   Всі (<span id="count-filter-all">3</span>)
                 </button>
-                <button type="button" onclick="filterWishlist('historical-low')" class="wl-filter-btn px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface-hover transition-all">
+                <button type="button" onclick="filterWishlist('historical-low', this)" class="wl-filter-btn px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface-hover transition-all">
                   Історичні мінімуми
                 </button>
-                <button type="button" onclick="filterWishlist('high-discount')" class="wl-filter-btn px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface-hover transition-all">
+                <button type="button" onclick="filterWishlist('high-discount', this)" class="wl-filter-btn px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-surface-hover transition-all">
                   Знижка ≥ 50%
                 </button>
               </div>
@@ -317,10 +318,10 @@
           <section class="rounded-2xl bg-surface border border-subtle p-6 sm:p-8" aria-labelledby="alerts-settings-heading">
             <header class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 id="alerts-settings-heading" class="text-xl font-bold font-headings text-white flex items-center gap-2">
+                <h2 id="alerts-settings-heading" class="text-xl font-bold font-headings text-white flex items-center gap-2">
                   <i class="fa-solid fa-bell text-brand" aria-hidden="true"></i>
                   <span>Налаштування розумних сповіщень</span>
-                </h3>
+                </h2>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">
                   Обирай, коли і куди надсилати сигнали про вигідні ціни
                 </p>
@@ -766,14 +767,16 @@
     /**
      * Фільтрація Wishlist
      */
-    function filterWishlist(filter) {
+    function filterWishlist(filter, btnEl) {
       currentFilter = filter;
       document.querySelectorAll('.wl-filter-btn').forEach(btn => {
         btn.classList.remove('bg-brand', 'text-black', 'font-bold');
         btn.classList.add('text-slate-300');
       });
-      event.target.classList.add('bg-brand', 'text-black', 'font-bold');
-      event.target.classList.remove('text-slate-300');
+      if (btnEl) {
+        btnEl.classList.add('bg-brand', 'text-black', 'font-bold');
+        btnEl.classList.remove('text-slate-300');
+      }
       updateWishlistDisplay();
     }
 

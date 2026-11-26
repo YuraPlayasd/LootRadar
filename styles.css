@@ -64,32 +64,30 @@
 }
 
 /* ==========================================================================
-   2. Фоновий градієнтний оверлей банера Hero
-   5-точковий градієнт для плавного злиття банера з фоном
+   2. Семантичні класи дизайн-системи LootRadar (Design Token Utilities)
    ========================================================================== */
-.hero-bg-art {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  display: block;
+.bg-surface {
+  background-color: var(--color-surface);
 }
 
-.hero-bg-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--color-background-elevated) 0%,
-    var(--color-background-elevated) 20%,
-    rgba(18, 21, 27, 0.96) 42%,
-    rgba(18, 21, 27, 0.55) 75%,
-    rgba(18, 21, 27, 0.1) 100%
-  );
+.bg-surface-hover:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.bg-surface-elevated {
+  background-color: var(--color-surface-elevated);
+}
+
+.bg-surface-dark {
+  background-color: var(--color-surface-dark);
+}
+
+.border-subtle {
+  border-color: var(--color-border-subtle);
+}
+
+.text-muted {
+  color: var(--color-text-secondary);
 }
 
 /* ==========================================================================
@@ -146,35 +144,6 @@ input[type="range"]::-moz-range-thumb:hover {
   background: var(--color-primary-hover);
 }
 
-
-
-/* ==========================================================================
-   2. Семантичні класи дизайн-системи LootRadar (Design Token Utilities)
-   ========================================================================== */
-.bg-surface {
-  background-color: var(--color-surface);
-}
-
-.bg-surface-hover:hover {
-  background-color: var(--color-surface-hover);
-}
-
-.bg-surface-elevated {
-  background-color: var(--color-surface-elevated);
-}
-
-.bg-surface-dark {
-  background-color: var(--color-surface-dark);
-}
-
-.border-subtle {
-  border-color: var(--color-border-subtle);
-}
-
-.text-muted {
-  color: var(--color-text-secondary);
-}
-
 /* ==========================================================================
    4. Темна стилізація нативного автозаповнення браузера та детектор подій
    ========================================================================== */
@@ -205,4 +174,80 @@ input[type="range"]::-moz-range-thumb:hover {
 #feedbackForm textarea:not(:-webkit-autofill) {
   animation-name: onAutoFillCancel;
   animation-duration: 0.01s;
+}
+
+/* ==========================================================================
+   5. Динамічні медіакомпоненти (Swiper.js v11, Fancybox v5, Typed.js)
+   ========================================================================== */
+/* Запобігання FOUC до ініціалізації Swiper.js */
+.reviews-swiper {
+  overflow: hidden;
+}
+
+.reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Однакова висота карток-слайдів у ряду */
+.reviews-swiper .swiper-slide {
+  height: auto;
+}
+
+/* Кастомна пагінація Swiper у брендових кольорах LootRadar */
+.reviews-pagination.swiper-pagination-bullets {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+}
+
+.reviews-pagination .swiper-pagination-bullet {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: 0;
+  background-color: var(--color-border);
+  opacity: 0.55;
+  border-radius: 9999px;
+  transition: width 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+}
+
+.reviews-pagination .swiper-pagination-bullet-active {
+  width: 1.75rem;
+  background-color: var(--color-primary);
+  opacity: 1;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+/* Кастомний курсор ефекту друку Typed.js */
+.typed-cursor {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Темна тема оверлею Fancybox v5 у стилі LootRadar */
+.fancybox__container {
+  --fancybox-bg: rgba(13, 15, 18, 0.94);
+  --fancybox-accent-color: #00c853;
+}
+
+.fancybox__caption {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: #f8fafc;
 }
