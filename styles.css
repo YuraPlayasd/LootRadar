@@ -251,3 +251,24 @@ input[type="range"]::-moz-range-thumb:hover {
   font-size: 0.9375rem;
   color: #f8fafc;
 }
+
+/* ==========================================================================
+   6. Ізольовані стилі інтерактивного віджета калькулятора (ЛР № 11)
+   ========================================================================== */
+.lr-calc-widget {
+  isolation: isolate;
+}
+
+.lr-calc-widget input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-calc-widget .lr-calc-bar-fill {
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lr-calc-widget .lr-calc-bar-fill {
+    transition: none;
+  }
+}

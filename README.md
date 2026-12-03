@@ -24,10 +24,15 @@ LootRadar/
 │   ├── images/                  # Зображення ігор, логотип та фон банера
 │   ├── js/
 │   │   ├── media-plugins.js     # Ініціалізація та конфігурація Swiper.js, Fancybox v5 та Typed.js
-│   │   └── validation.js        # Модульна клієнтська валідація форми зворотного зв'язку
+│   │   ├── validation.js        # Модульна клієнтська валідація форми зворотного зв'язку
+│   │   └── widget.js            # Інтерактивний віджет калькулятора бюджету Steam Sale (ЛР № 11)
 │   └── video/                   # Відеоматеріали
 └── README.md
 ```
+
+## Інтерактивний віджет та обробка Edge Cases (ЛР № 11)
+
+- **Калькулятор бюджету та економії Steam Sale (`#savings-calculator` + `assets/js/widget.js`)** — автономний Vanilla JS-модуль (IIFE + `data-lr-calculator` для ізоляції та підтримки кількох екземплярів) із 7 параметрами (`#calc-games-count`, `#calc-avg-price`, `#calc-sale-tier`, `#calc-extra-discount`, `#calc-opt-alerts`, `#calc-opt-dlc`, `#calc-opt-commission`), миттєвим перерахунком на подіях `input`/`change` та трирівневим захисним програмуванням (HTML5 `min/max/required` + JS-валідація/нормалізація проти `NaN`, `Infinity`, `0`, від'ємних, дробових і надвеликих чисел, підміни `<select>` та Double-Clicking + XSS-безпечний рендеринг через `.textContent`).
 
 ## Динамічні медіакомпоненти (ЛР № 10)
 
