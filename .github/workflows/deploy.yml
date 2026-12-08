@@ -1,0 +1,52 @@
+name: CI/CD Production Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    name: Validate & Deploy to Vercel
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate Project Structure & JS Syntax
+        run: |
+          for file in index.html account.html styles.css robots.txt sitemap.xml vercel.json assets/css/tailwind.min.css assets/js/validation.min.js assets/js/media-plugins.min.js assets/js/widget.min.js; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required release artifact: $file"
+              exit 1
+            fi
+          done
+          node --check assets/js/validation.js
+          node --check assets/js/validation.min.js
+          node --check assets/js/media-plugins.js
+          node --check assets/js/media-plugins.min.js
+          node --check assets/js/widget.js
+          node --check assets/js/widget.min.js
+          echo "All project artifacts and JS modules passed validation."
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel Environment Information
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project Artifacts
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy Project Artifacts to Vercel
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
