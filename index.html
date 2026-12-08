@@ -1144,7 +1144,7 @@
               Калькулятор бюджету та економії Steam
             </h2>
             <p class="text-sm md:text-base text-muted leading-relaxed">
-              Вводьте назви ігор із локальної бази Steam або авторизуйтеся для автоматичного підтягування Wishlist, налаштуйте власну поправку на обмін валют та отримайте діапазон цін на обраний розпродаж.
+              Додавайте ігри, окремі DLC, видання чи Steam-бандли з локальної бази або підтягуйте свій Wishlist після входу, обирайте конкретний сезонний розпродаж, поправку на обмін валют та за потреби вмикайте прогноз падіння ціни.
             </p>
           </header>
 
@@ -1173,7 +1173,7 @@
                       </span>
                     </div>
                     <p id="calc-db-count" data-calc-db-count class="text-xs text-slate-400 mt-1">
-                      У локальній базі Steam: 271 гра з діапазонами цін
+                      У базі Steam: 381 позиція (ігри, видання, DLC, бандли)
                     </p>
                   </div>
 
@@ -1217,7 +1217,7 @@
                           aria-expanded="false"
                           aria-controls="calc-suggestions"
                           aria-autocomplete="list"
-                          placeholder="Наприклад: Cyberpunk, Відьмак 3, Elden Ring, Hades..."
+                          placeholder="Наприклад: Cyberpunk, Відьмак 3, Phantom Liberty, Valve Complete..."
                           class="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 bg-surface-dark hover:bg-surface-hover text-white text-sm placeholder-slate-400 rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-colors"
                         >
                       </div>
@@ -1339,11 +1339,11 @@
                 <!-- Блок параметрів та чекбоксів -->
                 <form data-calc-form novalidate class="rounded-2xl bg-surface border border-subtle p-4 sm:p-5 space-y-4" aria-label="Параметри розрахунку бюджету Steam Sale">
 
-                  <!-- 1. Тип розпродажу Steam -->
+                  <!-- 1. Тип розпродажу Steam (5 реальних розпродажів, без Historical Low) -->
                   <div class="flex flex-col">
                     <label for="calc-sale-tier" class="text-xs sm:text-sm font-semibold text-white mb-2 flex flex-wrap items-center justify-between gap-x-2">
-                      <span>Тип розпродажу Steam</span>
-                      <span class="text-[11px] font-normal text-slate-400">визначає діапазон цін кожної гри</span>
+                      <span>Розпродаж Steam</span>
+                      <span class="text-[11px] font-normal text-slate-400">окремий діапазон цін для кожного сезону</span>
                     </label>
                     <select
                       id="calc-sale-tier"
@@ -1352,8 +1352,10 @@
                       class="w-full min-h-[46px] px-4 py-2.5 bg-surface-dark hover:bg-surface-hover text-white text-sm rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-colors cursor-pointer"
                     >
                       <option value="weekly">Тижневий / тематичний розпродаж Steam</option>
-                      <option value="seasonal" selected>Великий сезонний Steam Sale (Summer / Winter)</option>
-                      <option value="historical">Історичний мінімум (Historical Low)</option>
+                      <option value="spring">Весняний розпродаж (Steam Spring Sale)</option>
+                      <option value="summer" selected>Літній розпродаж (Steam Summer Sale)</option>
+                      <option value="autumn">Осінній розпродаж (Steam Autumn Sale)</option>
+                      <option value="winter">Зимовий розпродаж (Steam Winter Sale)</option>
                     </select>
                   </div>
 
@@ -1403,74 +1405,38 @@
                     </p>
                   </div>
 
-                  <!-- 3. Додатковий бонус (бандли / кешбек) -->
-                  <div class="p-3.5 rounded-xl bg-surface-dark border border-subtle space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <label for="calc-extra-discount" class="text-xs sm:text-sm font-semibold text-white">
-                        Додатковий бонус (Steam-бандли / кешбек)
-                      </label>
-                      <span id="calc-extra-discount-value" data-calc-extra-value class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-brand/15 border border-brand/30 text-xs font-bold text-brand tabular-nums">
-                        0%
+                  <!-- 3. Тренд падіння ціни на наступні однакові за типом розпродажі -->
+                  <div class="space-y-2.5">
+                    <label for="calc-opt-decay" class="lr-toggle-card relative flex items-center gap-3 min-h-[54px] p-3.5 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        id="calc-opt-decay"
+                        name="calcOptDecay"
+                        data-calc-decay
+                        class="peer sr-only"
+                      >
+                      <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                        <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
                       </span>
-                    </div>
-                    <input
-                      type="range"
-                      id="calc-extra-discount"
-                      name="calcExtraDiscount"
-                      data-calc-extra
-                      min="0"
-                      max="15"
-                      step="1"
-                      value="0"
-                      aria-label="Додатковий відсоток знижки за бандли або кешбек від 0 до 15 відсотків"
-                      class="w-full h-2 bg-surface rounded-lg appearance-none cursor-pointer accent-[#00c853] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-                    >
-                    <div class="flex justify-between text-[11px] text-slate-400 tabular-nums">
-                      <span>0%</span>
-                      <span>+5%</span>
-                      <span>+10%</span>
-                      <span>+15%</span>
+                      <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
+                        <span class="text-slate-200 font-medium">Прогноз падіння ціни на наступний такий самий розпродаж</span>
+                        <span id="calc-decay-hint" data-calc-decay-hint class="text-xs font-semibold text-sky-300">лише для ігор із трендом</span>
+                      </span>
+                    </label>
+
+                    <div id="calc-decay-cycles-row" data-calc-decay-cycles-row class="hidden p-3.5 rounded-xl bg-surface-dark border border-sky-400/35 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-200">Горизонт прогнозу за типом розпродажу:</span>
+                        <div class="flex items-center gap-1.5" role="group" aria-label="Кількість майбутніх циклів розпродажу">
+                          <button type="button" data-calc-decay-cycles="1" aria-pressed="true" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold border border-brand bg-brand/15 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">+1 цикл</button>
+                          <button type="button" data-calc-decay-cycles="2" aria-pressed="false" class="min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">+2 цикли</button>
+                        </div>
+                      </div>
+                      <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Зниження прогнозується <strong class="text-slate-200">виключно</strong> для ігор, у яких в базі зафіксовано прапорець падіння ціни від розпродажу до розпродажу. Решта ігор залишаються без змін.
+                      </p>
                     </div>
                   </div>
-
-                  <!-- 4. Повноблокові чекбокси додаткових параметрів (без знижки за алерти) -->
-                  <fieldset class="space-y-2.5">
-                    <legend class="text-xs sm:text-sm font-semibold text-white mb-2">Додаткові опції розрахунку</legend>
-
-                    <label for="calc-opt-dlc" class="lr-toggle-card relative flex items-center gap-3 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        id="calc-opt-dlc"
-                        name="calcOptDlc"
-                        data-calc-dlc
-                        class="peer sr-only"
-                      >
-                      <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
-                        <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
-                      </span>
-                      <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
-                        <span class="text-slate-200 font-medium">Включити Deluxe-видання / DLC-контент</span>
-                        <span id="calc-dlc-hint" data-calc-dlc-hint class="text-xs font-semibold text-slate-300">за цінами бази</span>
-                      </span>
-                    </label>
-
-                    <label for="calc-opt-round" class="lr-toggle-card relative flex items-center gap-3 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        id="calc-opt-round"
-                        name="calcOptRound"
-                        data-calc-round
-                        class="peer sr-only"
-                      >
-                      <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
-                        <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
-                      </span>
-                      <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
-                        <span class="text-slate-200 font-medium">Резерв поповнення Steam-гаманця</span>
-                        <span class="text-xs font-semibold text-slate-300">кратність 50 ₴</span>
-                      </span>
-                    </label>
-                  </fieldset>
 
                 </form>
 

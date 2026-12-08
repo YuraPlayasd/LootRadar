@@ -1,8 +1,9 @@
 /**
  * LootRadar — Інтерактивний віджет «Планувальник бюджету Steam Sale»
- * Самостійна робота: текстовий пошук по локальній базі 270+ ігор, автопідтягування
- * Steam Wishlist після входу в акаунт, діапазони цін за типами розпродажів,
- * власна поправка на обмін валют та копіювання прогнозу.
+ * Самостійна робота: локальна база 380+ позицій Steam (ігри, видання, DLC, бандли),
+ * 5 окремих типів розпродажів (Тижневий, Весняний, Літній, Осінній, Зимовий),
+ * автопідтягування Wishlist, випадаючий список видань і DLC на картці гри,
+ * власна поправка на обмін валют та прогноз падіння ціни лише за наявним прапорцем.
  * Стек: Vanilla JavaScript (ES6+, IIFE-ізоляція, XSS-safe DOM API) + Tailwind CSS + a11y
  */
 
@@ -19,11 +20,7 @@
     MAX_CUSTOM_PRICE: 10000,
     MIN_FX_RATE: 0,
     MAX_FX_RATE: 15,
-    MIN_EXTRA_DISCOUNT: 0,
-    MAX_EXTRA_DISCOUNT: 15,
-    MAX_TOTAL_DISCOUNT: 90,
-    SUGGESTIONS_LIMIT: 8,
-    WALLET_STEP_UAH: 50
+    SUGGESTIONS_LIMIT: 8
   });
 
   const SALE_TIERS = Object.freeze({
@@ -31,14 +28,29 @@
       label: 'Тижневий / тематичний розпродаж Steam',
       shortLabel: 'Тижневий розпродаж'
     },
-    seasonal: {
-      label: 'Великий сезонний Steam Sale (Summer / Winter)',
-      shortLabel: 'Сезонний Steam Sale'
+    spring: {
+      label: 'Весняний розпродаж (Steam Spring Sale)',
+      shortLabel: 'Spring Sale'
     },
-    historical: {
-      label: 'Історичний мінімум (Historical Low)',
-      shortLabel: 'Historical Low'
+    summer: {
+      label: 'Літній розпродаж (Steam Summer Sale)',
+      shortLabel: 'Summer Sale'
+    },
+    autumn: {
+      label: 'Осінній розпродаж (Steam Autumn Sale)',
+      shortLabel: 'Autumn Sale'
+    },
+    winter: {
+      label: 'Зимовий розпродаж (Steam Winter Sale)',
+      shortLabel: 'Winter Sale'
     }
+  });
+
+  const KIND_META = Object.freeze({
+    game: { label: 'Гра', pillClass: '' },
+    edition: { label: 'Видання', pillClass: 'bg-purple-500/15 border-purple-400/35 text-purple-200' },
+    dlc: { label: 'DLC', pillClass: 'bg-amber-400/15 border-amber-400/35 text-amber-200' },
+    bundle: { label: 'Бандл', pillClass: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200' }
   });
 
   const FIELD_STATE_CLASSES = {
@@ -80,7 +92,7 @@
   const STRICT_NUMBER_REGEX = /^[+-]?\d+(?:[.,]\d+)?$/;
 
   // ==========================================================================
-  // 2. Індексація локальної бази даних ігор Steam
+  // 2. Індексація локальної бази (ігри, видання, DLC, бандли)
   // ==========================================================================
 
   function normalizeText(value) {
@@ -94,29 +106,75 @@
   const RAW_DB = Array.isArray(window.LOOTRADAR_GAMES_DB) ? window.LOOTRADAR_GAMES_DB : [];
   const DB_BY_ID = new Map();
   const DB_BY_NORM_TITLE = new Map();
+  const EDITIONS_BY_ROOT = new Map();
+  const DLCS_BY_ROOT = new Map();
 
   const INDEXED_DB = RAW_DB.map(function (entry) {
     const normTitle = normalizeText(entry.title);
     const normAliases = Array.isArray(entry.aliases) ? entry.aliases.map(normalizeText) : [];
     const normGenre = normalizeText(entry.genre);
+    const kindMeta = KIND_META[entry.kind] || KIND_META.game;
     const record = {
       entry: entry,
       normTitle: normTitle,
       titleWords: normTitle.split(' '),
       normAliases: normAliases,
-      normGenre: normGenre
+      normGenre: normGenre,
+      normKind: normalizeText(kindMeta.label)
     };
     DB_BY_ID.set(entry.id, entry);
     DB_BY_NORM_TITLE.set(normTitle, entry);
+
+    if (entry.kind === 'edition' && entry.parentId) {
+      if (!EDITIONS_BY_ROOT.has(entry.parentId)) EDITIONS_BY_ROOT.set(entry.parentId, []);
+      EDITIONS_BY_ROOT.get(entry.parentId).push(entry);
+    } else if (entry.kind === 'dlc' && entry.parentId) {
+      if (!DLCS_BY_ROOT.has(entry.parentId)) DLCS_BY_ROOT.set(entry.parentId, []);
+      DLCS_BY_ROOT.get(entry.parentId).push(entry);
+    }
+
     return record;
   });
 
-  function searchGames(rawQuery, limit) {
+  // Додаємо базову гру першою до списку видань для кожного parentId
+  EDITIONS_BY_ROOT.forEach(function (edList, rootId) {
+    const baseGame = DB_BY_ID.get(rootId);
+    if (baseGame) {
+      edList.unshift(baseGame);
+    }
+    edList.sort(function (a, b) {
+      return a.basePrice - b.basePrice;
+    });
+  });
+
+  function getRootGameId(item) {
+    if (!item || item.isCustom) return null;
+    if (item.kind === 'edition' && item.parentId) return item.parentId;
+    if (item.kind === 'game') return item.id;
+    return null;
+  }
+
+  function getEditionsForItem(item) {
+    const rootId = getRootGameId(item);
+    if (!rootId) return [];
+    const list = EDITIONS_BY_ROOT.get(rootId);
+    return list && list.length > 1 ? list : [];
+  }
+
+  function getDlcsForItem(item) {
+    const rootId = getRootGameId(item);
+    if (!rootId) return [];
+    return DLCS_BY_ROOT.get(rootId) || [];
+  }
+
+  function searchCatalog(rawQuery, limit) {
     const maxItems = limit || LIMITS.SUGGESTIONS_LIMIT;
     const normQuery = normalizeText(rawQuery);
 
     if (!normQuery) {
-      return RAW_DB.slice(0, maxItems);
+      return RAW_DB.filter(function (g) {
+        return g.kind === 'game';
+      }).slice(0, maxItems);
     }
 
     const scored = [];
@@ -143,12 +201,14 @@
         rec.normAliases.some(function (a) { return a.indexOf(normQuery) !== -1; })
       ) {
         score = 40;
-      } else if (rec.normGenre.indexOf(normQuery) !== -1) {
+      } else if (rec.normGenre.indexOf(normQuery) !== -1 || rec.normKind.indexOf(normQuery) !== -1) {
         score = 20;
       }
 
       if (score > 0) {
-        scored.push({ entry: rec.entry, score: score });
+        // Невеликий пріоритет базових ігор/бандлів над окремими DLC при рівному score
+        const kindBonus = rec.entry.kind === 'game' ? 2 : (rec.entry.kind === 'bundle' ? 1 : 0);
+        scored.push({ entry: rec.entry, score: score + kindBonus });
       }
     }
 
@@ -179,15 +239,14 @@
   }
 
   // ==========================================================================
-  // 3. Чисті функції форматування, валідації та обчислення (Pure Functions)
+  // 3. Чисті функції форматування, валідації та розрахунку (Pure Functions)
   // ==========================================================================
 
   function formatUAH(amount) {
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) {
       return '—';
     }
-    const rounded = Math.round(amount);
-    return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
+    return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₴';
   }
 
   function formatUAHRange(minAmount, maxAmount) {
@@ -209,8 +268,7 @@
 
   function formatPercent(val) {
     if (typeof val !== 'number' || !Number.isFinite(val)) return '0%';
-    const rounded = Math.round(val * 100) / 100;
-    return rounded + '%';
+    return (Math.round(val * 100) / 100) + '%';
   }
 
   function formatDiscountRange(minPct, maxPct) {
@@ -221,29 +279,22 @@
     return '-' + lo + '%…-' + hi + '%';
   }
 
-  function pluralizeGames(count) {
+  function pluralizeItems(count) {
     const abs = Math.abs(Math.floor(count));
     const mod100 = abs % 100;
     const mod10 = abs % 10;
-    if (mod100 >= 11 && mod100 <= 19) return abs + ' ігор';
-    if (mod10 === 1) return abs + ' гра';
-    if (mod10 >= 2 && mod10 <= 4) return abs + ' гри';
-    return abs + ' ігор';
+    if (mod100 >= 11 && mod100 <= 19) return abs + ' позицій';
+    if (mod10 === 1) return abs + ' позиція';
+    if (mod10 >= 2 && mod10 <= 4) return abs + ' позиції';
+    return abs + ' позицій';
   }
 
   function parseNumericInput(rawValue) {
     const trimmed = String(rawValue == null ? '' : rawValue).trim();
-    if (!trimmed) {
-      return { ok: false, reason: 'empty', value: NaN };
-    }
-    if (!STRICT_NUMBER_REGEX.test(trimmed)) {
-      return { ok: false, reason: 'format', value: NaN };
-    }
-    const normalized = trimmed.replace(',', '.');
-    const num = Number(normalized);
-    if (!Number.isFinite(num)) {
-      return { ok: false, reason: 'not_finite', value: NaN };
-    }
+    if (!trimmed) return { ok: false, reason: 'empty', value: NaN };
+    if (!STRICT_NUMBER_REGEX.test(trimmed)) return { ok: false, reason: 'format', value: NaN };
+    const num = Number(trimmed.replace(',', '.'));
+    if (!Number.isFinite(num)) return { ok: false, reason: 'not_finite', value: NaN };
     return { ok: true, reason: null, value: num };
   }
 
@@ -263,7 +314,6 @@
         message: 'Введіть коректне число (наприклад: 0, 2.5 або 3).'
       };
     }
-
     if (parsed.value < LIMITS.MIN_FX_RATE) {
       return {
         valid: false,
@@ -271,7 +321,6 @@
         message: 'Поправка на обмін валют не може бути від’ємною (мінімум 0%).'
       };
     }
-
     if (parsed.value > LIMITS.MAX_FX_RATE) {
       return {
         valid: false,
@@ -279,12 +328,7 @@
         message: 'Максимальна допустима поправка на конвертацію — 15%.'
       };
     }
-
-    return {
-      valid: true,
-      value: Math.round(parsed.value * 100) / 100,
-      message: ''
-    };
+    return { valid: true, value: Math.round(parsed.value * 100) / 100, message: '' };
   }
 
   function validateCustomPrice(rawValue) {
@@ -303,10 +347,34 @@
         message: 'Базова ціна має бути в межах від 50 до 10 000 ₴.'
       };
     }
+    return { valid: true, value: Math.round(parsed.value), message: '' };
+  }
+
+  function cloneDbItem(dbEntry, fromWishlist) {
     return {
-      valid: true,
-      value: Math.round(parsed.value),
-      message: ''
+      id: dbEntry.id,
+      title: dbEntry.title,
+      kind: dbEntry.kind || 'game',
+      parentId: dbEntry.parentId || null,
+      editionLabel: dbEntry.editionLabel || null,
+      genre: dbEntry.genre,
+      basePrice: dbEntry.basePrice,
+      sales: {
+        weekly: dbEntry.sales.weekly.slice(),
+        spring: dbEntry.sales.spring.slice(),
+        summer: dbEntry.sales.summer.slice(),
+        autumn: dbEntry.sales.autumn.slice(),
+        winter: dbEntry.sales.winter.slice()
+      },
+      priceDecay: dbEntry.priceDecay
+        ? {
+            dropsEachSale: Boolean(dbEntry.priceDecay.dropsEachSale),
+            stepPct: Number(dbEntry.priceDecay.stepPct) || 0,
+            floorPrice: dbEntry.priceDecay.floorPrice != null ? Number(dbEntry.priceDecay.floorPrice) : null
+          }
+        : { dropsEachSale: false, stepPct: 0, floorPrice: null },
+      fromWishlist: Boolean(fromWishlist),
+      isCustom: false
     };
   }
 
@@ -317,49 +385,35 @@
     const slug = normalizeText(cleanTitle).replace(/\s+/g, '-') || ('custom-' + Date.now());
     const id = opts.id || ('custom-' + slug);
 
-    const weeklyMin = Math.max(20, Math.round(price * 0.70));
-    const weeklyMax = Math.max(weeklyMin, Math.round(price * 0.85));
-    const seasonalMin = Math.max(15, Math.round(price * 0.45));
-    const seasonalMax = Math.max(seasonalMin, Math.round(price * 0.65));
-    let histMin = Math.max(10, Math.round(price * 0.25));
-    let histMax = Math.max(histMin, Math.round(price * 0.45));
-
-    if (typeof opts.currentPrice === 'number' && opts.currentPrice > 0 && opts.currentPrice < price) {
-      const cp = Math.round(opts.currentPrice);
-      histMin = Math.max(10, Math.min(histMin, Math.round(cp * 0.85)));
-      histMax = Math.max(histMin, Math.min(price, Math.round(cp * 1.05)));
+    function pair(loR, hiR) {
+      const lo = Math.max(15, Math.round(price * loR));
+      const hi = Math.max(lo, Math.round(price * hiR));
+      return [lo, hi];
     }
 
     return {
       id: id,
       title: cleanTitle,
+      kind: 'game',
+      parentId: null,
+      editionLabel: null,
       genre: opts.genre || 'Власна гра',
       basePrice: price,
-      dlcAddon: Math.min(450, Math.round(price * 0.25)),
       sales: {
-        weekly: [weeklyMin, weeklyMax],
-        seasonal: [seasonalMin, seasonalMax],
-        historical: [histMin, histMax]
+        weekly: pair(0.70, 0.85),
+        spring: pair(0.55, 0.72),
+        summer: pair(0.48, 0.65),
+        autumn: pair(0.52, 0.70),
+        winter: pair(0.45, 0.62)
+      },
+      // Для власноруч доданої гри немає підтвердженої історії — сайт не вигадує майбутнє падіння ціни
+      priceDecay: {
+        dropsEachSale: false,
+        stepPct: 0,
+        floorPrice: null
       },
       fromWishlist: Boolean(opts.fromWishlist),
       isCustom: !opts.fromWishlist
-    };
-  }
-
-  function cloneDbGame(dbEntry, fromWishlist) {
-    return {
-      id: dbEntry.id,
-      title: dbEntry.title,
-      genre: dbEntry.genre,
-      basePrice: dbEntry.basePrice,
-      dlcAddon: dbEntry.dlcAddon || 0,
-      sales: {
-        weekly: dbEntry.sales.weekly.slice(),
-        seasonal: dbEntry.sales.seasonal.slice(),
-        historical: dbEntry.sales.historical.slice()
-      },
-      fromWishlist: Boolean(fromWishlist),
-      isCustom: false
     };
   }
 
@@ -369,105 +423,96 @@
     const byTitle = DB_BY_NORM_TITLE.get(normalizeText(wlItem.title));
     const matched = byId || byTitle;
     if (matched) {
-      return cloneDbGame(matched, true);
+      return cloneDbItem(matched, true);
     }
     const basePrice = Number(wlItem.oldPrice) || Number(wlItem.currentPrice) || 699;
     return buildCustomGameRecord(wlItem.title, basePrice, {
       id: wlItem.id || undefined,
       genre: wlItem.tag || 'Steam Wishlist',
-      currentPrice: Number(wlItem.currentPrice) || undefined,
       fromWishlist: true
     });
   }
 
   /**
-   * Чистий розрахунок діапазону цін для однієї гри з урахуванням обраного розпродажу,
-   * DLC-контенту та додаткового бонусу (бандли / кешбек)
+   * Чистий розрахунок діапазону цін для однієї позиції (гри, видання, DLC або бандла)
+   * із урахуванням конкретного сезонного розпродажу та прапорця падіння ціни (priceDecay).
    */
-  function calculateGameItemRange(game, options) {
-    const tierKey = SALE_TIERS[options.saleTier] ? options.saleTier : 'seasonal';
-    const rawRange = (game.sales && game.sales[tierKey]) || [game.basePrice, game.basePrice];
+  function calculateItemRange(item, options) {
+    const tierKey = SALE_TIERS[options.saleTier] ? options.saleTier : 'summer';
+    const rawRange = (item.sales && item.sales[tierKey]) || [item.basePrice, item.basePrice];
     const rawMin = rawRange[0];
     const rawMax = rawRange[1];
+    const fullPrice = Math.max(1, item.basePrice);
 
-    const baseFull = Math.max(1, game.basePrice);
-    const dlcFull = options.includeDlc && game.dlcAddon > 0 ? game.dlcAddon : 0;
-    const fullPrice = baseFull + dlcFull;
+    const decay = item.priceDecay || { dropsEachSale: false, stepPct: 0, floorPrice: null };
+    const hasDecayFlag = Boolean(decay.dropsEachSale && decay.stepPct > 0);
+    const cycles = Math.max(1, Math.min(2, Number(options.decayCycles) || 1));
 
-    const dlcMin = dlcFull > 0 ? Math.round(dlcFull * (rawMin / baseFull)) : 0;
-    const dlcMax = dlcFull > 0 ? Math.round(dlcFull * (rawMax / baseFull)) : 0;
+    let saleMin = rawMin;
+    let saleMax = rawMax;
+    let decayApplied = false;
 
-    const preMin = rawMin + dlcMin;
-    const preMax = rawMax + dlcMax;
+    // Застосовуємо прогноз падіння ВИКЛЮЧНО для ігор із явним прапорцем dropsEachSale === true
+    if (options.applyPriceDecay && hasDecayFlag) {
+      const factor = Math.pow(1 - decay.stepPct / 100, cycles);
+      const floor = decay.floorPrice != null
+        ? Math.max(10, decay.floorPrice)
+        : Math.max(10, Math.round(fullPrice * 0.15));
 
-    const extraPct = Math.max(
-      LIMITS.MIN_EXTRA_DISCOUNT,
-      Math.min(LIMITS.MAX_EXTRA_DISCOUNT, Number(options.extraDiscountPct) || 0)
-    );
-    const extraMultiplier = 1 - extraPct / 100;
-
-    // Fail-Safe: максимальна сумарна знижка обмежена 90% (ціна не може впасти до нуля)
-    const minFloor = Math.max(1, Math.round(fullPrice * (1 - LIMITS.MAX_TOTAL_DISCOUNT / 100)));
-    const saleMin = Math.max(minFloor, Math.round(preMin * extraMultiplier));
-    const saleMax = Math.max(saleMin, Math.round(preMax * extraMultiplier));
+      saleMin = Math.max(floor, Math.round(rawMin * factor));
+      saleMax = Math.max(saleMin, Math.max(floor, Math.round(rawMax * factor)));
+      decayApplied = saleMin < rawMin || saleMax < rawMax;
+    }
 
     const discMinPct = Math.max(0, Math.round((1 - saleMax / fullPrice) * 100));
     const discMaxPct = Math.max(discMinPct, Math.round((1 - saleMin / fullPrice) * 100));
 
     return {
-      game: game,
+      item: item,
       fullPrice: fullPrice,
-      dlcIncluded: dlcFull > 0,
-      dlcFull: dlcFull,
+      rawMin: rawMin,
+      rawMax: rawMax,
       saleMin: saleMin,
       saleMax: saleMax,
       discMinPct: discMinPct,
-      discMaxPct: discMaxPct
+      discMaxPct: discMaxPct,
+      hasDecayFlag: hasDecayFlag,
+      decayStepPct: hasDecayFlag ? decay.stepPct : 0,
+      decayApplied: decayApplied
     };
   }
 
   /**
-   * Чистий розрахунок бюджету для всього списку обраних ігор (Pure Function)
+   * Чистий розрахунок бюджету для всього списку обраних позицій (Pure Function)
    */
-  function calculatePortfolioForecast(games, options) {
-    const tierKey = SALE_TIERS[options.saleTier] ? options.saleTier : 'seasonal';
+  function calculatePortfolioForecast(selectedItems, options) {
+    const tierKey = SALE_TIERS[options.saleTier] ? options.saleTier : 'summer';
     const fxRatePct = Math.max(
       LIMITS.MIN_FX_RATE,
       Math.min(LIMITS.MAX_FX_RATE, Number(options.fxRatePct) || 0)
     );
 
     let fullTotal = 0;
-    let dlcBaseTotal = 0;
-    let dlcGamesCount = 0;
     let subMin = 0;
     let subMax = 0;
+    let decayingCount = 0;
+    let decayAppliedCount = 0;
 
-    const items = games.map(function (g) {
-      if (g.dlcAddon > 0) {
-        dlcBaseTotal += g.dlcAddon;
-        dlcGamesCount += 1;
-      }
-      const calc = calculateGameItemRange(g, options);
-      fullTotal += calc.fullPrice;
-      subMin += calc.saleMin;
-      subMax += calc.saleMax;
-      return calc;
+    const calculated = selectedItems.map(function (entry) {
+      const res = calculateItemRange(entry, options);
+      fullTotal += res.fullPrice;
+      subMin += res.saleMin;
+      subMax += res.saleMax;
+      if (res.hasDecayFlag) decayingCount += 1;
+      if (res.decayApplied) decayAppliedCount += 1;
+      return res;
     });
 
     const fxMin = Math.round(subMin * (fxRatePct / 100));
     const fxMax = Math.round(subMax * (fxRatePct / 100));
 
-    const rawFinalMin = subMin + fxMin;
-    const rawFinalMax = subMax + fxMax;
-
-    const roundStep = LIMITS.WALLET_STEP_UAH;
-    const finalMin = options.roundToWallet
-      ? Math.ceil(rawFinalMin / roundStep) * roundStep
-      : rawFinalMin;
-    const finalMax = options.roundToWallet
-      ? Math.ceil(rawFinalMax / roundStep) * roundStep
-      : rawFinalMax;
-
+    const finalMin = subMin + fxMin;
+    const finalMax = subMax + fxMax;
     const avgFinal = Math.round((finalMin + finalMax) / 2);
 
     const savingsMin = Math.max(0, fullTotal - finalMax);
@@ -476,17 +521,15 @@
     const safeFull = Math.max(1, fullTotal);
     const netDiscMin = Math.max(0, Math.round((1 - finalMax / safeFull) * 100));
     const netDiscMax = Math.max(netDiscMin, Math.round((1 - finalMin / safeFull) * 100));
-    const avgDiscPct = Math.max(0, Math.min(LIMITS.MAX_TOTAL_DISCOUNT, Math.round((1 - avgFinal / safeFull) * 100)));
+    const avgDiscPct = Math.max(0, Math.min(95, Math.round((1 - avgFinal / safeFull) * 100)));
 
     return {
       tierKey: tierKey,
       tierLabel: SALE_TIERS[tierKey].label,
       tierShortLabel: SALE_TIERS[tierKey].shortLabel,
-      count: items.length,
-      items: items,
+      count: calculated.length,
+      items: calculated,
       fullTotal: fullTotal,
-      dlcBaseTotal: dlcBaseTotal,
-      dlcGamesCount: dlcGamesCount,
       subMin: subMin,
       subMax: subMax,
       fxRatePct: fxRatePct,
@@ -500,14 +543,15 @@
       netDiscMin: netDiscMin,
       netDiscMax: netDiscMax,
       avgDiscPct: avgDiscPct,
-      includeDlc: Boolean(options.includeDlc),
-      roundToWallet: Boolean(options.roundToWallet),
-      extraDiscountPct: Number(options.extraDiscountPct) || 0
+      applyPriceDecay: Boolean(options.applyPriceDecay),
+      decayCycles: Number(options.decayCycles) || 1,
+      decayingCount: decayingCount,
+      decayAppliedCount: decayAppliedCount
     };
   }
 
   // ==========================================================================
-  // 4. Утиліти роботи з DOM та буфером обміну (XSS-Safe, без innerHTML)
+  // 4. Утиліти DOM та буфера обміну (XSS-Safe, без innerHTML)
   // ==========================================================================
 
   function setFieldVisualState(inputEl, state) {
@@ -576,7 +620,7 @@
     }
   }
 
-  function createTrashIconSvg() {
+  function createCloseIconSvg() {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', '0 0 20 20');
@@ -588,32 +632,50 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', 'w-4 h-4 pointer-events-none');
 
-    const line1 = document.createElementNS(svgNS, 'line');
-    line1.setAttribute('x1', '5');
-    line1.setAttribute('y1', '5');
-    line1.setAttribute('x2', '15');
-    line1.setAttribute('y2', '15');
+    const l1 = document.createElementNS(svgNS, 'line');
+    l1.setAttribute('x1', '5');
+    l1.setAttribute('y1', '5');
+    l1.setAttribute('x2', '15');
+    l1.setAttribute('y2', '15');
 
-    const line2 = document.createElementNS(svgNS, 'line');
-    line2.setAttribute('x1', '15');
-    line2.setAttribute('y1', '5');
-    line2.setAttribute('x2', '5');
-    line2.setAttribute('y2', '15');
+    const l2 = document.createElementNS(svgNS, 'line');
+    l2.setAttribute('x1', '15');
+    l2.setAttribute('y1', '5');
+    l2.setAttribute('x2', '5');
+    l2.setAttribute('y2', '15');
 
-    svg.appendChild(line1);
-    svg.appendChild(line2);
+    svg.appendChild(l1);
+    svg.appendChild(l2);
+    return svg;
+  }
+
+  function createChevronIconSvg(isOpen) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'w-3.5 h-3.5 pointer-events-none transition-transform ' + (isOpen ? 'rotate-180' : ''));
+
+    const poly = document.createElementNS(svgNS, 'polyline');
+    poly.setAttribute('points', '5 7.5 10 12.5 15 7.5');
+    svg.appendChild(poly);
     return svg;
   }
 
   // ==========================================================================
-  // 5. Ініціалізація кожного екземпляру віджета (Multi-instance Architecture)
+  // 5. Ініціалізація віджета (Multi-instance Architecture)
   // ==========================================================================
 
   function initCalculatorWidget(rootEl) {
     if (!rootEl || rootEl.dataset.lrCalcInitialized === 'true') return;
     rootEl.dataset.lrCalcInitialized = 'true';
 
-    // Ліва половина: пошук, Wishlist, список доданих ігор
+    // Ліва половина
     const dbCountEl = rootEl.querySelector('[data-calc-db-count]');
     const listCountEl = rootEl.querySelector('[data-calc-list-count]');
     const wishlistStatusEl = rootEl.querySelector('[data-calc-wishlist-status]');
@@ -636,18 +698,18 @@
     const emptyStateEl = rootEl.querySelector('[data-calc-empty-state]');
     const gamesListEl = rootEl.querySelector('[data-calc-games-list]');
 
-    // Права половина: параметри, FX, чекбокси, розрахунок та прогноз
+    // Права половина (максимально лаконічні налаштування)
     const formEl = rootEl.querySelector('[data-calc-form]');
     const tierSelect = rootEl.querySelector('[data-calc-tier]');
     const fxBadgeEl = rootEl.querySelector('[data-calc-fx-badge]');
     const fxChips = Array.from(rootEl.querySelectorAll('[data-calc-fx-chip]'));
     const fxInput = rootEl.querySelector('[data-calc-fx-input]');
     const fxErrorEl = rootEl.querySelector('[data-calc-fx-error]');
-    const extraRange = rootEl.querySelector('[data-calc-extra]');
-    const extraValueEl = rootEl.querySelector('[data-calc-extra-value]');
-    const dlcCheckbox = rootEl.querySelector('[data-calc-dlc]');
-    const dlcHintEl = rootEl.querySelector('[data-calc-dlc-hint]');
-    const roundCheckbox = rootEl.querySelector('[data-calc-round]');
+
+    const decayCheckbox = rootEl.querySelector('[data-calc-decay]');
+    const decayHintEl = rootEl.querySelector('[data-calc-decay-hint]');
+    const decayCyclesRow = rootEl.querySelector('[data-calc-decay-cycles-row]');
+    const decayCycleBtns = Array.from(rootEl.querySelectorAll('[data-calc-decay-cycles]'));
 
     // Блок результату
     const statusBadgeEl = rootEl.querySelector('[data-calc-status-badge]');
@@ -666,10 +728,11 @@
 
     if (!searchInput || !gamesListEl || !tierSelect || !fxInput || !totalEl) return;
 
-    // Внутрішній ізольований стан екземпляру віджета
     const state = {
       selectedGames: [],
       dismissedWishlistIds: new Set(),
+      openDrawerIds: new Set(),
+      decayCycles: 1,
       currentSuggestions: [],
       activeSuggestionIdx: -1,
       pendingCustomTitle: '',
@@ -680,11 +743,11 @@
     };
 
     if (dbCountEl) {
-      dbCountEl.textContent = 'У локальній базі Steam: ' + pluralizeGames(RAW_DB.length) + ' з діапазонами цін';
+      dbCountEl.textContent = 'У базі Steam: ' + pluralizeItems(RAW_DB.length) + ' (ігри, видання, DLC, бандли)';
     }
 
     // ========================================================================
-    // Допоміжні функції інтерфейсу (зворотний зв'язок, статуси, підказки)
+    // Допоміжні функції
     // ========================================================================
 
     function showSearchFeedback(message, tone) {
@@ -715,10 +778,10 @@
       }, 4200);
     }
 
-    function hasGameInList(gameId, title) {
+    function hasItemInList(itemId, title) {
       const norm = normalizeText(title);
       return state.selectedGames.some(function (g) {
-        return g.id === gameId || normalizeText(g.title) === norm;
+        return g.id === itemId || (norm && normalizeText(g.title) === norm);
       });
     }
 
@@ -764,13 +827,12 @@
     function getCurrentOptions() {
       const fxCheck = validateFxRate(fxInput.value);
       return {
-        saleTier: SALE_TIERS[tierSelect.value] ? tierSelect.value : 'seasonal',
+        saleTier: SALE_TIERS[tierSelect.value] ? tierSelect.value : 'summer',
         fxValid: fxCheck.valid,
         fxRatePct: fxCheck.valid ? fxCheck.value : 0,
         fxMessage: fxCheck.message,
-        extraDiscountPct: Math.max(0, Math.min(LIMITS.MAX_EXTRA_DISCOUNT, parseInt(extraRange.value, 10) || 0)),
-        includeDlc: Boolean(dlcCheckbox && dlcCheckbox.checked),
-        roundToWallet: Boolean(roundCheckbox && roundCheckbox.checked)
+        applyPriceDecay: Boolean(decayCheckbox && decayCheckbox.checked),
+        decayCycles: state.decayCycles
       };
     }
 
@@ -794,16 +856,16 @@
     function renderSuggestions(query) {
       if (!suggestionsEl) return;
       const trimmed = String(query || '').trim();
-      const matches = searchGames(trimmed, LIMITS.SUGGESTIONS_LIMIT);
+      const matches = searchCatalog(trimmed, LIMITS.SUGGESTIONS_LIMIT);
       const opts = getCurrentOptions();
 
       suggestionsEl.textContent = '';
       state.currentSuggestions = [];
       state.activeSuggestionIdx = -1;
 
-      matches.forEach(function (dbGame, idx) {
-        const alreadyAdded = hasGameInList(dbGame.id, dbGame.title);
-        const range = (dbGame.sales && dbGame.sales[opts.saleTier]) || [dbGame.basePrice, dbGame.basePrice];
+      matches.forEach(function (dbItem, idx) {
+        const alreadyAdded = hasItemInList(dbItem.id, dbItem.title);
+        const calcPreview = calculateItemRange(dbItem, opts);
 
         const li = document.createElement('li');
         li.id = 'calc-sugg-' + idx;
@@ -819,8 +881,15 @@
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'text-xs sm:text-sm font-semibold text-white truncate';
-        titleSpan.textContent = dbGame.title;
+        titleSpan.textContent = dbItem.title;
         titleLine.appendChild(titleSpan);
+
+        if (dbItem.kind && dbItem.kind !== 'game' && KIND_META[dbItem.kind]) {
+          const kindPill = document.createElement('span');
+          kindPill.className = 'px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ' + KIND_META[dbItem.kind].pillClass;
+          kindPill.textContent = KIND_META[dbItem.kind].label;
+          titleLine.appendChild(kindPill);
+        }
 
         if (alreadyAdded) {
           const addedBadge = document.createElement('span');
@@ -829,23 +898,34 @@
           titleLine.appendChild(addedBadge);
         }
 
-        const genreLine = document.createElement('div');
-        genreLine.className = 'text-[11px] text-slate-400 truncate mt-0.5';
-        genreLine.textContent = dbGame.genre;
+        const metaLine = document.createElement('div');
+        metaLine.className = 'flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 mt-0.5';
+
+        const genreText = document.createElement('span');
+        genreText.className = 'truncate';
+        genreText.textContent = dbItem.genre;
+        metaLine.appendChild(genreText);
+
+        if (calcPreview.hasDecayFlag) {
+          const decayPill = document.createElement('span');
+          decayPill.className = 'text-[10px] font-semibold text-sky-300';
+          decayPill.textContent = '• ↓ -' + calcPreview.decayStepPct + '%/цикл';
+          metaLine.appendChild(decayPill);
+        }
 
         leftWrap.appendChild(titleLine);
-        leftWrap.appendChild(genreLine);
+        leftWrap.appendChild(metaLine);
 
         const rightWrap = document.createElement('div');
         rightWrap.className = 'text-right shrink-0 tabular-nums';
 
         const rangeSpan = document.createElement('div');
         rangeSpan.className = 'text-xs sm:text-sm font-bold text-brand';
-        rangeSpan.textContent = formatUAHRange(range[0], range[1]);
+        rangeSpan.textContent = formatUAHRange(calcPreview.saleMin, calcPreview.saleMax);
 
         const baseSpan = document.createElement('div');
         baseSpan.className = 'text-[11px] text-slate-400 line-through';
-        baseSpan.textContent = formatUAH(dbGame.basePrice);
+        baseSpan.textContent = formatUAH(dbItem.basePrice);
 
         rightWrap.appendChild(rangeSpan);
         rightWrap.appendChild(baseSpan);
@@ -857,14 +937,13 @@
           ev.preventDefault();
         });
         li.addEventListener('click', function () {
-          addGameFromDb(dbGame);
+          addItemFromDb(dbItem);
         });
 
         suggestionsEl.appendChild(li);
-        state.currentSuggestions.push({ type: 'db', game: dbGame });
+        state.currentSuggestions.push({ type: 'db', item: dbItem });
       });
 
-      // Якщо користувач ввів назву >= 2 символи і точного збігу в базі немає — додаємо пункт ручного додавання
       if (trimmed.length >= 2 && !findExactDbMatch(trimmed)) {
         const customIdx = state.currentSuggestions.length;
         const customLi = document.createElement('li');
@@ -904,23 +983,25 @@
     }
 
     // ========================================================================
-    // Операції зі списком доданих ігор (додавання, видалення, очищення, Wishlist)
+    // Операції зі списком (додавання, видалення, зміна видання, DLC, Wishlist)
     // ========================================================================
 
-    function addGameRecord(record, feedbackMsg) {
+    function addItemRecord(record, feedbackMsg, keepSearchOpen) {
       if (state.selectedGames.length >= LIMITS.MAX_GAMES) {
-        showSearchFeedback('Досягнуто ліміт ' + LIMITS.MAX_GAMES + ' ігор у списку. Видаліть зайві позиції.', 'error');
+        showSearchFeedback('Досягнуто ліміт ' + LIMITS.MAX_GAMES + ' позицій у списку. Видаліть зайві.', 'error');
         return false;
       }
-      if (hasGameInList(record.id, record.title)) {
-        showSearchFeedback('Гра «' + record.title + '» вже є у списку.', 'warning');
+      if (hasItemInList(record.id, record.title)) {
+        showSearchFeedback('«' + record.title + '» вже є у списку.', 'warning');
         return false;
       }
 
       state.selectedGames.push(record);
-      hideCustomRow();
-      closeSuggestions();
-      searchInput.value = '';
+      if (!keepSearchOpen) {
+        hideCustomRow();
+        closeSuggestions();
+        searchInput.value = '';
+      }
       if (feedbackMsg) {
         showSearchFeedback(feedbackMsg, 'success');
       }
@@ -928,35 +1009,82 @@
       return true;
     }
 
-    function addGameFromDb(dbEntry) {
-      addGameRecord(
-        cloneDbGame(dbEntry, false),
-        'Додано «' + dbEntry.title + '» до списку розрахунку.'
+    function addItemFromDb(dbEntry, keepSearchOpen) {
+      addItemRecord(
+        cloneDbItem(dbEntry, false),
+        'Додано «' + dbEntry.title + '» до списку.',
+        keepSearchOpen
       );
     }
 
-    function removeGameById(gameId) {
+    function removeItemById(itemId) {
       const idx = state.selectedGames.findIndex(function (g) {
-        return g.id === gameId;
+        return g.id === itemId;
       });
       if (idx === -1) return;
       const removed = state.selectedGames[idx];
       if (removed.fromWishlist) {
         state.dismissedWishlistIds.add(removed.id);
+        if (removed.parentId) state.dismissedWishlistIds.add(removed.parentId);
       }
+      state.openDrawerIds.delete(itemId);
       state.selectedGames.splice(idx, 1);
       showSearchFeedback('Видалено «' + removed.title + '» зі списку.', 'warning');
       recalculateAndRender();
     }
 
+    function switchItemEdition(currentId, newEditionId) {
+      if (currentId === newEditionId) return;
+      const idx = state.selectedGames.findIndex(function (g) {
+        return g.id === currentId;
+      });
+      const targetDb = DB_BY_ID.get(newEditionId);
+      if (idx === -1 || !targetDb) return;
+
+      if (hasItemInList(targetDb.id, targetDb.title)) {
+        showSearchFeedback('Видання «' + targetDb.title + '» вже додано окремо у списку.', 'warning');
+        recalculateAndRender();
+        return;
+      }
+
+      const prev = state.selectedGames[idx];
+      const replacement = cloneDbItem(targetDb, prev.fromWishlist);
+      state.selectedGames[idx] = replacement;
+
+      if (state.openDrawerIds.has(currentId)) {
+        state.openDrawerIds.delete(currentId);
+        state.openDrawerIds.add(replacement.id);
+      }
+
+      showSearchFeedback('Змінено видання на «' + replacement.title + '».', 'success');
+      recalculateAndRender();
+    }
+
+    function toggleDlcFromDrawer(dlcId) {
+      const existing = state.selectedGames.find(function (g) {
+        return g.id === dlcId;
+      });
+      if (existing) {
+        removeItemById(dlcId);
+        return;
+      }
+      const dbDlc = DB_BY_ID.get(dlcId);
+      if (!dbDlc) return;
+      addItemFromDb(dbDlc, true);
+    }
+
     function clearAllGames() {
       if (state.selectedGames.length === 0) return;
       state.selectedGames.forEach(function (g) {
-        if (g.fromWishlist) state.dismissedWishlistIds.add(g.id);
+        if (g.fromWishlist) {
+          state.dismissedWishlistIds.add(g.id);
+          if (g.parentId) state.dismissedWishlistIds.add(g.parentId);
+        }
       });
       state.selectedGames = [];
+      state.openDrawerIds.clear();
       hideCustomRow();
-      showSearchFeedback('Список ігор очищено.', 'warning');
+      showSearchFeedback('Список очищено.', 'warning');
       recalculateAndRender();
     }
 
@@ -1017,11 +1145,17 @@
       for (let i = 0; i < wlItems.length; i++) {
         if (state.selectedGames.length >= LIMITS.MAX_GAMES) break;
         const enriched = enrichWishlistItem(wlItems[i]);
-        if (
-          enriched &&
-          !state.dismissedWishlistIds.has(enriched.id) &&
-          !hasGameInList(enriched.id, enriched.title)
-        ) {
+        if (!enriched) continue;
+
+        // Перевіряємо, чи немає вже цієї гри або іншого її видання у списку
+        const rootId = getRootGameId(enriched);
+        const alreadyPresent = hasItemInList(enriched.id, enriched.title) || (
+          rootId && state.selectedGames.some(function (g) {
+            return getRootGameId(g) === rootId && (g.kind === 'game' || g.kind === 'edition');
+          })
+        );
+
+        if (!state.dismissedWishlistIds.has(enriched.id) && !alreadyPresent) {
           state.selectedGames.push(enriched);
           addedCount += 1;
         }
@@ -1029,7 +1163,7 @@
 
       if (addedCount > 0) {
         if (!opts.silent) {
-          showSearchFeedback('Автоматично підтягнуто ' + pluralizeGames(addedCount) + ' із вашого Steam Wishlist.', 'success');
+          showSearchFeedback('Автоматично підтягнуто ' + pluralizeItems(addedCount) + ' із вашого Steam Wishlist.', 'success');
         }
         recalculateAndRender();
       } else if (opts.notifyIfAlreadySynced) {
@@ -1044,12 +1178,12 @@
     }
 
     // ========================================================================
-    // Рендеринг списку доданих ігор (ліва половина віджета)
+    // Рендеринг списку доданих позицій із випадаючим блоком «Видання та DLC»
     // ========================================================================
 
-    function renderSelectedGamesList(forecastItems, tierShortLabel) {
+    function renderSelectedGamesList(forecastItems, opts, tierShortLabel) {
       if (listCountEl) {
-        listCountEl.textContent = pluralizeGames(state.selectedGames.length);
+        listCountEl.textContent = pluralizeItems(state.selectedGames.length);
       }
 
       if (clearBtn) {
@@ -1069,12 +1203,20 @@
 
       const fragment = document.createDocumentFragment();
 
-      forecastItems.forEach(function (item) {
-        const g = item.game;
-        const li = document.createElement('li');
-        li.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 p-3 rounded-xl bg-surface border border-subtle hover:border-slate-500/70 transition-colors';
+      forecastItems.forEach(function (calcItem) {
+        const g = calcItem.item;
+        const editions = getEditionsForItem(g);
+        const dlcs = getDlcsForItem(g);
+        const hasDrawer = editions.length > 1 || dlcs.length > 0;
+        const isDrawerOpen = hasDrawer && state.openDrawerIds.has(g.id);
 
-        // Верхній рядок на мобільних (назва + бейджі + кнопка видалення справа); на sm+ кнопка переходить праворуч від ціни
+        const li = document.createElement('li');
+        li.className = 'rounded-xl bg-surface border border-subtle hover:border-slate-500/70 p-3 space-y-2.5 transition-colors';
+
+        // Основний рядок картки (адаптивний: 2 рядки на мобільному, 1 рядок на sm+)
+        const mainRow = document.createElement('div');
+        mainRow.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3';
+
         const topRow = document.createElement('div');
         topRow.className = 'flex items-start justify-between gap-2 min-w-0 sm:flex-1';
 
@@ -1093,6 +1235,13 @@
         genreTag.textContent = g.genre;
         metaDiv.appendChild(genreTag);
 
+        if (g.kind && g.kind !== 'game' && KIND_META[g.kind]) {
+          const kindPill = document.createElement('span');
+          kindPill.className = 'px-1.5 py-0.5 rounded border text-[10px] font-bold ' + KIND_META[g.kind].pillClass;
+          kindPill.textContent = KIND_META[g.kind].label;
+          metaDiv.appendChild(kindPill);
+        }
+
         if (g.fromWishlist) {
           const wlPill = document.createElement('span');
           wlPill.className = 'px-1.5 py-0.5 rounded bg-brand/15 border border-brand/30 text-[10px] font-bold text-brand';
@@ -1105,29 +1254,41 @@
           metaDiv.appendChild(customPill);
         }
 
-        if (item.dlcIncluded) {
-          const dlcPill = document.createElement('span');
-          dlcPill.className = 'px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/30 text-[10px] font-bold text-amber-300';
-          dlcPill.textContent = '+DLC';
-          metaDiv.appendChild(dlcPill);
+        // Індикатор прапорця падіння ціни на наступних розпродажах
+        if (calcItem.hasDecayFlag) {
+          const decayPill = document.createElement('span');
+          decayPill.className = calcItem.decayApplied
+            ? 'px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold text-sky-200'
+            : 'px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-400/30 text-[10px] font-semibold text-sky-300';
+          decayPill.textContent = calcItem.decayApplied
+            ? ('↓ -' + calcItem.decayStepPct + '% ×' + opts.decayCycles)
+            : ('↓ -' + calcItem.decayStepPct + '%/цикл');
+          decayPill.title = 'Ціна цієї позиції зазвичай знижується на ~' + calcItem.decayStepPct + '% на кожному наступному такому ж розпродажі';
+          metaDiv.appendChild(decayPill);
+        } else if (opts.applyPriceDecay) {
+          const flatPill = document.createElement('span');
+          flatPill.className = 'px-1.5 py-0.5 rounded bg-surface-dark border border-subtle text-[10px] font-medium text-slate-400';
+          flatPill.textContent = 'ціна стабільна';
+          flatPill.title = 'У цієї позиції немає прапорця падіння ціни — прогноз майбутнього зниження не застосовується';
+          metaDiv.appendChild(flatPill);
         }
 
         infoDiv.appendChild(titleP);
         infoDiv.appendChild(metaDiv);
 
-        // Кнопка видалення для мобільного (< sm) у верхньому правому куті картки
+        // Кнопка видалення (< sm)
         const removeBtnMobile = document.createElement('button');
         removeBtnMobile.type = 'button';
         removeBtnMobile.setAttribute('data-calc-remove-id', g.id);
         removeBtnMobile.setAttribute('aria-label', 'Видалити ' + g.title + ' зі списку');
         removeBtnMobile.title = 'Видалити зі списку';
         removeBtnMobile.className = 'sm:hidden min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-slate-400 hover:text-red-300 inline-flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
-        removeBtnMobile.appendChild(createTrashIconSvg());
+        removeBtnMobile.appendChild(createCloseIconSvg());
 
         topRow.appendChild(infoDiv);
         topRow.appendChild(removeBtnMobile);
 
-        // Нижній рядок на мобільних / права частина на sm+: ціна + кнопка видалення для sm+
+        // Ціна та кнопка видалення (sm+)
         const rightGroup = document.createElement('div');
         rightGroup.className = 'flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t border-subtle/60 sm:border-t-0 shrink-0';
 
@@ -1136,7 +1297,7 @@
 
         const saleRangeEl = document.createElement('div');
         saleRangeEl.className = 'text-xs sm:text-sm font-extrabold text-brand whitespace-nowrap order-2 sm:order-1';
-        saleRangeEl.textContent = formatUAHRange(item.saleMin, item.saleMax);
+        saleRangeEl.textContent = formatUAHRange(calcItem.saleMin, calcItem.saleMax);
         saleRangeEl.title = tierShortLabel + ': діапазон очікуваної ціни';
 
         const baseMetaEl = document.createElement('div');
@@ -1144,11 +1305,11 @@
 
         const strikeSpan = document.createElement('span');
         strikeSpan.className = 'line-through mr-1';
-        strikeSpan.textContent = formatUAH(item.fullPrice);
+        strikeSpan.textContent = formatUAH(calcItem.fullPrice);
 
         const discSpan = document.createElement('span');
         discSpan.className = 'text-slate-300 font-semibold';
-        discSpan.textContent = formatDiscountRange(item.discMinPct, item.discMaxPct);
+        discSpan.textContent = formatDiscountRange(calcItem.discMinPct, calcItem.discMaxPct);
 
         baseMetaEl.appendChild(strikeSpan);
         baseMetaEl.appendChild(discSpan);
@@ -1162,13 +1323,153 @@
         removeBtnDesktop.setAttribute('aria-label', 'Видалити ' + g.title + ' зі списку');
         removeBtnDesktop.title = 'Видалити зі списку';
         removeBtnDesktop.className = 'hidden sm:inline-flex min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-slate-400 hover:text-red-300 items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
-        removeBtnDesktop.appendChild(createTrashIconSvg());
+        removeBtnDesktop.appendChild(createCloseIconSvg());
 
         rightGroup.appendChild(priceBox);
         rightGroup.appendChild(removeBtnDesktop);
 
-        li.appendChild(topRow);
-        li.appendChild(rightGroup);
+        mainRow.appendChild(topRow);
+        mainRow.appendChild(rightGroup);
+        li.appendChild(mainRow);
+
+        // Вбудований випадаючий перемикач видання та список усіх DLC цієї гри
+        if (hasDrawer) {
+          const addedDlcCount = dlcs.filter(function (d) {
+            return hasItemInList(d.id, d.title);
+          }).length;
+
+          const drawerWrap = document.createElement('div');
+          drawerWrap.className = 'pt-2 border-t border-subtle/60';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.setAttribute('data-calc-drawer-toggle', g.id);
+          toggleBtn.setAttribute('aria-expanded', isDrawerOpen ? 'true' : 'false');
+          toggleBtn.className = 'w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-surface-dark/90 hover:bg-surface-hover border border-subtle/80 text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+
+          const btnLeft = document.createElement('span');
+          btnLeft.className = 'flex flex-wrap items-center gap-1.5 text-left';
+
+          const labelParts = [];
+          if (editions.length > 1) labelParts.push('Видання (' + editions.length + ')');
+          if (dlcs.length > 0) labelParts.push('DLC (' + dlcs.length + ')');
+          const mainLabel = document.createElement('span');
+          mainLabel.textContent = labelParts.join(' та ');
+          btnLeft.appendChild(mainLabel);
+
+          if (addedDlcCount > 0) {
+            const addedPill = document.createElement('span');
+            addedPill.className = 'px-1.5 py-0.5 rounded bg-brand/15 border border-brand/30 text-[10px] font-bold text-brand';
+            addedPill.textContent = 'обрано DLC: ' + addedDlcCount;
+            btnLeft.appendChild(addedPill);
+          }
+
+          toggleBtn.appendChild(btnLeft);
+          toggleBtn.appendChild(createChevronIconSvg(isDrawerOpen));
+          drawerWrap.appendChild(toggleBtn);
+
+          if (isDrawerOpen) {
+            const panel = document.createElement('div');
+            panel.className = 'mt-2 p-2.5 rounded-xl bg-surface-dark border border-subtle space-y-3';
+
+            // 1. Вибір видання гри (<select>)
+            if (editions.length > 1) {
+              const edWrap = document.createElement('div');
+              edWrap.className = 'space-y-1.5';
+
+              const edLabel = document.createElement('label');
+              const edSelectId = 'calc-ed-' + g.id;
+              edLabel.setAttribute('for', edSelectId);
+              edLabel.className = 'block text-[11px] font-semibold text-slate-300';
+              edLabel.textContent = 'Видання гри:';
+
+              const edSelect = document.createElement('select');
+              edSelect.id = edSelectId;
+              edSelect.setAttribute('data-calc-edition-select', g.id);
+              edSelect.className = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-surface text-white text-xs font-semibold border border-subtle focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 cursor-pointer';
+
+              editions.forEach(function (ed) {
+                const edCalc = calculateItemRange(ed, opts);
+                const opt = document.createElement('option');
+                opt.value = ed.id;
+                opt.selected = ed.id === g.id;
+                opt.textContent = (ed.editionLabel || ed.title) + ' — ' + formatUAHRange(edCalc.saleMin, edCalc.saleMax) + ' (база ' + formatUAH(ed.basePrice) + ')';
+                edSelect.appendChild(opt);
+              });
+
+              edWrap.appendChild(edLabel);
+              edWrap.appendChild(edSelect);
+              panel.appendChild(edWrap);
+            }
+
+            // 2. Прокручуваний список усіх DLC цієї гри
+            if (dlcs.length > 0) {
+              const dlcWrap = document.createElement('div');
+              dlcWrap.className = 'space-y-1.5';
+
+              const dlcHeader = document.createElement('div');
+              dlcHeader.className = 'flex items-center justify-between gap-2 text-[11px]';
+
+              const dlcTitle = document.createElement('span');
+              dlcTitle.className = 'font-semibold text-slate-300';
+              dlcTitle.textContent = 'Доповнення (DLC) — ' + dlcs.length + ' шт.:';
+
+              const dlcNote = document.createElement('span');
+              dlcNote.className = 'text-slate-400';
+              dlcNote.textContent = 'додаються окремо';
+
+              dlcHeader.appendChild(dlcTitle);
+              dlcHeader.appendChild(dlcNote);
+              dlcWrap.appendChild(dlcHeader);
+
+              const dlcList = document.createElement('div');
+              dlcList.className = 'max-h-48 overflow-y-auto space-y-1.5 pr-1 lr-calc-scroll';
+
+              dlcs.forEach(function (dlc) {
+                const dlcCalc = calculateItemRange(dlc, opts);
+                const isAdded = hasItemInList(dlc.id, dlc.title);
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-surface border border-subtle/80';
+
+                const dLeft = document.createElement('div');
+                dLeft.className = 'min-w-0 flex-1';
+
+                const dName = document.createElement('div');
+                dName.className = 'text-xs font-semibold text-slate-100 leading-snug break-words';
+                dName.textContent = dlc.title;
+
+                const dPrice = document.createElement('div');
+                dPrice.className = 'text-[11px] text-brand font-bold tabular-nums mt-0.5';
+                dPrice.textContent = formatUAHRange(dlcCalc.saleMin, dlcCalc.saleMax) +
+                  (dlcCalc.hasDecayFlag ? (' • ↓ -' + dlcCalc.decayStepPct + '%/цикл') : '');
+
+                dLeft.appendChild(dName);
+                dLeft.appendChild(dPrice);
+
+                const dBtn = document.createElement('button');
+                dBtn.type = 'button';
+                dBtn.setAttribute('data-calc-dlc-toggle', dlc.id);
+                dBtn.className = isAdded
+                  ? 'min-h-[36px] px-2.5 py-1 rounded-lg bg-brand/15 border border-brand/40 text-brand hover:bg-red-500/15 hover:border-red-400/40 hover:text-red-300 text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+                  : 'min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark hover:bg-brand/15 border border-subtle hover:border-brand/50 text-slate-200 hover:text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+                dBtn.textContent = isAdded ? '✓ У списку' : '+ Додати';
+
+                row.appendChild(dLeft);
+                row.appendChild(dBtn);
+                dlcList.appendChild(row);
+              });
+
+              dlcWrap.appendChild(dlcList);
+              panel.appendChild(dlcWrap);
+            }
+
+            drawerWrap.appendChild(panel);
+          }
+
+          li.appendChild(drawerWrap);
+        }
+
         fragment.appendChild(li);
       });
 
@@ -1176,7 +1477,7 @@
     }
 
     // ========================================================================
-    // Рендеринг FX-чіпів, розрахунку та прогнозу (права половина віджета)
+    // Рендеринг FX-чіпів, прапорця падіння ціни, розрахунку та прогнозу
     // ========================================================================
 
     function syncFxChipsUI(fxRatePct, isValid) {
@@ -1190,6 +1491,21 @@
         } else {
           chip.classList.remove('border-brand', 'bg-brand/15', 'text-white');
           chip.classList.add('border-subtle', 'bg-surface', 'text-slate-300');
+        }
+      });
+    }
+
+    function syncDecayCycleBtnsUI() {
+      decayCycleBtns.forEach(function (btn) {
+        const val = parseInt(btn.dataset.calcDecayCycles, 10);
+        const active = val === state.decayCycles;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (active) {
+          btn.classList.add('border-brand', 'bg-brand/15', 'text-white');
+          btn.classList.remove('border-subtle', 'bg-surface', 'text-slate-300');
+        } else {
+          btn.classList.remove('border-brand', 'bg-brand/15', 'text-white');
+          btn.classList.add('border-subtle', 'bg-surface', 'text-slate-300');
         }
       });
     }
@@ -1242,13 +1558,10 @@
 
       setStatusBadge(mode === 'error' ? 'Помилка параметра' : 'Очікує вибір ігор', mode === 'error' ? 'error' : 'idle');
 
-      if (copyBtn) {
-        copyBtn.disabled = true;
-      }
+      if (copyBtn) copyBtn.disabled = true;
     }
 
     function recalculateAndRender() {
-      // Інвалідуємо попередню сесію копіювання, щоб кнопка не застрягала при зміні параметрів
       state.copySessionId += 1;
       state.isCopyLocked = false;
       if (copyLabelEl) {
@@ -1257,11 +1570,13 @@
 
       const opts = getCurrentOptions();
 
-      // Оновлюємо індикатори повзунка та FX
-      if (extraValueEl) {
-        extraValueEl.textContent = opts.extraDiscountPct > 0 ? ('+' + opts.extraDiscountPct + '%') : '0%';
+      // Показ/приховування вибору кількості циклів падіння ціни
+      if (decayCyclesRow) {
+        decayCyclesRow.classList.toggle('hidden', !opts.applyPriceDecay);
       }
+      syncDecayCycleBtnsUI();
 
+      // Перевірка та індикація FX
       if (!opts.fxValid) {
         setFieldVisualState(fxInput, 'error');
         setInlineError(fxErrorEl, opts.fxMessage);
@@ -1276,82 +1591,74 @@
         if (fxLabelPctEl) fxLabelPctEl.textContent = formatPercent(opts.fxRatePct);
       }
 
-      // Спочатку рахуємо індивідуальні діапазони для рендерингу списку ігор ліворуч
-      const previewForecast = calculatePortfolioForecast(state.selectedGames, {
+      const forecast = calculatePortfolioForecast(state.selectedGames, {
         saleTier: opts.saleTier,
         fxRatePct: opts.fxValid ? opts.fxRatePct : 0,
-        extraDiscountPct: opts.extraDiscountPct,
-        includeDlc: opts.includeDlc,
-        roundToWallet: opts.roundToWallet
+        applyPriceDecay: opts.applyPriceDecay,
+        decayCycles: opts.decayCycles
       });
 
-      renderSelectedGamesList(previewForecast.items, previewForecast.tierShortLabel);
+      renderSelectedGamesList(forecast.items, opts, forecast.tierShortLabel);
 
-      // Оновлюємо підказку DLC
-      if (dlcHintEl) {
+      // Підказка на чекбоксі тренду падіння ціни
+      if (decayHintEl) {
         if (state.selectedGames.length === 0) {
-          dlcHintEl.textContent = 'за цінами бази';
-        } else if (previewForecast.dlcBaseTotal > 0) {
-          dlcHintEl.textContent = '+' + formatUAH(previewForecast.dlcBaseTotal) + ' базово';
+          decayHintEl.textContent = 'лише для ігор із трендом';
+        } else if (forecast.decayingCount > 0) {
+          decayHintEl.textContent = 'тренд у ' + forecast.decayingCount + ' з ' + forecast.count;
         } else {
-          dlcHintEl.textContent = 'немає платних DLC';
+          decayHintEl.textContent = 'у списку немає ігор із трендом';
         }
       }
 
-      // Перевірка помилки FX (Fail-Safe захист)
       if (!opts.fxValid) {
         renderEmptyOrErrorOutput('error', opts.fxMessage);
         return;
       }
 
-      // Перевірка порожнього списку
       if (state.selectedGames.length === 0) {
         renderEmptyOrErrorOutput(
           'empty',
-          'Оберіть ігри зі списку бази Steam або підтягніть Wishlist, щоб отримати прогноз витрат із урахуванням типових коливань знижок.'
+          'Додайте ігри, видання, DLC або Steam-бандли з бази (чи підтягніть Wishlist), щоб отримати прогноз на обраний розпродаж.'
         );
         return;
       }
 
-      // Успішний розрахунок діапазону бюджету
-      state.lastForecast = previewForecast;
+      state.lastForecast = forecast;
 
-      totalEl.textContent = formatUAHRange(previewForecast.finalMin, previewForecast.finalMax);
+      totalEl.textContent = formatUAHRange(forecast.finalMin, forecast.finalMax);
 
       if (discountBadgeEl) {
-        discountBadgeEl.textContent = formatDiscountRange(previewForecast.netDiscMin, previewForecast.netDiscMax);
+        discountBadgeEl.textContent = formatDiscountRange(forecast.netDiscMin, forecast.netDiscMax);
         discountBadgeEl.className = 'px-2 py-0.5 rounded-md bg-brand text-black text-xs font-extrabold tabular-nums';
       }
 
       if (avgEstimateEl) {
-        let avgLine = 'Середній орієнтир: ' + formatUAH(previewForecast.avgFinal);
-        if (previewForecast.roundToWallet) {
-          avgLine += ' (з округленням до 50 ₴)';
+        let avgText = 'Середній орієнтир: ' + formatUAH(forecast.avgFinal);
+        if (forecast.applyPriceDecay) {
+          avgText += forecast.decayAppliedCount > 0
+            ? (' • прогноз +' + forecast.decayCycles + (forecast.decayCycles === 1 ? ' цикл' : ' цикли'))
+            : ' • ціни стабільні';
         }
-        avgEstimateEl.textContent = avgLine;
+        avgEstimateEl.textContent = avgText;
         avgEstimateEl.className = 'text-xs text-brand font-semibold mt-1.5 tabular-nums';
       }
 
       if (avgDiscountTextEl) {
-        avgDiscountTextEl.textContent = 'у середньому -' + previewForecast.avgDiscPct + '%';
+        avgDiscountTextEl.textContent = 'у середньому -' + forecast.avgDiscPct + '%';
       }
 
       if (savingsBarEl) {
-        const barPct = Math.max(4, Math.min(100, Math.round((previewForecast.avgDiscPct / LIMITS.MAX_TOTAL_DISCOUNT) * 100)));
+        const barPct = Math.max(4, Math.min(100, forecast.avgDiscPct));
         savingsBarEl.style.width = barPct + '%';
       }
 
-      if (fullEl) {
-        fullEl.textContent = formatUAH(previewForecast.fullTotal);
-      }
-
-      if (savingsEl) {
-        savingsEl.textContent = formatUAHRange(previewForecast.savingsMin, previewForecast.savingsMax);
-      }
+      if (fullEl) fullEl.textContent = formatUAH(forecast.fullTotal);
+      if (savingsEl) savingsEl.textContent = formatUAHRange(forecast.savingsMin, forecast.savingsMax);
 
       if (fxAmountEl) {
-        if (previewForecast.fxRatePct > 0) {
-          fxAmountEl.textContent = '+' + formatUAHRange(previewForecast.fxMin, previewForecast.fxMax);
+        if (forecast.fxRatePct > 0) {
+          fxAmountEl.textContent = '+' + formatUAHRange(forecast.fxMin, forecast.fxMax);
           fxAmountEl.className = 'font-semibold text-amber-300 whitespace-nowrap shrink-0';
         } else {
           fxAmountEl.textContent = '0 ₴';
@@ -1361,23 +1668,35 @@
 
       if (summaryBannerEl) {
         const parts = [
-          'Прогноз на «' + previewForecast.tierShortLabel + '» для ' + pluralizeGames(previewForecast.count) + ':',
-          'бюджет ' + formatUAHRange(previewForecast.finalMin, previewForecast.finalMax),
-          '(у середньому ' + formatUAH(previewForecast.avgFinal) + ').',
-          'Очікувана економія складе ' + formatUAHRange(previewForecast.savingsMin, previewForecast.savingsMax) + '.'
+          'Прогноз на «' + forecast.tierShortLabel + '» для ' + pluralizeItems(forecast.count) + ':',
+          'діапазон ' + formatUAHRange(forecast.finalMin, forecast.finalMax),
+          '(у середньому ' + formatUAH(forecast.avgFinal) + ').',
+          'Очікувана економія: ' + formatUAHRange(forecast.savingsMin, forecast.savingsMax) + '.'
         ];
-        if (previewForecast.fxRatePct > 0) {
-          parts.push('Враховано конвертацію валют +' + formatPercent(previewForecast.fxRatePct) + '.');
+
+        if (forecast.applyPriceDecay) {
+          if (forecast.decayAppliedCount > 0) {
+            const stableCount = forecast.count - forecast.decayAppliedCount;
+            parts.push(
+              'Тренд падіння (+' + forecast.decayCycles + (forecast.decayCycles === 1 ? ' цикл' : ' цикли') + ') застосовано для ' +
+              forecast.decayAppliedCount + ' з ' + forecast.count + ' позицій' +
+              (stableCount > 0 ? (' (решта ' + stableCount + ' без змін).') : '.')
+            );
+          } else {
+            parts.push('Жодна з обраних позицій не має прапорця падіння ціни — прогноз залишено без зниження.');
+          }
         }
+
+        if (forecast.fxRatePct > 0) {
+          parts.push('Поправка на обмін валют: +' + formatPercent(forecast.fxRatePct) + '.');
+        }
+
         summaryBannerEl.textContent = parts.join(' ');
         summaryBannerEl.className = 'p-3.5 rounded-xl bg-brand/10 border border-brand/25 text-xs text-slate-200 leading-relaxed';
       }
 
       setStatusBadge('Прогноз актуальний', 'ok');
-
-      if (copyBtn) {
-        copyBtn.disabled = false;
-      }
+      if (copyBtn) copyBtn.disabled = false;
     }
 
     // ========================================================================
@@ -1388,21 +1707,29 @@
       const lines = [
         'LootRadar — Прогноз бюджету Steam Sale',
         'Розпродаж: ' + f.tierLabel,
-        'Кількість ігор: ' + pluralizeGames(f.count),
+        'Кількість позицій: ' + pluralizeItems(f.count),
         'Поправка на обмін валют: ' + (f.fxRatePct > 0 ? ('+' + formatPercent(f.fxRatePct)) : '0%'),
-        'Опції: DLC ' + (f.includeDlc ? 'включено' : 'ні') +
-          (f.extraDiscountPct > 0 ? (', бонус бандлів/кешбеку +' + f.extraDiscountPct + '%') : '') +
-          (f.roundToWallet ? ', округлення до 50 ₴' : ''),
+        'Прогноз падіння ціни: ' + (
+          f.applyPriceDecay
+            ? ('увімкнено (+' + f.decayCycles + (f.decayCycles === 1 ? ' цикл' : ' цикли') + ', застосовано до ' + f.decayAppliedCount + ' з ' + f.count + ')')
+            : 'поточний цикл (без прогнозу падіння)'
+        ),
         '',
-        'Список ігор (діапазон ціни на розпродажі):'
+        'Обрані позиції (діапазон ціни на розпродажі):'
       ];
 
-      f.items.forEach(function (item, idx) {
-        const mark = item.game.fromWishlist ? ' [Wishlist]' : '';
+      f.items.forEach(function (calcItem, idx) {
+        const g = calcItem.item;
+        const tags = [];
+        if (g.kind && g.kind !== 'game' && KIND_META[g.kind]) tags.push(KIND_META[g.kind].label);
+        if (g.fromWishlist) tags.push('Wishlist');
+        if (calcItem.decayApplied) tags.push('тренд -' + calcItem.decayStepPct + '% ×' + f.decayCycles);
+        const tagStr = tags.length > 0 ? (' [' + tags.join(', ') + ']') : '';
+
         lines.push(
-          (idx + 1) + '. ' + item.game.title + mark + ': ' +
-          formatUAHRange(item.saleMin, item.saleMax) +
-          ' (база ' + formatUAH(item.fullPrice) + ', ' + formatDiscountRange(item.discMinPct, item.discMaxPct) + ')'
+          (idx + 1) + '. ' + g.title + tagStr + ': ' +
+          formatUAHRange(calcItem.saleMin, calcItem.saleMax) +
+          ' (база ' + formatUAH(calcItem.fullPrice) + ', ' + formatDiscountRange(calcItem.discMinPct, calcItem.discMaxPct) + ')'
         );
       });
 
@@ -1419,7 +1746,7 @@
     }
 
     // ========================================================================
-    // Обробники подій (Event Listeners)
+    // Обробники подій
     // ========================================================================
 
     function handleSearchSubmit() {
@@ -1433,7 +1760,7 @@
       if (state.activeSuggestionIdx >= 0 && state.currentSuggestions[state.activeSuggestionIdx]) {
         const picked = state.currentSuggestions[state.activeSuggestionIdx];
         if (picked.type === 'db') {
-          addGameFromDb(picked.game);
+          addItemFromDb(picked.item);
         } else {
           openCustomRow(picked.title);
         }
@@ -1442,13 +1769,13 @@
 
       const exact = findExactDbMatch(query);
       if (exact) {
-        addGameFromDb(exact);
+        addItemFromDb(exact);
         return;
       }
 
-      const topMatches = searchGames(query, 1);
+      const topMatches = searchCatalog(query, 1);
       if (topMatches.length > 0 && normalizeText(topMatches[0].title).indexOf(normalizeText(query)) === 0) {
-        addGameFromDb(topMatches[0]);
+        addItemFromDb(topMatches[0]);
         return;
       }
 
@@ -1466,9 +1793,7 @@
 
     searchInput.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown') {
-        if (state.currentSuggestions.length === 0) {
-          renderSuggestions(searchInput.value);
-        }
+        if (state.currentSuggestions.length === 0) renderSuggestions(searchInput.value);
         if (state.currentSuggestions.length > 0) {
           ev.preventDefault();
           state.activeSuggestionIdx = (state.activeSuggestionIdx + 1) % state.currentSuggestions.length;
@@ -1510,7 +1835,7 @@
       }
     });
 
-    // Ручне додавання гри (якщо гри немає в базі)
+    // Ручне додавання власної гри
     function confirmCustomGame() {
       const check = validateCustomPrice(customPriceInput ? customPriceInput.value : '');
       if (!check.valid) {
@@ -1524,17 +1849,11 @@
         return;
       }
       const rec = buildCustomGameRecord(title, check.value, { fromWishlist: false });
-      addGameRecord(rec, 'Додано власну гру «' + rec.title + '» (' + formatUAH(rec.basePrice) + ').');
+      addItemRecord(rec, 'Додано власну гру «' + rec.title + '» (' + formatUAH(rec.basePrice) + ').');
     }
 
-    if (customConfirmBtn) {
-      customConfirmBtn.addEventListener('click', confirmCustomGame);
-    }
-
-    if (customCancelBtn) {
-      customCancelBtn.addEventListener('click', hideCustomRow);
-    }
-
+    if (customConfirmBtn) customConfirmBtn.addEventListener('click', confirmCustomGame);
+    if (customCancelBtn) customCancelBtn.addEventListener('click', hideCustomRow);
     if (customPriceInput) {
       customPriceInput.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') {
@@ -1551,18 +1870,44 @@
       });
     }
 
-    // Делегування кліку на видалення окремої гри зі списку
+    // Делегування подій у списку обраних позицій (видалення, відкриття/закриття Видання та DLC, додавання DLC)
     gamesListEl.addEventListener('click', function (ev) {
-      const btn = ev.target.closest('[data-calc-remove-id]');
-      if (!btn) return;
-      removeGameById(btn.getAttribute('data-calc-remove-id'));
+      const removeBtn = ev.target.closest('[data-calc-remove-id]');
+      if (removeBtn) {
+        removeItemById(removeBtn.getAttribute('data-calc-remove-id'));
+        return;
+      }
+
+      const drawerBtn = ev.target.closest('[data-calc-drawer-toggle]');
+      if (drawerBtn) {
+        const id = drawerBtn.getAttribute('data-calc-drawer-toggle');
+        if (state.openDrawerIds.has(id)) {
+          state.openDrawerIds.delete(id);
+        } else {
+          state.openDrawerIds.add(id);
+        }
+        recalculateAndRender();
+        return;
+      }
+
+      const dlcBtn = ev.target.closest('[data-calc-dlc-toggle]');
+      if (dlcBtn) {
+        toggleDlcFromDrawer(dlcBtn.getAttribute('data-calc-dlc-toggle'));
+      }
+    });
+
+    gamesListEl.addEventListener('change', function (ev) {
+      const edSelect = ev.target.closest('[data-calc-edition-select]');
+      if (edSelect) {
+        switchItemEdition(edSelect.getAttribute('data-calc-edition-select'), edSelect.value);
+      }
     });
 
     if (clearBtn) {
       clearBtn.addEventListener('click', clearAllGames);
     }
 
-    // Кнопка синхронізації Wishlist / входу в Steam
+    // Синхронізація Wishlist
     if (syncWishlistBtn) {
       syncWishlistBtn.addEventListener('click', function () {
         const api = getLootRadarApi();
@@ -1576,7 +1921,6 @@
       });
     }
 
-    // Автоматичне реагування на зміну статусу входу та Wishlist у LootRadar
     window.addEventListener('lootradar:auth_changed', function () {
       syncWishlistGames({ removeWishlistOnLogout: true });
     });
@@ -1618,19 +1962,26 @@
       }
     });
 
-    if (extraRange) {
-      extraRange.addEventListener('input', recalculateAndRender);
+    if (decayCheckbox) {
+      decayCheckbox.addEventListener('change', function () {
+        recalculateAndRender();
+        if (suggestionsEl && !suggestionsEl.classList.contains('hidden')) {
+          renderSuggestions(searchInput.value);
+        }
+      });
     }
 
-    if (dlcCheckbox) {
-      dlcCheckbox.addEventListener('change', recalculateAndRender);
-    }
+    decayCycleBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const val = parseInt(btn.dataset.calcDecayCycles, 10);
+        if (val === 1 || val === 2) {
+          state.decayCycles = val;
+          recalculateAndRender();
+        }
+      });
+    });
 
-    if (roundCheckbox) {
-      roundCheckbox.addEventListener('change', recalculateAndRender);
-    }
-
-    // Копіювання прогнозу з захистом від Double-Clicking
+    // Копіювання прогнозу (Double-Click protection)
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         if (state.isCopyLocked || !state.lastForecast || copyBtn.disabled) return;
@@ -1661,7 +2012,7 @@
       });
     }
 
-    // Первинна ініціалізація: підтягуємо Wishlist, якщо акаунт уже авторизовано
+    // Первинна ініціалізація
     updateWishlistStatusUI();
     syncWishlistGames({ silent: true });
     recalculateAndRender();
