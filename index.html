@@ -6,62 +6,53 @@
   <!-- Метадані та SEO -->
   <title>LootRadar — Твій радар чесних знижок та роздач у Steam</title>
   <meta name="description" content="LootRadar — українська геймерська платформа-агрегатор знижок, історичних мінімумів та 100% безкоштовних роздач у Steam з аналітикою цін та живим ком'юніті.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="canonical" href="https://lootradar-peach.vercel.app/">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
-  
-  <!-- Шрифти: Outfit та Inter -->
+
+  <!-- Open Graph та Twitter Card -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="LootRadar">
+  <meta property="og:title" content="LootRadar — Твій радар чесних знижок та роздач у Steam">
+  <meta property="og:description" content="Українська геймерська платформа-агрегатор чесних знижок, історичних мінімумів та 100% безкоштовних роздач у Steam.">
+  <meta property="og:url" content="https://lootradar-peach.vercel.app/">
+  <meta property="og:image" content="https://lootradar-peach.vercel.app/assets/images/hero.bg.webp">
+  <meta property="og:image:alt" content="LootRadar — радар чесних знижок та роздач у Steam">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LootRadar — Твій радар чесних знижок та роздач у Steam">
+  <meta name="twitter:description" content="Перевірена 5-річна аналітика цін Steam, розумні алерти та калькулятор бюджету Steam Sale.">
+  <meta name="twitter:image" content="https://lootradar-peach.vercel.app/assets/images/hero.bg.webp">
+
+  <!-- Preload критичного LCP-зображення Hero-секції -->
+  <link rel="preload" as="image" href="assets/images/hero.bg-mobile.webp" media="(max-width: 640px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero.bg.webp" media="(min-width: 641px)" fetchpriority="high">
+
+  <!-- Preconnect до зовнішніх CDN та Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Іконки: Font Awesome -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+  <!-- Шрифти: Outfit та Inter (неблокуюче підключення з font-display: swap) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
+
+  <!-- Іконки: Font Awesome (асинхронне підключення без блокування рендеру) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"></noscript>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            headings: ['Outfit', 'Inter', 'sans-serif'],
-            body: ['Inter', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#00c853',
-              hover: '#00e676',
-              active: '#009624',
-            },
-            accent: {
-              DEFAULT: '#00e676',
-              subtle: 'rgba(0, 200, 83, 0.12)',
-            },
-            surface: {
-              DEFAULT: '#1a1d24',
-              hover: '#242832',
-              elevated: '#12151b',
-              dark: '#0d0f12',
-            },
-            border: {
-              subtle: '#2a2e39',
-              light: '#697180',
-            },
-            muted: '#b8bec9',
-          },
-          boxShadow: {
-            'glow-primary': '0 0 16px rgba(0, 200, 83, 0.35)',
-            'glow-accent': '0 0 20px rgba(0, 230, 118, 0.4)',
-          }
-        }
-      }
-    }
-  </script>
-  <!-- Стилі динамічних медіакомпонентів через CDN (Лабораторна робота № 10) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
 
-  <link rel="stylesheet" href="styles.css">
+  <!-- Скомпільований мініфікований CSS (Tailwind CSS + дизайн-токени styles.css) -->
+  <link rel="stylesheet" href="assets/css/tailwind.min.css">
+
+  <!-- Стилі нижніх динамічних медіакомпонентів (неблокуюче завантаження) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+  </noscript>
 </head>
 <body class="bg-surface-dark text-white font-body text-base leading-normal antialiased min-h-screen overflow-x-hidden">
 
@@ -82,7 +73,7 @@
         <a href="index.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg group transition-transform duration-200 hover:scale-105" aria-label="LootRadar — Головна сторінка агрегатора знижок">
           <img 
             src="assets/images/logo.svg" 
-            alt="LootRadar Логотип" 
+            alt="" 
             class="w-8 h-8 sm:w-9 sm:h-9 object-contain" 
             width="36" 
             height="36"
@@ -196,9 +187,9 @@
           <li>
             <a 
               href="account.html#wishlist" 
-              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md hover:shadow-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200" 
-              aria-label="Мій список бажаного Steam"
+              class="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md hover:shadow-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200"
             >
+              <span class="sr-only">Мій список бажаного Steam, ігор у списку: </span>
               <img 
                 src="assets/icons/icon_heart.svg" 
                 alt="" 
@@ -207,7 +198,7 @@
                 height="20" 
                 aria-hidden="true"
               >
-              <span id="header-wishlist-count" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[10px] font-bold text-black bg-brand rounded-full ring-2 ring-surface-dark" aria-hidden="true">3</span>
+              <span id="header-wishlist-count" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[10px] font-bold text-black bg-brand rounded-full ring-2 ring-surface-dark">3</span>
             </a>
           </li>
 
@@ -215,7 +206,7 @@
           <li>
             <button 
               type="button" 
-              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md hover:shadow-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200" 
+              class="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md hover:shadow-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200" 
               aria-label="Сповіщення про нові знижки" 
               aria-haspopup="dialog" 
               aria-expanded="false"
@@ -250,7 +241,7 @@
             <button 
               type="button" 
               id="mobile-menu-btn"
-              class="flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-200 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200" 
+              class="flex items-center justify-center w-12 h-12 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-surface border border-subtle text-slate-200 hover:text-white hover:border-brand hover:scale-105 active:scale-95 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200" 
               aria-label="Відкрити головне меню навігації" 
               aria-expanded="false"
               onclick="const nav = document.getElementById('mobile-nav'); const expanded = nav.classList.toggle('hidden'); this.setAttribute('aria-expanded', !expanded);"
@@ -389,24 +380,30 @@
       <section id="hero" class="py-8 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-8" aria-labelledby="hero-main-title">
         <div class="max-w-7xl mx-auto rounded-3xl bg-surface-elevated border border-subtle p-6 sm:p-10 lg:p-14 shadow-2xl relative overflow-hidden">
           
-          <!-- Відео / Зображення як повноцінний живий задній фон Hero-секції -->
+          <!-- Оптимізований LCP-фон Hero + відкладене фонове відео на десктопі -->
           <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
-            <video 
-              autoplay 
-              loop 
-              muted 
-              playsinline 
-              poster="assets/images/hero.bg.webp"
-              class="w-full h-full object-cover object-center sm:object-[70%_center] lg:object-right opacity-80"
-            >
-              <source src="assets/video/video_content.webm" type="video/webm">
-              <source src="assets/video/video_content.mp4" type="video/mp4">
-              <!-- Fallback картинка фону, якщо браузер не підтримує відео -->
+            <picture class="block w-full h-full">
+              <source media="(max-width: 640px)" srcset="assets/images/hero.bg-mobile.webp" type="image/webp">
               <img 
                 src="assets/images/hero.bg.webp" 
                 alt="" 
-                class="w-full h-full object-cover object-center sm:object-[70%_center] lg:object-right"
+                width="1440"
+                height="804"
+                fetchpriority="high"
+                decoding="async"
+                class="w-full h-full object-cover object-center sm:object-[70%_center] lg:object-right opacity-80"
               >
+            </picture>
+            <video 
+              id="hero-bg-video"
+              loop 
+              muted 
+              playsinline 
+              preload="none"
+              class="hidden md:block absolute inset-0 w-full h-full object-cover object-[70%_center] lg:object-right opacity-0 transition-opacity duration-700"
+            >
+              <source data-src="assets/video/video_content.webm" type="video/webm">
+              <source data-src="assets/video/video_content.mp4" type="video/mp4">
             </video>
             
             <!-- Багаторівневий градієнтний оверлей: 60% простору зліва залишається ідеально темним для бездоганного зчитування H1, підзаголовка та CTA -->
@@ -452,7 +449,7 @@
                 type="button" 
                 onclick="handleHeroSteamClick()" 
                 class="min-h-[50px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-surface/90 backdrop-blur-md border border-subtle hover:border-brand hover:bg-brand/10 hover:scale-105 active:scale-95 text-white hover:text-brand font-bold text-base rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" 
-                aria-label="Синхронізувати список бажаного Steam Wishlist"
+                aria-label="Синхронізувати Steam — відкрити синхронізацію списку бажаного"
               >
                 <i class="fa-brands fa-steam text-lg text-brand" aria-hidden="true"></i>
                 <span>Синхронізувати Steam</span>
@@ -495,25 +492,25 @@
               <legend class="sr-only">Швидка фільтрація за типом пропозиції</legend>
               <label class="inline-flex cursor-pointer text-center shrink-0">
                 <input type="radio" name="filter_type" value="all" class="peer sr-only" checked>
-                <span class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
                   Всі ігри
                 </span>
               </label>
               <label class="inline-flex cursor-pointer text-center shrink-0">
                 <input type="radio" name="filter_type" value="historical-low" class="peer sr-only">
-                <span class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-chart-line text-xs" aria-hidden="true"></i> Historical Low
                 </span>
               </label>
               <label class="inline-flex cursor-pointer text-center shrink-0">
                 <input type="radio" name="filter_type" value="free" class="peer sr-only">
-                <span class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-gift text-xs" aria-hidden="true"></i> 100% Free
                 </span>
               </label>
               <label class="inline-flex cursor-pointer text-center shrink-0">
                 <input type="radio" name="filter_type" value="steam-deck" class="peer sr-only">
-                <span class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
+                <span class="min-h-[44px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 peer-checked:bg-brand peer-checked:text-black peer-checked:font-bold select-none transition-all flex items-center gap-1.5 cursor-pointer">
                   <i class="fa-solid fa-gamepad text-xs" aria-hidden="true"></i> Steam Deck Verified
                 </span>
               </label>
@@ -596,7 +593,7 @@
                 type="button" 
                 onclick="toggleCardWishlist(event, 'cyberpunk')" 
                 data-wishlist-id="cyberpunk"
-                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-8 h-8 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
+                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
                 title="Додати до списку бажаного"
                 aria-label="Додати Cyberpunk 2077 до списку бажаного"
               >
@@ -610,9 +607,10 @@
                     src="assets/images/games/cyberpunk.jpg" 
                     alt="Постер гри Cyberpunk 2077 у неоновому місті Найт-Сіті" 
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    width="280"
-                    height="158"
+                    width="460"
+                    height="215"
                     loading="lazy"
+                    decoding="async"
                   >
                 </picture>
                 <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-dark/85 text-brand border border-brand/30 backdrop-blur-sm">
@@ -652,7 +650,7 @@
                   target="_blank" 
                   rel="noopener noreferrer" 
                   class="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow-primary text-black font-bold text-sm rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24]"
-                  aria-label="Купити Cyberpunk 2077 в Steam за 479 гривень зі знижкою 60% (відкриється в новій вкладці)"
+                  aria-label="В магазин Steam — купити Cyberpunk 2077 за 479 гривень зі знижкою 60% (відкриється в новій вкладці)"
                 >
                   <i class="fa-solid fa-cart-shopping text-sm" aria-hidden="true"></i>
                   <span>В магазин Steam</span>
@@ -668,7 +666,7 @@
                 type="button" 
                 onclick="toggleCardWishlist(event, 'stalker2')" 
                 data-wishlist-id="stalker2"
-                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-8 h-8 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
+                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
                 title="Додати до списку бажаного"
                 aria-label="Додати S.T.A.L.K.E.R. 2 до списку бажаного"
               >
@@ -682,9 +680,10 @@
                     src="assets/images/games/stalker2.jpg" 
                     alt="Постер гри S.T.A.L.K.E.R. 2: Heart of Chornobyl" 
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    width="280"
-                    height="158"
+                    width="460"
+                    height="215"
                     loading="lazy"
+                    decoding="async"
                   >
                 </picture>
                 <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-dark/85 text-brand border border-brand/30 backdrop-blur-sm">
@@ -724,7 +723,7 @@
                   target="_blank" 
                   rel="noopener noreferrer" 
                   class="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow-primary text-black font-bold text-sm rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24]"
-                  aria-label="Купити S.T.A.L.K.E.R. 2 у Steam за 1,444 гривень зі знижкою 15% (відкриється в новій вкладці)"
+                  aria-label="В магазин Steam — купити S.T.A.L.K.E.R. 2 за 1,444 гривень зі знижкою 15% (відкриється в новій вкладці)"
                 >
                   <i class="fa-solid fa-cart-shopping text-sm" aria-hidden="true"></i>
                   <span>В магазин Steam</span>
@@ -740,7 +739,7 @@
                 type="button" 
                 onclick="toggleCardWishlist(event, 'baldursgate3')" 
                 data-wishlist-id="baldursgate3"
-                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-8 h-8 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
+                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
                 title="Додати до списку бажаного"
                 aria-label="Додати Baldur's Gate 3 до списку бажаного"
               >
@@ -754,9 +753,10 @@
                     src="assets/images/games/baldursgate3.jpg" 
                     alt="Постер гри Baldur's Gate 3 з головними героями та іллітідом" 
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    width="280"
-                    height="158"
+                    width="460"
+                    height="215"
                     loading="lazy"
+                    decoding="async"
                   >
                 </picture>
                 <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-dark/85 text-brand border border-brand/30 backdrop-blur-sm">
@@ -796,7 +796,7 @@
                   target="_blank" 
                   rel="noopener noreferrer" 
                   class="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow-primary text-black font-bold text-sm rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24]"
-                  aria-label="Купити Baldur's Gate 3 в Steam за 1,199 гривень зі знижкою 20% (відкриється в новій вкладці)"
+                  aria-label="В магазин Steam — купити Baldur's Gate 3 за 1,199 гривень зі знижкою 20% (відкриється в новій вкладці)"
                 >
                   <i class="fa-solid fa-cart-shopping text-sm" aria-hidden="true"></i>
                   <span>В магазин Steam</span>
@@ -812,7 +812,7 @@
                 type="button" 
                 onclick="toggleCardWishlist(event, 'hades')" 
                 data-wishlist-id="hades"
-                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-8 h-8 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
+                class="wishlist-btn absolute top-2.5 left-2.5 z-10 w-11 h-11 sm:w-9 sm:h-9 rounded-lg bg-surface-dark/80 hover:bg-surface-dark text-slate-300 hover:text-brand border border-subtle flex items-center justify-center transition-all shadow" 
                 title="Додати до списку бажаного"
                 aria-label="Додати Hades II до списку бажаного"
               >
@@ -826,9 +826,10 @@
                     src="assets/images/games/hades.jpg" 
                     alt="Постер міфологічного екшн-роґлайку Hades II" 
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    width="280"
-                    height="158"
+                    width="460"
+                    height="215"
                     loading="lazy"
+                    decoding="async"
                   >
                 </picture>
                 <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-bold bg-surface-dark/85 text-brand border border-brand/30 backdrop-blur-sm">
@@ -868,7 +869,7 @@
                   target="_blank" 
                   rel="noopener noreferrer" 
                   class="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] hover:shadow-glow-primary text-black font-bold text-sm rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24]"
-                  aria-label="Купити Hades II в Steam за 449 гривень зі знижкою 25% (відкриється в новій вкладці)"
+                  aria-label="В магазин Steam — купити Hades II за 449 гривень зі знижкою 25% (відкриється в новій вкладці)"
                 >
                   <i class="fa-solid fa-cart-shopping text-sm" aria-hidden="true"></i>
                   <span>В магазин Steam</span>
@@ -930,7 +931,7 @@
                     target="_blank" 
                     rel="noopener noreferrer" 
                     class="w-full md:w-auto min-h-[44px] inline-flex items-center justify-center text-center px-5 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-105 active:scale-95 text-black font-bold text-xs sm:text-sm rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" 
-                    aria-label="Купити Hollow Knight у Steam за 113 гривень зі знижкою 70% (відкриється в новій вкладці)"
+                    aria-label="В магазин Steam — купити Hollow Knight за 113 гривень зі знижкою 70% (відкриється в новій вкладці)"
                   >
                     В магазин
                   </a>
@@ -970,7 +971,7 @@
                     target="_blank" 
                     rel="noopener noreferrer" 
                     class="w-full md:w-auto min-h-[44px] inline-flex items-center justify-center text-center px-5 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-105 active:scale-95 text-black font-bold text-xs sm:text-sm rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" 
-                    aria-label="Купити ELDEN RING у Steam за 899 гривень зі знижкою 50% (відкриється в новій вкладці)"
+                    aria-label="В магазин Steam — купити ELDEN RING за 899 гривень зі знижкою 50% (відкриється в новій вкладці)"
                   >
                     В магазин
                   </a>
@@ -1010,7 +1011,7 @@
                     target="_blank" 
                     rel="noopener noreferrer" 
                     class="w-full md:w-auto min-h-[44px] inline-flex items-center justify-center text-center px-5 py-2.5 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-105 active:scale-95 text-black font-bold text-xs sm:text-sm rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" 
-                    aria-label="Купити Doom Eternal у Steam за 199 гривень зі знижкою 80% (відкриється в новій вкладці)"
+                    aria-label="В магазин Steam — купити Doom Eternal за 199 гривень зі знижкою 80% (відкриється в новій вкладці)"
                   >
                     В магазин
                   </a>
@@ -1024,7 +1025,7 @@
               <button 
                 type="button" 
                 class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-8 py-3 bg-surface-elevated border border-subtle text-brand hover:text-brand-hover hover:border-brand hover:bg-brand/10 hover:scale-105 active:scale-95 hover:shadow-glow-primary font-bold text-sm rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" 
-                aria-label="Завантажити ще 20 актуальних знижок Steam"
+                aria-label="Завантажити більше пропозицій (+20 актуальних знижок Steam)"
               >
                 <i class="fa-solid fa-spinner text-xs" aria-hidden="true"></i>
                 <span>Завантажити більше пропозицій</span>
@@ -1162,7 +1163,7 @@
                   type="button"
                   data-calc-preset="indie"
                   aria-pressed="false"
-                  class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
+                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
                 >
                   Інді-підбірка (5 × 350 ₴)
                 </button>
@@ -1170,7 +1171,7 @@
                   type="button"
                   data-calc-preset="aaa"
                   aria-pressed="true"
-                  class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-brand bg-brand/15 text-white hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
+                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-brand bg-brand/15 text-white hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
                 >
                   AAA Steam Sale (3 × 1 200 ₴)
                 </button>
@@ -1178,7 +1179,7 @@
                   type="button"
                   data-calc-preset="historical"
                   aria-pressed="false"
-                  class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
+                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
                 >
                   Historical Low + DLC (5 × 1 000 ₴)
                 </button>
@@ -1187,7 +1188,7 @@
                 type="button"
                 id="calc-reset-btn"
                 data-calc-reset
-                class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-surface hover:bg-surface-hover border border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 inline-flex items-center gap-1.5 transition-all"
+                class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-surface hover:bg-surface-hover border border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 inline-flex items-center gap-1.5 transition-all"
               >
                 <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
                 <span>Скинути</span>
@@ -1417,9 +1418,9 @@
                     <dt class="text-muted">Чиста економія з LootRadar:</dt>
                     <dd id="calc-savings-amount" data-calc-savings class="font-bold text-brand">2 340 ₴</dd>
                   </div>
-                  <div id="calc-commission-row" data-calc-commission-row class="flex items-center justify-between gap-2 opacity-55 transition-opacity">
+                  <div id="calc-commission-row" data-calc-commission-row class="flex items-center justify-between gap-2 transition-colors">
                     <dt class="text-muted">Резерв конвертації (+3%):</dt>
-                    <dd id="calc-commission-amount" data-calc-commission-amount class="font-semibold text-amber-300">0 ₴</dd>
+                    <dd id="calc-commission-amount" data-calc-commission-amount class="font-semibold text-slate-400">0 ₴</dd>
                   </div>
                 </dl>
 
@@ -1478,11 +1479,11 @@
             <!-- Елемент 1: The Witcher 3: Wild Hunt -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/witcher3.jpg"
+                href="assets/images/games/witcher3.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="The Witcher 3: Wild Hunt — знижка -80% (159 ₴ замість 799 ₴) · Історичний мінімум у Steam"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер The Witcher 3: Wild Hunt у повноекранній галереї"
+                aria-label="Відкрити постер The Witcher 3: Wild Hunt (-80%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/witcher3.webp" type="image/webp">
@@ -1495,7 +1496,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-80%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-80%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1517,11 +1518,11 @@
             <!-- Елемент 2: Red Dead Redemption 2 -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/rdr2.jpg"
+                href="assets/images/games/rdr2.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="Red Dead Redemption 2 — знижка -60% (599 ₴ замість 1,499 ₴) · Верифікований Historical Low"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер Red Dead Redemption 2 у повноекранній галереї"
+                aria-label="Відкрити постер Red Dead Redemption 2 (-60%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/rdr2.webp" type="image/webp">
@@ -1534,7 +1535,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-60%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-60%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1556,11 +1557,11 @@
             <!-- Елемент 3: Portal 2 -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/portal2.jpg"
+                href="assets/images/games/portal2.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="Portal 2 — знижка -90% (23 ₴ замість 229 ₴) · Легендарний хіт Valve, Steam Deck Verified"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер Portal 2 у повноекранній галереї"
+                aria-label="Відкрити постер Portal 2 (-90%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/portal2.webp" type="image/webp">
@@ -1573,7 +1574,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-90%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-90%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1595,11 +1596,11 @@
             <!-- Елемент 4: Hogwarts Legacy -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/hogwarts.jpg"
+                href="assets/images/games/hogwarts.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="Hogwarts Legacy — знижка -70% (479 ₴ замість 1,599 ₴) · Steam Deck Verified"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер Hogwarts Legacy у повноекранній галереї"
+                aria-label="Відкрити постер Hogwarts Legacy (-70%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/hogwarts.webp" type="image/webp">
@@ -1612,7 +1613,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-70%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-70%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1634,11 +1635,11 @@
             <!-- Елемент 5: Cyberpunk 2077 -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/cyberpunk.jpg"
+                href="assets/images/games/cyberpunk.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="Cyberpunk 2077 — знижка -60% (479 ₴ замість 1,199 ₴) · Історичний мінімум у Найт-Сіті"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер Cyberpunk 2077 у повноекранній галереї"
+                aria-label="Відкрити постер Cyberpunk 2077 (-60%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/cyberpunk.webp" type="image/webp">
@@ -1651,7 +1652,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-60%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-60%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1673,11 +1674,11 @@
             <!-- Елемент 6: S.T.A.L.K.E.R. 2: Heart of Chornobyl -->
             <figure class="group relative flex flex-col rounded-2xl overflow-hidden bg-surface border border-subtle hover:border-brand/60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/10">
               <a
-                href="assets/images/games/stalker2.jpg"
+                href="assets/images/games/stalker2.webp"
                 data-fancybox="lootradar-gallery"
                 data-caption="S.T.A.L.K.E.R. 2: Heart of Chornobyl — знижка -15% (1,444 ₴ замість 1,699 ₴) · Українське озвучення"
                 class="block relative aspect-[460/215] overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                aria-label="Відкрити постер S.T.A.L.K.E.R. 2: Heart of Chornobyl у повноекранній галереї"
+                aria-label="Відкрити постер S.T.A.L.K.E.R. 2: Heart of Chornobyl (-15%) у повноекранній галереї"
               >
                 <picture>
                   <source srcset="assets/images/games/stalker2.webp" type="image/webp">
@@ -1690,7 +1691,7 @@
                     loading="lazy"
                   >
                 </picture>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm">-15%</span>
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-extrabold bg-brand text-black shadow-sm" aria-hidden="true">-15%</span>
                 <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" aria-hidden="true">
                   <span class="w-11 h-11 rounded-full bg-surface-dark/90 border border-brand text-brand flex items-center justify-center shadow-glow-primary">
                     <i class="fa-solid fa-expand text-sm"></i>
@@ -1733,17 +1734,17 @@
             </div>
 
             <!-- Стрілки навігації слайдера Swiper.js -->
-            <div class="flex items-center gap-2.5 self-start sm:self-auto" aria-label="Керування слайдером відгуків">
+            <div class="flex items-center gap-2.5 self-start sm:self-auto" role="group" aria-label="Керування слайдером відгуків">
               <button
                 type="button"
-                class="reviews-button-prev w-11 h-11 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                class="reviews-button-prev w-12 h-12 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 aria-label="Попередній відгук"
               >
                 <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
-                class="reviews-button-next w-11 h-11 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                class="reviews-button-next w-12 h-12 rounded-xl bg-surface border border-subtle hover:border-brand hover:bg-brand/10 text-slate-300 hover:text-brand flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 aria-label="Наступний відгук"
               >
                 <i class="fa-solid fa-chevron-right text-sm" aria-hidden="true"></i>
@@ -1946,7 +1947,7 @@
 
           <!-- Пагінація Swiper.js -->
           <div class="mt-8 flex items-center justify-center">
-            <div class="swiper-pagination reviews-pagination" aria-label="Індикатори слайдів відгуків"></div>
+            <div class="swiper-pagination reviews-pagination" role="group" aria-label="Індикатори слайдів відгуків"></div>
           </div>
 
         </div>
@@ -2325,7 +2326,7 @@
             <a href="index.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg" aria-label="LootRadar Головна">
               <img 
                 src="assets/images/logo.svg" 
-                alt="LootRadar Логотип" 
+                alt="" 
                 class="w-8 h-8 object-contain" 
                 width="32" 
                 height="32"
@@ -2417,16 +2418,16 @@
             <div class="pt-3">
               <span class="text-xs text-slate-400 block mb-2">Наші канали:</span>
               <div class="flex items-center gap-2">
-                <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Спільнота LootRadar у Discord">
+                <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="w-12 h-12 sm:w-10 sm:h-10 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Спільнота LootRadar у Discord">
                   <i class="fa-brands fa-discord" aria-hidden="true"></i>
                 </a>
-                <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Telegram-канал сповіщень LootRadar">
+                <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="w-12 h-12 sm:w-10 sm:h-10 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Telegram-канал сповіщень LootRadar">
                   <i class="fa-brands fa-telegram" aria-hidden="true"></i>
                 </a>
-                <a href="https://steamcommunity.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Офіційна група гравців у Steam">
+                <a href="https://steamcommunity.com" target="_blank" rel="noopener noreferrer" class="w-12 h-12 sm:w-10 sm:h-10 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Офіційна група гравців у Steam">
                   <i class="fa-brands fa-steam" aria-hidden="true"></i>
                 </a>
-                <a href="https://github.com/YuraPlayasd/LootRadar" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand" aria-label="Репозиторій проєкту на GitHub">
+                <a href="https://github.com/YuraPlayasd/LootRadar" target="_blank" rel="noopener noreferrer" class="w-12 h-12 sm:w-10 sm:h-10 rounded-lg bg-surface border border-subtle text-slate-300 hover:text-white hover:border-brand hover:bg-brand/10 flex items-center justify-center text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Репозиторій проєкту на GitHub">
                   <i class="fa-brands fa-github" aria-hidden="true"></i>
                 </a>
               </div>
@@ -2482,7 +2483,7 @@
         <button 
           type="button" 
           onclick="closeSteamLoginModal()" 
-          class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface border border-subtle text-slate-400 hover:text-white hover:border-brand transition-all"
+          class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface border border-subtle text-slate-400 hover:text-white hover:border-brand transition-all"
           aria-label="Закрити модальне вікно"
         >
           <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
@@ -2497,7 +2498,7 @@
       <!-- Картка попереднього перегляду заглушки-акаунта -->
       <div class="p-4 rounded-xl bg-surface border border-subtle mb-6 flex items-center gap-3.5 sm:gap-4">
         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border border-brand shadow-glow-primary shrink-0">
-          <img src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" alt="" class="w-full h-full object-cover">
+          <img src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" class="w-full h-full object-cover">
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 mb-0.5">
@@ -2555,7 +2556,7 @@
       <button 
         type="button" 
         id="closeSuccessModalBtn" 
-        class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white rounded-lg hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors" 
+        class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-lg hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-colors" 
         aria-label="Закрити модальне вікно"
       >
         <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
@@ -2979,18 +2980,18 @@
   </script>
 
   <!-- Скрипт валідації адаптивної форми зворотного зв'язку (Лабораторна робота № 9) -->
-  <script src="assets/js/validation.js" defer></script>
+  <script src="assets/js/validation.min.js" defer></script>
 
   <!-- JS-бібліотеки динамічних медіакомпонентів через CDN (Vanilla JS — Лабораторна робота № 10) -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12/lib/typed.min.js" defer></script>
 
-  <!-- Ініціалізація та конфігурація Swiper.js, Fancybox v5 та Typed.js -->
-  <script src="assets/js/media-plugins.js"></script>
+  <!-- Ініціалізація та конфігурація Swiper.js, Fancybox v5, Typed.js та відкладеного Hero-відео -->
+  <script src="assets/js/media-plugins.min.js" defer></script>
 
   <!-- Інтерактивний віджет калькулятора бюджету Steam Sale (Лабораторна робота № 11) -->
-  <script src="assets/js/widget.js" defer></script>
+  <script src="assets/js/widget.min.js" defer></script>
 
 </body>
 </html>

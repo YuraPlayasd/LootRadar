@@ -5,58 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Особистий кабінет Steam & Wishlist — LootRadar</title>
   <meta name="description" content="Особистий кабінет гравця LootRadar. Синхронізований Steam Wishlist, управління персональними сповіщеннями про знижки та історичні мінімуми через Valve OpenID 2.0.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="canonical" href="https://lootradar-peach.vercel.app/account.html">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
 
-  <!-- Шрифти: Outfit та Inter -->
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="LootRadar">
+  <meta property="og:title" content="Особистий кабінет Steam & Wishlist — LootRadar">
+  <meta property="og:description" content="Синхронізований Steam Wishlist та розумні сповіщення про знижки і Historical Low.">
+  <meta property="og:url" content="https://lootradar-peach.vercel.app/account.html">
+  <meta property="og:image" content="https://lootradar-peach.vercel.app/assets/images/hero.bg.webp">
+
+  <!-- Preconnect -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+  <!-- Шрифти: Outfit та Inter (неблокуюче підключення з display=swap) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap"></noscript>
 
   <!-- Іконки: Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"></noscript>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            headings: ['Outfit', 'Inter', 'sans-serif'],
-            body: ['Inter', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#00c853',
-              hover: '#00e676',
-              active: '#009624',
-            },
-            accent: {
-              DEFAULT: '#00e676',
-              subtle: 'rgba(0, 200, 83, 0.12)',
-            },
-            surface: {
-              DEFAULT: '#1a1d23',
-              hover: '#242832',
-              elevated: '#12151b',
-              dark: '#0d0f12',
-            },
-            border: {
-              subtle: '#2a2e39',
-              light: '#697180',
-            },
-            muted: '#b8bec9',
-          },
-          boxShadow: {
-            'glow-primary': '0 0 16px rgba(0, 200, 83, 0.35)',
-            'glow-accent': '0 0 20px rgba(0, 230, 118, 0.4)',
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="styles.css">
+  <!-- Скомпільований мініфікований CSS (Tailwind CSS + дизайн-токени styles.css) -->
+  <link rel="stylesheet" href="assets/css/tailwind.min.css">
 </head>
 <body class="bg-surface-dark text-white font-body text-base leading-normal antialiased min-h-screen overflow-x-hidden">
 
@@ -75,7 +52,7 @@
         
         <!-- Логотип проекту -->
         <a href="index.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg group transition-transform duration-200 hover:scale-105" aria-label="LootRadar — На головну">
-          <img src="assets/images/logo.svg" alt="LootRadar Логотип" class="w-8 h-8 sm:w-9 sm:h-9 object-contain" width="36" height="36" aria-hidden="true">
+          <img src="assets/images/logo.svg" alt="" class="w-8 h-8 sm:w-9 sm:h-9 object-contain" width="36" height="36" aria-hidden="true">
           <span class="font-headings font-bold text-white text-lg sm:text-xl tracking-tight">Loot<span class="text-brand">Radar</span></span>
         </a>
 
@@ -107,9 +84,9 @@
           <!-- Лічильник Wishlist -->
           <a 
             href="#wishlist" 
-            class="relative flex items-center justify-center w-10 h-10 rounded-lg bg-surface border border-subtle text-slate-200 hover:text-white hover:border-brand transition-all" 
-            aria-label="Перейти до списку бажаного"
+            class="relative flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-surface border border-subtle text-slate-200 hover:text-white hover:border-brand transition-all"
           >
+            <span class="sr-only">Перейти до списку бажаного, ігор: </span>
             <img src="assets/icons/icon_heart.svg" alt="" class="w-4 h-4 sm:w-5 sm:h-5" width="20" height="20" aria-hidden="true">
             <span id="header-wishlist-badge" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[10px] font-bold text-black bg-brand rounded-full ring-2 ring-surface-dark">3</span>
           </a>
@@ -205,7 +182,7 @@
                     >
                       <i class="fa-regular fa-copy" aria-hidden="true"></i> Скопіювати
                     </button>
-                    <span class="text-slate-600">•</span>
+                    <span class="text-slate-500" aria-hidden="true">•</span>
                     <span>Регіон: <strong>UA (Гривня ₴)</strong></span>
                   </p>
 
@@ -487,7 +464,7 @@
         <div class="flex items-center gap-2">
           <img src="assets/images/logo.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
           <span class="font-bold text-white">Loot<span class="text-brand">Radar</span></span>
-          <span class="text-slate-600">|</span>
+          <span class="text-slate-500" aria-hidden="true">|</span>
           <span>© 2026 LootRadar Community. Платформа чесних знижок Steam в Україні.</span>
         </div>
         <p class="text-[11px] text-slate-400 max-w-md">
@@ -634,7 +611,7 @@
         authContainer.innerHTML = `
           <div class="flex items-center gap-2 p-1 pl-2 bg-surface border border-brand/30 rounded-xl">
             <span class="text-xs font-semibold text-white max-w-[100px] truncate hidden sm:inline">${user.personaName}</span>
-            <img src="${user.avatar}" alt="${user.personaName}" class="w-8 h-8 rounded-lg object-cover border border-brand/50">
+            <img src="${user.avatar}" alt="${user.personaName}" width="32" height="32" decoding="async" class="w-8 h-8 rounded-lg object-cover border border-brand/50">
           </div>
         `;
       } else {
@@ -705,8 +682,11 @@
               <img 
                 src="${game.fallbackImage || game.image}" 
                 alt="${game.title}" 
+                width="460"
+                height="215"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                 loading="lazy"
+                decoding="async"
               >
             </picture>
             <div class="absolute inset-0 bg-gradient-to-t from-[#1a1d24] via-transparent to-transparent opacity-80 pointer-events-none"></div>
