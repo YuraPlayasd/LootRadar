@@ -293,6 +293,44 @@ input[type="range"]::-moz-range-thumb:hover {
   transition: width 0.12s ease-out;
 }
 
+/* Акуратний темний скролбар для вікна списку ігор та підказок */
+.lr-calc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.lr-calc-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lr-calc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lr-calc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.lr-calc-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 200, 83, 0.55);
+}
+
+/* Миттєвий тач-відгук без затримки подвійного тапу для всіх інтерактивних елементів віджета */
+.lr-calc-widget button,
+.lr-calc-widget label,
+.lr-calc-widget input,
+.lr-calc-widget select,
+.lr-calc-widget [role="option"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Підсвітка активної підказки при навігації з клавіатури */
+.lr-calc-suggestion-active {
+  background-color: rgba(0, 200, 83, 0.14);
+}
+
 /* Повноблокові чекбокси з миттєвим відгуком по всій площі картки */
 .lr-toggle-card {
   transition: border-color 0.08s ease, background-color 0.08s ease, transform 0.08s ease;

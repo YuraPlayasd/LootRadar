@@ -1130,8 +1130,8 @@
       </section>
 
       <!-- ====================================================================
-           СЕКЦІЯ 5.5: ІНТЕРАКТИВНИЙ ВІДЖЕТ — КАЛЬКУЛЯТОР БЮДЖЕТУ STEAM SALE
-           Лабораторна робота № 11: Інтерактивні віджети та обробка Edge Cases
+           СЕКЦІЯ 5.5: ІНТЕРАКТИВНИЙ ВІДЖЕТ — ПЛАНУВАЛЬНИК БЮДЖЕТУ STEAM SALE
+           Самостійна робота: пошук по базі 270+ ігор, авто-Wishlist, власний FX
            ==================================================================== -->
       <section id="savings-calculator" class="scroll-mt-24 py-16 sm:py-20 border-b border-subtle" aria-labelledby="calc-heading">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1144,316 +1144,409 @@
               Калькулятор бюджету та економії Steam
             </h2>
             <p class="text-sm md:text-base text-muted leading-relaxed">
-              Сплануйте витрати на найближчий розпродаж Steam: вкажіть кількість ігор у вашому списку бажаного, середню базову ціну та стратегію полювання на знижки з LootRadar.
+              Вводьте назви ігор із локальної бази Steam або авторизуйтеся для автоматичного підтягування Wishlist, налаштуйте власну поправку на обмін валют та отримайте діапазон цін на обраний розпродаж.
             </p>
           </header>
 
           <!-- Ізольований контейнер інтерактивного віджета (Multi-instance ready) -->
-          <div class="lr-calc-widget relative rounded-3xl bg-surface-elevated/95 border border-brand/35 p-5 sm:p-8 lg:p-10 shadow-glow-primary overflow-hidden" data-lr-calculator>
+          <div class="lr-calc-widget relative rounded-3xl bg-surface-elevated/95 border border-brand/35 p-4 sm:p-6 lg:p-8 shadow-glow-primary" data-lr-calculator>
 
-            <!-- Фонове світіння в тон дизайн-системи -->
-            <div class="absolute -top-28 -right-24 w-72 h-72 bg-brand/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
-            <div class="absolute -bottom-28 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-            <!-- Швидкі пресети геймерів -->
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-6 mb-6 border-b border-subtle">
-              <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-2 flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2 lg:contents">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 lg:mr-1">Швидкі сценарії:</span>
-                  <button
-                    type="button"
-                    id="calc-reset-btn"
-                    data-calc-reset
-                    class="lg:order-last lg:ml-auto min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-surface hover:bg-surface-hover border border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 inline-flex items-center justify-center gap-1.5 transition-colors duration-100 select-none shrink-0"
-                  >
-                    <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
-                    <span>Скинути</span>
-                  </button>
-                </div>
-                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2">
-                  <button
-                    type="button"
-                    data-calc-preset="indie"
-                    aria-pressed="false"
-                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
-                  >
-                    Інді-підбірка (5 × 350 ₴)
-                  </button>
-                  <button
-                    type="button"
-                    data-calc-preset="aaa"
-                    aria-pressed="true"
-                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-brand bg-brand/15 text-white hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
-                  >
-                    AAA Steam Sale (3 × 1 200 ₴)
-                  </button>
-                  <button
-                    type="button"
-                    data-calc-preset="historical"
-                    aria-pressed="false"
-                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
-                  >
-                    Historical Low + DLC (5 × 1 000 ₴)
-                  </button>
-                </div>
-              </div>
+            <!-- Фонове світіння в тон дизайн-системи (обрізається власним шаром, щоб не перекривати dropdown) -->
+            <div class="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none" aria-hidden="true">
+              <div class="absolute -top-28 -right-24 w-72 h-72 bg-brand/10 rounded-full blur-3xl"></div>
+              <div class="absolute -bottom-28 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
             </div>
 
-            <!-- Двоколонкова адаптивна сітка: зліва параметри, справа живий результат -->
-            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <!-- Двоколонкова 50/50 адаптивна сітка: зліва вікно списку ігор, справа параметри, чекбокси, розрахунки та прогноз -->
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
 
-              <!-- Ліва колонка: форма параметрів -->
-              <form data-calc-form novalidate class="lg:col-span-7 space-y-6" aria-label="Параметри розрахунку бюджету Steam Sale">
+              <!-- ЛІВА ПОЛОВИНА (50%): Пошук, авто-Wishlist та вікно доданих ігор із видаленням -->
+              <div class="lg:col-span-6 flex flex-col rounded-2xl bg-surface border border-subtle p-4 sm:p-5">
 
-                <!-- Рядок 1: Кількість ігор та Середня ціна -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-                  <!-- Параметр 1: Кількість ігор (input number) -->
-                  <div class="flex flex-col">
-                    <label for="calc-games-count" class="text-xs sm:text-sm font-semibold text-white mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                      <span>Кількість ігор у Wishlist <span class="text-brand" aria-hidden="true">*</span></span>
-                      <span class="text-[11px] font-normal text-slate-400">1–50 шт.</span>
-                    </label>
-                    <div class="relative">
-                      <input
-                        type="number"
-                        id="calc-games-count"
-                        name="calcGamesCount"
-                        data-calc-games
-                        min="1"
-                        max="50"
-                        step="1"
-                        value="3"
-                        required
-                        inputmode="numeric"
-                        aria-required="true"
-                        aria-describedby="calc-games-help calc-games-error"
-                        class="w-full min-h-[46px] pl-4 pr-10 py-2.5 bg-surface hover:bg-surface-hover text-white text-sm placeholder-slate-400 rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-all"
-                      >
-                      <span data-calc-icon class="hidden pointer-events-none absolute inset-y-0 right-3.5 items-center text-sm z-10" aria-hidden="true"></span>
+                <!-- Шапка лівого вікна -->
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-4 border-b border-subtle">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-base sm:text-lg font-bold font-headings text-white">Список ігор на розпродаж</h3>
+                      <span id="calc-list-count" data-calc-list-count class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/30 text-xs font-bold text-brand tabular-nums">
+                        0 ігор
+                      </span>
                     </div>
-                    <span id="calc-games-help" class="text-[11px] text-slate-400 mt-1">Ціле число від 1 до 50 ігор за один розпродаж</span>
-                    <p id="calc-games-error" data-calc-games-error class="hidden text-xs text-red-400 mt-1.5 items-center gap-1.5" role="alert">
+                    <p id="calc-db-count" data-calc-db-count class="text-xs text-slate-400 mt-1">
+                      У локальній базі Steam: 271 гра з діапазонами цін
+                    </p>
+                  </div>
+
+                  <!-- Статус синхронізації з Wishlist -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="calc-wishlist-status" data-calc-wishlist-status class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-dark border border-subtle text-[11px] font-semibold text-slate-300">
+                      <span class="w-2 h-2 rounded-full bg-slate-500" aria-hidden="true"></span>
+                      <span>Гостьовий режим</span>
+                    </span>
+                    <button
+                      type="button"
+                      id="calc-sync-wishlist-btn"
+                      data-calc-sync-wishlist
+                      class="min-h-[44px] px-3 py-2 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/50 text-xs font-semibold text-slate-200 hover:text-white inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    >
+                      <i class="fa-brands fa-steam text-brand text-sm" aria-hidden="true"></i>
+                      <span data-calc-sync-label>Увійти для Wishlist</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Поле текстового пошуку та додавання гри -->
+                <div class="space-y-2.5 mb-4">
+                  <label for="calc-game-search" class="block text-xs sm:text-sm font-semibold text-white">
+                    Додати гру за назвою
+                  </label>
+                  <div class="relative">
+                    <div class="flex items-stretch gap-2">
+                      <div class="relative flex-1 min-w-0">
+                        <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400" aria-hidden="true">
+                          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input
+                          type="text"
+                          id="calc-game-search"
+                          name="calcGameSearch"
+                          data-calc-search-input
+                          role="combobox"
+                          autocomplete="off"
+                          spellcheck="false"
+                          aria-expanded="false"
+                          aria-controls="calc-suggestions"
+                          aria-autocomplete="list"
+                          placeholder="Наприклад: Cyberpunk, Відьмак 3, Elden Ring, Hades..."
+                          class="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 bg-surface-dark hover:bg-surface-hover text-white text-sm placeholder-slate-400 rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-colors"
+                        >
+                      </div>
+                      <button
+                        type="button"
+                        id="calc-add-btn"
+                        data-calc-add-btn
+                        class="min-h-[46px] px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-black font-extrabold text-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24]"
+                      >
+                        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                        <span>Додати</span>
+                      </button>
+                    </div>
+
+                    <!-- Випадаючий список підказок із локальної бази ігор -->
+                    <ul
+                      id="calc-suggestions"
+                      data-calc-suggestions
+                      role="listbox"
+                      aria-label="Підказки ігор із бази Steam"
+                      class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 max-h-72 overflow-y-auto rounded-xl bg-[#101319] border border-brand/45 shadow-2xl divide-y divide-subtle/70 lr-calc-scroll"
+                    ></ul>
+                  </div>
+
+                  <!-- Блок ручного додавання гри, якщо її немає у локальній базі -->
+                  <div id="calc-custom-row" data-calc-custom-row class="hidden p-3.5 rounded-xl bg-surface-dark border border-sky-400/40 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="text-slate-200 font-medium">
+                        Гри <strong id="calc-custom-title" data-calc-custom-title class="text-white"></strong> немає в базі — додайте вручну:
+                      </span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <div class="relative flex-1">
+                        <label for="calc-custom-price" class="sr-only">Базова ціна гри без знижок у гривнях</label>
+                        <input
+                          type="text"
+                          id="calc-custom-price"
+                          data-calc-custom-price
+                          inputmode="numeric"
+                          value="699"
+                          placeholder="Базова ціна (50–10 000)"
+                          class="w-full min-h-[44px] pl-3.5 pr-9 py-2 bg-surface text-white text-sm placeholder-slate-400 rounded-xl border border-subtle focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 tabular-nums"
+                        >
+                        <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-slate-400" aria-hidden="true">₴</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button
+                          type="button"
+                          id="calc-custom-confirm-btn"
+                          data-calc-custom-confirm
+                          class="flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-black font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        >
+                          Додати гру
+                        </button>
+                        <button
+                          type="button"
+                          id="calc-custom-cancel-btn"
+                          data-calc-custom-cancel
+                          class="min-h-[44px] px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-slate-300 hover:text-white font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                        >
+                          Скасувати
+                        </button>
+                      </div>
+                    </div>
+                    <p id="calc-custom-error" data-calc-custom-error class="hidden text-xs text-red-400 items-center gap-1.5" role="alert">
                       <i class="fa-solid fa-circle-exclamation text-xs shrink-0" aria-hidden="true"></i>
                       <span data-calc-msg-text></span>
                     </p>
                   </div>
 
-                  <!-- Параметр 2: Середня повна ціна гри (input number) -->
-                  <div class="flex flex-col">
-                    <label for="calc-avg-price" class="text-xs sm:text-sm font-semibold text-white mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                      <span>Середня ціна гри в Steam <span class="text-brand" aria-hidden="true">*</span></span>
-                      <span class="text-[11px] font-normal text-slate-400">50–5 000 ₴</span>
-                    </label>
-                    <div class="relative">
-                      <input
-                        type="number"
-                        id="calc-avg-price"
-                        name="calcAvgPrice"
-                        data-calc-price
-                        min="50"
-                        max="5000"
-                        step="10"
-                        value="1200"
-                        required
-                        inputmode="numeric"
-                        aria-required="true"
-                        aria-describedby="calc-price-help calc-price-error"
-                        class="w-full min-h-[46px] pl-4 pr-10 py-2.5 bg-surface hover:bg-surface-hover text-white text-sm placeholder-slate-400 rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-all"
-                      >
-                      <span data-calc-icon class="hidden pointer-events-none absolute inset-y-0 right-3.5 items-center text-sm z-10" aria-hidden="true"></span>
+                  <!-- Повідомлення статусу пошуку / додавання -->
+                  <p id="calc-search-feedback" data-calc-search-feedback class="hidden text-xs font-medium px-3 py-2 rounded-lg border" role="status" aria-live="polite"></p>
+                </div>
+
+                <!-- Панель керування списком доданих ігор -->
+                <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-subtle/80 text-xs">
+                  <span class="font-semibold text-slate-300 leading-snug">Обрані ігри та діапазон ціни</span>
+                  <button
+                    type="button"
+                    id="calc-clear-btn"
+                    data-calc-clear
+                    disabled
+                    class="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-red-300 hover:bg-red-500/10 disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  >
+                    <i class="fa-regular fa-trash-can text-[11px]" aria-hidden="true"></i>
+                    <span>Очистити все</span>
+                  </button>
+                </div>
+
+                <!-- Прокручуване вікно зі списком доданих ігор -->
+                <div class="relative flex-1 flex flex-col min-h-[290px] max-h-[460px] lg:max-h-[680px] rounded-xl bg-surface-dark/80 border border-subtle p-2.5 sm:p-3">
+                  <div
+                    id="calc-empty-state"
+                    data-calc-empty-state
+                    class="flex-1 flex flex-col items-center justify-center text-center px-4 py-8"
+                  >
+                    <div class="w-12 h-12 rounded-2xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand mb-3" aria-hidden="true">
+                      <i class="fa-solid fa-gamepad text-lg"></i>
                     </div>
-                    <span id="calc-price-help" class="text-[11px] text-slate-400 mt-1">Базова ціна без знижок у гривнях (UAH)</span>
-                    <p id="calc-price-error" data-calc-price-error class="hidden text-xs text-red-400 mt-1.5 items-center gap-1.5" role="alert">
+                    <p class="text-sm font-bold text-white mb-1">Список ігор поки що порожній</p>
+                    <p class="text-xs text-slate-400 max-w-xs leading-relaxed">
+                      Почніть вводити назву гри у полі вище (підтримується українська та англійська) або увійдіть у Steam-акаунт, щоб автоматично підтягнути свій Wishlist.
+                    </p>
+                  </div>
+
+                  <ul
+                    id="calc-games-list"
+                    data-calc-games-list
+                    aria-label="Додані ігри для розрахунку бюджету"
+                    class="hidden flex-1 overflow-y-auto space-y-2 pr-1 lr-calc-scroll"
+                  ></ul>
+                </div>
+
+              </div>
+
+              <!-- ПРАВА ПОЛОВИНА (50%): Налаштування, чекбокси, живі розрахунки та копіювання прогнозу -->
+              <div class="lg:col-span-6 flex flex-col gap-5">
+
+                <!-- Блок параметрів та чекбоксів -->
+                <form data-calc-form novalidate class="rounded-2xl bg-surface border border-subtle p-4 sm:p-5 space-y-4" aria-label="Параметри розрахунку бюджету Steam Sale">
+
+                  <!-- 1. Тип розпродажу Steam -->
+                  <div class="flex flex-col">
+                    <label for="calc-sale-tier" class="text-xs sm:text-sm font-semibold text-white mb-2 flex flex-wrap items-center justify-between gap-x-2">
+                      <span>Тип розпродажу Steam</span>
+                      <span class="text-[11px] font-normal text-slate-400">визначає діапазон цін кожної гри</span>
+                    </label>
+                    <select
+                      id="calc-sale-tier"
+                      name="calcSaleTier"
+                      data-calc-tier
+                      class="w-full min-h-[46px] px-4 py-2.5 bg-surface-dark hover:bg-surface-hover text-white text-sm rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-colors cursor-pointer"
+                    >
+                      <option value="weekly">Тижневий / тематичний розпродаж Steam</option>
+                      <option value="seasonal" selected>Великий сезонний Steam Sale (Summer / Winter)</option>
+                      <option value="historical">Історичний мінімум (Historical Low)</option>
+                    </select>
+                  </div>
+
+                  <!-- 2. Самостійний вибір поправки на обмін валют -->
+                  <div class="p-3.5 sm:p-4 rounded-xl bg-surface-dark border border-subtle space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label for="calc-fx-rate" class="text-xs sm:text-sm font-semibold text-white">
+                        Поправка на обмін валют (конвертація банку)
+                      </label>
+                      <span id="calc-fx-badge" data-calc-fx-badge class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/35 text-xs font-bold text-amber-300 tabular-nums">
+                        0%
+                      </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                      <!-- Швидкі кнопки відсотків -->
+                      <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5 flex-1" role="group" aria-label="Швидкий вибір відсотка конвертації валют">
+                        <button type="button" data-calc-fx-chip="0" aria-pressed="true" class="min-h-[42px] px-2.5 py-1.5 rounded-lg text-xs font-bold border border-brand bg-brand/15 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 tabular-nums">0%</button>
+                        <button type="button" data-calc-fx-chip="1" aria-pressed="false" class="min-h-[42px] px-2.5 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 tabular-nums">1%</button>
+                        <button type="button" data-calc-fx-chip="2.5" aria-pressed="false" class="min-h-[42px] px-2.5 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 tabular-nums">2.5%</button>
+                        <button type="button" data-calc-fx-chip="3" aria-pressed="false" class="min-h-[42px] px-2.5 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 tabular-nums">3%</button>
+                        <button type="button" data-calc-fx-chip="5" aria-pressed="false" class="min-h-[42px] px-2.5 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 tabular-nums">5%</button>
+                      </div>
+
+                      <!-- Довільне поле введення власного % -->
+                      <div class="relative sm:w-28 shrink-0">
+                        <input
+                          type="text"
+                          id="calc-fx-rate"
+                          name="calcFxRate"
+                          data-calc-fx-input
+                          inputmode="decimal"
+                          value="0"
+                          aria-describedby="calc-fx-help calc-fx-error"
+                          class="w-full min-h-[42px] pl-3 pr-7 py-1.5 bg-surface hover:bg-surface-hover text-white text-sm font-semibold rounded-lg border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 tabular-nums transition-colors"
+                        >
+                        <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs font-bold text-slate-400" aria-hidden="true">%</span>
+                      </div>
+                    </div>
+
+                    <p id="calc-fx-help" class="text-[11px] text-slate-400">
+                      Вкажіть власну комісію банку або подвійної конвертації від 0% до 15% (можна дробові, напр. 1.8)
+                    </p>
+                    <p id="calc-fx-error" data-calc-fx-error class="hidden text-xs text-red-400 items-center gap-1.5" role="alert">
                       <i class="fa-solid fa-circle-exclamation text-xs shrink-0" aria-hidden="true"></i>
                       <span data-calc-msg-text></span>
                     </p>
                   </div>
 
-                </div>
+                  <!-- 3. Додатковий бонус (бандли / кешбек) -->
+                  <div class="p-3.5 rounded-xl bg-surface-dark border border-subtle space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label for="calc-extra-discount" class="text-xs sm:text-sm font-semibold text-white">
+                        Додатковий бонус (Steam-бандли / кешбек)
+                      </label>
+                      <span id="calc-extra-discount-value" data-calc-extra-value class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-brand/15 border border-brand/30 text-xs font-bold text-brand tabular-nums">
+                        0%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      id="calc-extra-discount"
+                      name="calcExtraDiscount"
+                      data-calc-extra
+                      min="0"
+                      max="15"
+                      step="1"
+                      value="0"
+                      aria-label="Додатковий відсоток знижки за бандли або кешбек від 0 до 15 відсотків"
+                      class="w-full h-2 bg-surface rounded-lg appearance-none cursor-pointer accent-[#00c853] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    >
+                    <div class="flex justify-between text-[11px] text-slate-400 tabular-nums">
+                      <span>0%</span>
+                      <span>+5%</span>
+                      <span>+10%</span>
+                      <span>+15%</span>
+                    </div>
+                  </div>
 
-                <!-- Параметр 3: Стратегія розпродажу Steam (select) -->
-                <div class="flex flex-col">
-                  <label for="calc-sale-tier" class="text-xs sm:text-sm font-semibold text-white mb-2 flex flex-wrap items-center justify-between gap-x-2">
-                    <span>Стратегія розпродажу Steam</span>
-                    <span class="text-[11px] font-normal text-slate-400">базовий рівень знижки</span>
-                  </label>
-                  <select
-                    id="calc-sale-tier"
-                    name="calcSaleTier"
-                    data-calc-tier
-                    aria-describedby="calc-tier-error"
-                    class="w-full min-h-[46px] px-4 py-2.5 bg-surface hover:bg-surface-hover text-white text-sm rounded-xl border border-subtle hover:border-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 transition-all cursor-pointer"
-                  >
-                    <option value="standard">Тижневий розпродаж Steam (-30%)</option>
-                    <option value="seasonal" selected>Великий сезонний Steam Sale (-55%)</option>
-                    <option value="historical">Полювання на Historical Low із LootRadar (-75%)</option>
-                  </select>
-                  <p id="calc-tier-error" data-calc-tier-error class="hidden text-xs text-red-400 mt-1.5 items-center gap-1.5" role="alert">
-                    <i class="fa-solid fa-circle-exclamation text-xs shrink-0" aria-hidden="true"></i>
-                    <span data-calc-msg-text></span>
-                  </p>
-                </div>
+                  <!-- 4. Повноблокові чекбокси додаткових параметрів (без знижки за алерти) -->
+                  <fieldset class="space-y-2.5">
+                    <legend class="text-xs sm:text-sm font-semibold text-white mb-2">Додаткові опції розрахунку</legend>
 
-                <!-- Параметр 4: Повзунок додаткової знижки (input range) -->
-                <div class="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="calc-extra-discount" class="text-xs sm:text-sm font-semibold text-white">
-                      Додатковий бонус (Steam-бандли / кешбек)
+                    <label for="calc-opt-dlc" class="lr-toggle-card relative flex items-center gap-3 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        id="calc-opt-dlc"
+                        name="calcOptDlc"
+                        data-calc-dlc
+                        class="peer sr-only"
+                      >
+                      <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                        <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                      </span>
+                      <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
+                        <span class="text-slate-200 font-medium">Включити Deluxe-видання / DLC-контент</span>
+                        <span id="calc-dlc-hint" data-calc-dlc-hint class="text-xs font-semibold text-slate-300">за цінами бази</span>
+                      </span>
                     </label>
-                    <span id="calc-extra-discount-value" data-calc-extra-value class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-brand/15 border border-brand/30 text-xs font-bold text-brand">
-                      +5%
-                    </span>
+
+                    <label for="calc-opt-round" class="lr-toggle-card relative flex items-center gap-3 min-h-[52px] p-3 sm:p-3.5 rounded-xl bg-surface-dark hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        id="calc-opt-round"
+                        name="calcOptRound"
+                        data-calc-round
+                        class="peer sr-only"
+                      >
+                      <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                        <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                      </span>
+                      <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
+                        <span class="text-slate-200 font-medium">Резерв поповнення Steam-гаманця</span>
+                        <span class="text-xs font-semibold text-slate-300">кратність 50 ₴</span>
+                      </span>
+                    </label>
+                  </fieldset>
+
+                </form>
+
+                <!-- Блок результатів, деталізації та копіювання прогнозу -->
+                <aside class="flex-1 rounded-2xl bg-surface border border-subtle p-4 sm:p-5 space-y-4 flex flex-col justify-between" aria-live="polite" aria-label="Результат розрахунку та прогноз бюджету">
+                  <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h3 class="text-base sm:text-lg font-bold font-headings text-white">Розрахунок та прогноз</h3>
+                      <span id="calc-status-badge" data-calc-status-badge class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-dark border border-subtle text-[11px] font-bold text-slate-300">
+                        Очікує вибір ігор
+                      </span>
+                    </div>
+
+                    <!-- Головна цифра: Прогнозований діапазон бюджету -->
+                    <div class="p-4 rounded-xl bg-surface-dark border border-subtle">
+                      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                        <span class="text-xs font-medium text-slate-400">Орієнтовний діапазон до сплати</span>
+                        <span id="calc-discount-badge" data-calc-discount-badge class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-extrabold tabular-nums">
+                          —
+                        </span>
+                      </div>
+                      <output id="calc-total-price" data-calc-total class="block text-2xl sm:text-3xl font-extrabold font-headings text-white tracking-tight break-words tabular-nums">
+                        —
+                      </output>
+                      <p id="calc-avg-estimate" data-calc-avg-estimate class="text-xs text-slate-400 font-medium mt-1.5 tabular-nums">
+                        Додайте хоча б одну гру ліворуч для побудови прогнозу
+                      </p>
+                    </div>
+
+                    <!-- Прогрес-бар середньої очікуваної знижки -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>Очікувана економія по списку</span>
+                        <span id="calc-avg-discount-text" data-calc-avg-discount-text class="text-slate-300 font-semibold tabular-nums">0%</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full bg-surface-dark border border-subtle overflow-hidden" aria-hidden="true">
+                        <div id="calc-savings-bar" data-calc-savings-bar class="lr-calc-bar-fill h-full rounded-full bg-gradient-to-r from-brand to-emerald-300" style="width: 0%;"></div>
+                      </div>
+                    </div>
+
+                    <!-- Деталізація розрахунку -->
+                    <dl class="space-y-2.5 pt-2 border-t border-subtle text-sm tabular-nums">
+                      <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Повна вартість без знижок:</dt>
+                        <dd id="calc-full-price" data-calc-full class="font-semibold text-slate-300 line-through whitespace-nowrap shrink-0">—</dd>
+                      </div>
+                      <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Прогнозована економія:</dt>
+                        <dd id="calc-savings-amount" data-calc-savings class="font-bold text-brand whitespace-nowrap shrink-0">—</dd>
+                      </div>
+                      <div id="calc-fx-row" data-calc-fx-row class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Поправка на обмін валют (<span id="calc-fx-label-pct" data-calc-fx-label-pct>0%</span>):</dt>
+                        <dd id="calc-fx-amount" data-calc-fx-amount class="font-semibold text-slate-300 whitespace-nowrap shrink-0">0 ₴</dd>
+                      </div>
+                    </dl>
+
+                    <!-- Текстовий прогноз -->
+                    <p id="calc-summary-banner" data-calc-summary-banner class="p-3.5 rounded-xl bg-surface-dark border border-subtle text-xs text-slate-300 leading-relaxed">
+                      Оберіть ігри зі списку бази Steam або підтягніть Wishlist, щоб отримати прогноз витрат із урахуванням типових коливань знижок.
+                    </p>
                   </div>
-                  <input
-                    type="range"
-                    id="calc-extra-discount"
-                    name="calcExtraDiscount"
-                    data-calc-extra
-                    min="0"
-                    max="15"
-                    step="1"
-                    value="5"
-                    aria-label="Додатковий відсоток знижки за бандли або кешбек від 0 до 15 відсотків"
-                    class="w-full h-2 bg-surface-dark rounded-lg appearance-none cursor-pointer accent-[#00c853] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+
+                  <!-- Кнопка копіювання прогнозу (із захистом від Double-Clicking) -->
+                  <button
+                    type="button"
+                    id="calc-copy-btn"
+                    data-calc-copy
+                    disabled
+                    class="w-full min-h-[46px] px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active hover:shadow-glow-accent text-black font-extrabold text-sm transition-all inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24] disabled:pointer-events-none disabled:bg-slate-800 disabled:text-slate-400 disabled:border disabled:border-subtle disabled:shadow-none disabled:opacity-75"
                   >
-                  <div class="flex justify-between text-[11px] text-slate-400">
-                    <span>0% (без бонусів)</span>
-                    <span>+5%</span>
-                    <span>+10%</span>
-                    <span>+15% (макс.)</span>
-                  </div>
-                </div>
+                    <i class="fa-regular fa-copy text-sm" aria-hidden="true"></i>
+                    <span data-calc-copy-label>Скопіювати прогноз бюджету</span>
+                  </button>
+                </aside>
 
-                <!-- Параметри 5–7: Додаткові опції (повноблокові чекбокси з миттєвим відгуком) -->
-                <fieldset class="space-y-3">
-                  <legend class="text-xs sm:text-sm font-semibold text-white mb-2">Додаткові параметри планування</legend>
-
-                  <label for="calc-opt-alerts" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      id="calc-opt-alerts"
-                      name="calcOptAlerts"
-                      data-calc-alerts
-                      checked
-                      class="peer sr-only"
-                    >
-                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
-                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
-                    </span>
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
-                      <span class="text-slate-200 font-medium">Розумні алерти Historical Low (Telegram / Email)</span>
-                      <span class="text-xs font-bold text-brand">+5% вигоди</span>
-                    </span>
-                  </label>
-
-                  <label for="calc-opt-dlc" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      id="calc-opt-dlc"
-                      name="calcOptDlc"
-                      data-calc-dlc
-                      class="peer sr-only"
-                    >
-                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
-                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
-                    </span>
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
-                      <span class="text-slate-200 font-medium">Включити Deluxe-видання / DLC-контент</span>
-                      <span class="text-xs font-semibold text-slate-300">+250 ₴ / гра</span>
-                    </span>
-                  </label>
-
-                  <label for="calc-opt-commission" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      id="calc-opt-commission"
-                      name="calcOptCommission"
-                      data-calc-commission
-                      class="peer sr-only"
-                    >
-                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
-                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
-                    </span>
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
-                      <span class="text-slate-200 font-medium">Резерв банківської конвертації картки</span>
-                      <span class="text-xs font-semibold text-amber-300">+3% до підсумку</span>
-                    </span>
-                  </label>
-                </fieldset>
-
-              </form>
-
-              <!-- Права колонка: живий блок результату -->
-              <aside class="lg:col-span-5 rounded-2xl bg-surface border border-subtle p-5 sm:p-6 space-y-5" aria-live="polite" aria-label="Результат розрахунку бюджету">
-
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-base sm:text-lg font-bold font-headings text-white">Підсумок бюджету</h3>
-                  <span id="calc-status-badge" data-calc-status-badge class="inline-flex items-center px-2.5 py-1 rounded-full bg-brand/15 border border-brand/30 text-[11px] font-bold text-brand">
-                    Розрахунок актуальний
-                  </span>
-                </div>
-
-                <!-- Головна цифра: Фінальний бюджет -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-surface-dark border border-subtle">
-                  <div class="flex items-baseline justify-between gap-2 mb-1">
-                    <span class="text-xs font-medium text-slate-400">Орієнтовний бюджет до сплати</span>
-                    <span id="calc-discount-badge" data-calc-discount-badge class="px-2 py-0.5 rounded-md bg-brand text-black text-xs font-extrabold">
-                      -65%
-                    </span>
-                  </div>
-                  <output id="calc-total-price" data-calc-total class="block text-3xl sm:text-4xl font-extrabold font-headings text-white tracking-tight break-words">
-                    1 260 ₴
-                  </output>
-                  <p id="calc-free-games-equiv" data-calc-free-equiv class="text-xs text-brand font-semibold mt-2">
-                    Еквівалент: 1 гра безкоштовно
-                  </p>
-                </div>
-
-                <!-- Прогрес-бар частки економії -->
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between text-xs text-slate-400">
-                    <span>Шкала сумарної вигоди (ліміт -90%)</span>
-                    <span class="text-slate-300 font-semibold">Fail-Safe захист</span>
-                  </div>
-                  <div class="w-full h-2.5 rounded-full bg-surface-dark border border-subtle overflow-hidden" aria-hidden="true">
-                    <div id="calc-savings-bar" data-calc-savings-bar class="lr-calc-bar-fill h-full rounded-full bg-gradient-to-r from-brand to-emerald-300" style="width: 65%;"></div>
-                  </div>
-                </div>
-
-                <!-- Деталізація розрахунку -->
-                <dl class="space-y-3 pt-2 border-t border-subtle text-sm">
-                  <div class="flex items-center justify-between gap-2">
-                    <dt class="text-muted">Повна вартість без знижок:</dt>
-                    <dd id="calc-full-price" data-calc-full class="font-semibold text-slate-300 line-through">3 600 ₴</dd>
-                  </div>
-                  <div class="flex items-center justify-between gap-2">
-                    <dt class="text-muted">Чиста економія з LootRadar:</dt>
-                    <dd id="calc-savings-amount" data-calc-savings class="font-bold text-brand">2 340 ₴</dd>
-                  </div>
-                  <div id="calc-commission-row" data-calc-commission-row class="flex items-center justify-between gap-2 transition-colors">
-                    <dt class="text-muted">Резерв конвертації (+3%):</dt>
-                    <dd id="calc-commission-amount" data-calc-commission-amount class="font-semibold text-slate-400">0 ₴</dd>
-                  </div>
-                </dl>
-
-                <!-- Контекстний банер підсумку або помилки -->
-                <p id="calc-summary-banner" data-calc-summary-banner class="p-3.5 rounded-xl bg-brand/10 border border-brand/25 text-xs text-slate-200 leading-relaxed">
-                  Стратегія «Великий сезонний Steam Sale»: за 3 гри ви заощадите 2 340 ₴.
-                </p>
-
-                <!-- Кнопка дії з блокуванням при помилках та захистом від Double-Clicking -->
-                <button
-                  type="button"
-                  id="calc-copy-btn"
-                  data-calc-copy
-                  class="w-full min-h-[46px] px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active hover:shadow-glow-accent text-black font-extrabold text-sm transition-all inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d24] disabled:pointer-events-none disabled:bg-slate-800 disabled:text-slate-400 disabled:border disabled:border-subtle disabled:shadow-none disabled:opacity-75"
-                >
-                  <i class="fa-regular fa-copy text-sm" aria-hidden="true"></i>
-                  <span data-calc-copy-label>Скопіювати план бюджету</span>
-                </button>
-
-              </aside>
+              </div>
 
             </div>
 
@@ -3003,7 +3096,10 @@
   <!-- Ініціалізація та конфігурація Swiper.js, Fancybox v5, Typed.js та відкладеного Hero-відео -->
   <script src="assets/js/media-plugins.min.js" defer></script>
 
-  <!-- Інтерактивний віджет калькулятора бюджету Steam Sale (Лабораторна робота № 11) -->
+  <!-- База даних 270+ ігор Steam із діапазонами цін на розпродажах -->
+  <script src="assets/js/games-db.min.js" defer></script>
+
+  <!-- Інтерактивний віджет калькулятора бюджету Steam Sale -->
   <script src="assets/js/widget.min.js" defer></script>
 
 </body>
