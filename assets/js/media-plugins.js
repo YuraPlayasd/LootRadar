@@ -229,10 +229,91 @@
     });
   }
 
+  /**
+   * 4. Відкладена ініціалізація фонового відео Hero (збереження LCP та трафіку на мобільних)
+   */
+  function initHeroVideo() {
+    const video = document.getElementById('hero-bg-video');
+    if (!video) return;
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSmallScreen = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    if (prefersReducedMotion || isSmallScreen || saveData) return;
+
+    const activateVideo = function () {
+      const sources = video.querySelectorAll('source[data-src]');
+      if (!sources.length) return;
+      sources.forEach(function (srcEl) {
+        srcEl.src = srcEl.getAttribute('data-src');
+        srcEl.removeAttribute('data-src');
+      });
+      video.addEventListener('canplay', function () {
+        video.classList.remove('opacity-0');
+        video.classList.add('opacity-80');
+      }, { once: true });
+      video.load();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {});
+      }
+    };
+
+    const scheduleVideo = function () {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(activateVideo, { timeout: 2500 });
+      } else {
+        setTimeout(activateVideo, 1200);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleVideo();
+    } else {
+      window.addEventListener('load', scheduleVideo, { once: true });
+    }
+  }
+
+  /**
+   * Лінива ініціалізація Swiper.js при наближенні до секції #reviews
+   * (усуває Forced Reflow 46 мс під час початкового завантаження сторінки)
+   */
+  function scheduleReviewsSwiper() {
+    const reviewsSection = document.getElementById('reviews');
+    if (!reviewsSection) return;
+
+    let initialized = false;
+    const mount = function () {
+      if (initialized) return;
+      initialized = true;
+      initReviewsSwiper();
+    };
+
+    if (!('IntersectionObserver' in window) || window.location.hash === '#reviews') {
+      mount();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        for (let i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) {
+            observer.disconnect();
+            mount();
+            break;
+          }
+        }
+      },
+      { rootMargin: '350px 0px' }
+    );
+    observer.observe(reviewsSection);
+  }
+
   function initMediaPlugins() {
     initTypedHero();
-    initReviewsSwiper();
+    scheduleReviewsSwiper();
     initMediaGallery();
+    initHeroVideo();
   }
 
   if (document.readyState === 'loading') {

@@ -521,7 +521,11 @@
         discountBadgeEl.classList.remove('bg-brand', 'text-black');
         discountBadgeEl.classList.add('bg-slate-700', 'text-slate-300');
       }
-      if (commissionAmountEl) commissionAmountEl.textContent = '0 ₴';
+      if (commissionAmountEl) {
+        commissionAmountEl.textContent = '0 ₴';
+        commissionAmountEl.classList.remove('text-amber-300');
+        commissionAmountEl.classList.add('text-slate-400');
+      }
       if (freeGamesEl) {
         freeGamesEl.textContent = 'Виправте некоректні поля для розрахунку';
         freeGamesEl.classList.remove('text-brand');
@@ -563,10 +567,12 @@
       }
 
       if (commissionRowEl && commissionAmountEl) {
-        commissionAmountEl.textContent = result.commissionAmount > 0
+        const hasCommission = result.commissionAmount > 0;
+        commissionAmountEl.textContent = hasCommission
           ? '+' + formatUAH(result.commissionAmount)
           : '0 ₴';
-        commissionRowEl.classList.toggle('opacity-55', result.commissionAmount === 0);
+        commissionAmountEl.classList.toggle('text-amber-300', hasCommission);
+        commissionAmountEl.classList.toggle('text-slate-400', !hasCommission);
       }
 
       if (freeGamesEl) {

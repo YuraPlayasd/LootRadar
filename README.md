@@ -4,13 +4,21 @@
 
 ## Стек технологій
 
-- **HTML5** — семантична розмітка з підтримкою доступності (`a11y`, `aria-*`, `role="alert"`, `role="dialog"`)
-- **Tailwind CSS (CDN)** + власні дизайн-токени в `styles.css`
-- **Vanilla JavaScript** — клієнтська логіка, wishlist (`localStorage`), валідація форми зворотного зв'язку та ініціалізація медіаплагінів
-- **JS-бібліотеки через CDN (jsDelivr)**:
-  - **Swiper.js v11** — адаптивний слайдер відгуків спільноти (`#reviews`, 6 слайдів, `loop`, `autoplay` із `pauseOnMouseEnter`, брейкпоінти `320/768/1024`, пагінація та стрілки)
-  - **Fancybox v5** — інтерактивна модальна галерея ігрових хітів (`#gallery`, альбом `data-fancybox="lootradar-gallery"`, перехід `fade`, зум `maxScale: 3`, мініатюри та підписи)
+- **HTML5** — семантична розмітка з підтримкою доступності (`a11y`, WCAG 2.1 AA, `aria-*`, `role="group"`, `role="alert"`, `role="dialog"`)
+- **Tailwind CSS v3.4 (скомпільований мініфікований `assets/css/tailwind.min.css`)** + власні дизайн-токени в `styles.css`
+- **Vanilla JavaScript** — мініфіковані модулі (`assets/js/*.min.js`), wishlist (`localStorage`), валідація форми, калькулятор та медіаплагіни
+- **CI/CD** — автоматична перевірка артефактів і деплой на Vercel через **GitHub Actions** (`.github/workflows/deploy.yml`)
+- **SEO & Оптимізація** — `robots.txt`, `sitemap.xml`, `vercel.json` (Cache-Control + security headers), `canonical`, Open Graph, оптимізовані WebP-постери та `logo.svg`
+- **JS-бібліотеки через CDN (jsDelivr, `defer`)**:
+  - **Swiper.js v11** — адаптивний слайдер відгуків спільноти (`#reviews`, лінива ініціалізація через `IntersectionObserver`, 6 слайдів, `loop`, `autoplay`, брейкпоінти `320/768/1024`)
+  - **Fancybox v5** — інтерактивна модальна галерея ігрових хітів (`#gallery`, альбом `data-fancybox="lootradar-gallery"`, WebP-постери, перехід `fade`, зум `maxScale: 3`)
   - **Typed.js v2.0.12** — ефект друкування слоганів у Hero-секції (`#typed-text`)
+
+## Аудит продуктивності, доступності та CI/CD (ЛР № 12)
+
+- **Performance**: заміна runtime `cdn.tailwindcss.com` на статично скомпільований `assets/css/tailwind.min.css`, перекодування 11 постерів ігор у справжній WebP (-66% розміру), очищення C2PA-метаданих `logo.svg` (109 КБ → 8.4 КБ), адаптивний `preload` LCP-зображення Hero (`hero.bg-mobile.webp`), відкладене завантаження фонового відео, лінива ініціалізація Swiper через `IntersectionObserver` (0 мс Forced Reflow), `defer` і мініфікація JS-модулів, кешування в `vercel.json`.
+- **Accessibility & SEO**: виправлення контрасту `#calc-commission-row` (WCAG AA ≥ 4.5:1), усунення `aria-prohibited-attr` та `label-content-name-mismatch`, глобальні `:focus-visible` стилі, збільшення мобільних tap-targets, додано `canonical`, Open Graph, Twitter Card, `robots.txt` та `sitemap.xml`.
+- **CI/CD**: конвеєр `.github/workflows/deploy.yml` автоматично перевіряє наявність релізних файлів, валідує синтаксис JS (`node --check`) та розгортає продакшн-версію на Vercel при кожному `git push` у гілку `main`.
 
 ## Структура проєкту
 
