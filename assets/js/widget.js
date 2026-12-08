@@ -312,28 +312,35 @@
       return { ok: false };
     }
 
+    // Захисне обмеження додаткової знижки з повзунка в межах 0–15%
     const safeExtra = Number.isFinite(extraDiscountPct)
       ? Math.min(LIMITS.MAX_EXTRA_DISCOUNT, Math.max(LIMITS.MIN_EXTRA_DISCOUNT, Math.round(extraDiscountPct)))
       : 0;
 
+    // Сумарна знижка (базова за стратегією + бонус повзунка + алерти), лімітована стелею 90%
     const baseDiscountPct = SALE_TIERS[tierKey].discountPct;
     const alertsBonusPct = Boolean(useAlerts) ? LIMITS.ALERTS_BONUS_PCT : 0;
     const rawDiscountPct = baseDiscountPct + safeExtra + alertsBonusPct;
     const effectiveDiscountPct = Math.min(LIMITS.MAX_TOTAL_DISCOUNT, rawDiscountPct);
     const isDiscountCapped = rawDiscountPct > LIMITS.MAX_TOTAL_DISCOUNT;
 
+    // Повна вартість кошика без знижок (з урахуванням доплати за DLC +250 ₴/гра)
     const dlcPerGame = Boolean(includeDlc) ? LIMITS.DLC_ADDON_UAH : 0;
     const unitBasePrice = avgPrice + dlcPerGame;
     const fullTotal = gamesCount * unitBasePrice;
 
+    // Сума після застосування знижки та опційний резерв банківської конвертації (+3%)
     const discountedSubtotal = Math.round(fullTotal * (1 - effectiveDiscountPct / 100));
     const commissionAmount = Boolean(includeCommission)
       ? Math.round(discountedSubtotal * LIMITS.COMMISSION_RATE)
       : 0;
+
+    // Фінальний бюджет до сплати, чиста економія та еквівалент безкоштовних ігор
     const finalTotal = discountedSubtotal + commissionAmount;
     const savingsAmount = Math.max(0, fullTotal - finalTotal);
     const savedGamesEquiv = unitBasePrice > 0 ? Math.floor(savingsAmount / unitBasePrice) : 0;
 
+    // Фінальний Fail-Safe гвард проти Infinity або від'ємного підсумку
     if (
       !Number.isFinite(fullTotal) ||
       !Number.isFinite(finalTotal) ||
