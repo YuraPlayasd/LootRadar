@@ -93,6 +93,18 @@
 /* ==========================================================================
    3. Утиліти компонентів та доступності (WCAG 2.1 AA Focus & Motion)
    ========================================================================== */
+/* Миттєвий відгук на дотики без 300ms затримки та системного спалаху на смартфонах */
+a,
+button,
+label,
+summary,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Глобальний видимий індикатор фокусу при клавіатурній навігації (Tab) */
 a:focus-visible,
 button:focus-visible,
@@ -278,11 +290,52 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .lr-calc-widget .lr-calc-bar-fill {
-  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.12s ease-out;
+}
+
+/* Повноблокові чекбокси з миттєвим відгуком по всій площі картки */
+.lr-toggle-card {
+  transition: border-color 0.08s ease, background-color 0.08s ease, transform 0.08s ease;
+}
+
+.lr-toggle-card:active {
+  transform: scale(0.99);
+}
+
+.lr-toggle-card:has(input:checked) {
+  border-color: rgba(0, 200, 83, 0.55);
+  background-color: rgba(0, 200, 83, 0.08);
+}
+
+.lr-toggle-card input:checked + .lr-toggle-box {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.lr-toggle-card input:checked + .lr-toggle-box .lr-toggle-check {
+  opacity: 1;
+}
+
+.lr-toggle-card input:focus-visible + .lr-toggle-box {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lr-calc-widget .lr-calc-bar-fill {
+  .lr-calc-widget .lr-calc-bar-fill,
+  .lr-toggle-card {
     transition: none;
   }
 }

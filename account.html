@@ -319,36 +319,48 @@
 
             <form id="alerts-settings-form" onsubmit="saveAlertSettings(event)" class="space-y-6">
               
-              <!-- Перемикачі правил сповіщень -->
+              <!-- Перемикачі правил сповіщень (повноблокові чекбокси з миттєвим відгуком) -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
-                <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer transition-colors">
-                  <input type="checkbox" name="alert_free" checked class="mt-1 accent-brand w-4 h-4 rounded cursor-pointer">
-                  <div>
+                <label class="lr-toggle-card relative flex items-center gap-3.5 min-h-[56px] p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                  <input type="checkbox" name="alert_free" checked class="peer sr-only">
+                  <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                    <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                  </span>
+                  <div class="pointer-events-none">
                     <strong class="text-sm font-semibold text-white block">100% безкоштовні роздачі у Steam</strong>
                     <span class="text-xs text-slate-400">Миттєвий сигнал про старт лімітованих роздач від видавців (Free Keep)</span>
                   </div>
                 </label>
 
-                <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer transition-colors">
-                  <input type="checkbox" name="alert_historical" checked class="mt-1 accent-brand w-4 h-4 rounded cursor-pointer">
-                  <div>
+                <label class="lr-toggle-card relative flex items-center gap-3.5 min-h-[56px] p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                  <input type="checkbox" name="alert_historical" checked class="peer sr-only">
+                  <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                    <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                  </span>
+                  <div class="pointer-events-none">
                     <strong class="text-sm font-semibold text-white block">Тільки новий Historical Low</strong>
                     <span class="text-xs text-slate-400">Алерт приходить лише тоді, коли ціна опустилася нижче історичного мінімуму</span>
                   </div>
                 </label>
 
-                <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer transition-colors">
-                  <input type="checkbox" name="alert_deck" checked class="mt-1 accent-brand w-4 h-4 rounded cursor-pointer">
-                  <div>
+                <label class="lr-toggle-card relative flex items-center gap-3.5 min-h-[56px] p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                  <input type="checkbox" name="alert_deck" checked class="peer sr-only">
+                  <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                    <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                  </span>
+                  <div class="pointer-events-none">
                     <strong class="text-sm font-semibold text-white block">Статус Steam Deck Verified</strong>
                     <span class="text-xs text-slate-400">Додаткове маркування сумісності з портативною консоллю Valve</span>
                   </div>
                 </label>
 
-                <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer transition-colors">
-                  <input type="checkbox" name="alert_ua" checked class="mt-1 accent-brand w-4 h-4 rounded cursor-pointer">
-                  <div>
+                <label class="lr-toggle-card relative flex items-center gap-3.5 min-h-[56px] p-4 rounded-xl bg-surface-elevated border border-subtle hover:border-brand/40 cursor-pointer select-none">
+                  <input type="checkbox" name="alert_ua" checked class="peer sr-only">
+                  <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                    <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                  </span>
+                  <div class="pointer-events-none">
                     <strong class="text-sm font-semibold text-white block">Українська локалізація</strong>
                     <span class="text-xs text-slate-400">Пріоритетне сповіщення про ігри з офіційною українською мовою чи озвученням</span>
                   </div>

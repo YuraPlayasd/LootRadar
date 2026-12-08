@@ -1056,8 +1056,8 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             
             <!-- Картка 1: Steam API трекінг -->
-            <article class="group relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle hover:border-brand/50 hover:bg-surface-hover/60 transition-all duration-300 hover:-translate-y-1.5 shadow-sm hover:shadow-glow-primary">
-              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand group-hover:scale-110 group-hover:bg-brand/20 transition-all duration-300">
+            <article class="relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle shadow-sm">
+              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand">
                 <img 
                   src="assets/icons/icon_historical_low.svg" 
                   alt="" 
@@ -1067,7 +1067,7 @@
                   aria-hidden="true"
                 >
               </div>
-              <h3 class="text-xl font-bold font-headings text-white mb-3 group-hover:text-brand transition-colors">
+              <h3 class="text-xl font-bold font-headings text-white mb-3">
                 Автоматичний Steam API трекінг
               </h3>
               <p class="text-sm sm:text-base text-muted leading-relaxed">
@@ -1079,8 +1079,8 @@
             </article>
 
             <!-- Картка 2: Детекція фейкових знижок -->
-            <article class="group relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle hover:border-brand/50 hover:bg-surface-hover/60 transition-all duration-300 hover:-translate-y-1.5 shadow-sm hover:shadow-glow-primary">
-              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand group-hover:scale-110 group-hover:bg-brand/20 transition-all duration-300">
+            <article class="relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle shadow-sm">
+              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand">
                 <img 
                   src="assets/icons/icon-filter.svg" 
                   alt="" 
@@ -1090,7 +1090,7 @@
                   aria-hidden="true"
                 >
               </div>
-              <h3 class="text-xl font-bold font-headings text-white mb-3 group-hover:text-brand transition-colors">
+              <h3 class="text-xl font-bold font-headings text-white mb-3">
                 Детекція фейкових знижок
               </h3>
               <p class="text-sm sm:text-base text-muted leading-relaxed">
@@ -1102,8 +1102,8 @@
             </article>
 
             <!-- Картка 3: Миттєві алерти спільноти -->
-            <article class="group relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle hover:border-brand/50 hover:bg-surface-hover/60 transition-all duration-300 hover:-translate-y-1.5 shadow-sm hover:shadow-glow-primary">
-              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand group-hover:scale-110 group-hover:bg-brand/20 transition-all duration-300">
+            <article class="relative flex flex-col p-6 sm:p-8 rounded-2xl bg-surface border border-subtle shadow-sm">
+              <div class="w-14 h-14 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center mb-6 text-brand">
                 <img 
                   src="assets/icons/icon_smart_alerts.svg" 
                   alt="" 
@@ -1113,7 +1113,7 @@
                   aria-hidden="true"
                 >
               </div>
-              <h3 class="text-xl font-bold font-headings text-white mb-3 group-hover:text-brand transition-colors">
+              <h3 class="text-xl font-bold font-headings text-white mb-3">
                 Миттєві алерти спільноти
               </h3>
               <p class="text-sm sm:text-base text-muted leading-relaxed">
@@ -1156,43 +1156,47 @@
             <div class="absolute -bottom-28 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
 
             <!-- Швидкі пресети геймерів -->
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-subtle">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Швидкі сценарії:</span>
-                <button
-                  type="button"
-                  data-calc-preset="indie"
-                  aria-pressed="false"
-                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
-                >
-                  Інді-підбірка (5 × 350 ₴)
-                </button>
-                <button
-                  type="button"
-                  data-calc-preset="aaa"
-                  aria-pressed="true"
-                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-brand bg-brand/15 text-white hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
-                >
-                  AAA Steam Sale (3 × 1 200 ₴)
-                </button>
-                <button
-                  type="button"
-                  data-calc-preset="historical"
-                  aria-pressed="false"
-                  class="min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all"
-                >
-                  Historical Low + DLC (5 × 1 000 ₴)
-                </button>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-6 mb-6 border-b border-subtle">
+              <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-2 flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 lg:contents">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0 lg:mr-1">Швидкі сценарії:</span>
+                  <button
+                    type="button"
+                    id="calc-reset-btn"
+                    data-calc-reset
+                    class="lg:order-last lg:ml-auto min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-surface hover:bg-surface-hover border border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 inline-flex items-center justify-center gap-1.5 transition-colors duration-100 select-none shrink-0"
+                  >
+                    <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
+                    <span>Скинути</span>
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2">
+                  <button
+                    type="button"
+                    data-calc-preset="indie"
+                    aria-pressed="false"
+                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
+                  >
+                    Інді-підбірка (5 × 350 ₴)
+                  </button>
+                  <button
+                    type="button"
+                    data-calc-preset="aaa"
+                    aria-pressed="true"
+                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-brand bg-brand/15 text-white hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
+                  >
+                    AAA Steam Sale (3 × 1 200 ₴)
+                  </button>
+                  <button
+                    type="button"
+                    data-calc-preset="historical"
+                    aria-pressed="false"
+                    class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border border-subtle bg-surface text-slate-300 hover:border-brand/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors duration-100 select-none text-left sm:text-center"
+                  >
+                    Historical Low + DLC (5 × 1 000 ₴)
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                id="calc-reset-btn"
-                data-calc-reset
-                class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-surface hover:bg-surface-hover border border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 inline-flex items-center gap-1.5 transition-all"
-              >
-                <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
-                <span>Скинути</span>
-              </button>
             </div>
 
             <!-- Двоколонкова адаптивна сітка: зліва параметри, справа живий результат -->
@@ -1321,48 +1325,57 @@
                   </div>
                 </div>
 
-                <!-- Параметри 5–7: Додаткові опції (checkboxes) -->
+                <!-- Параметри 5–7: Додаткові опції (повноблокові чекбокси з миттєвим відгуком) -->
                 <fieldset class="space-y-3">
                   <legend class="text-xs sm:text-sm font-semibold text-white mb-2">Додаткові параметри планування</legend>
 
-                  <label for="calc-opt-alerts" class="flex items-start gap-3 p-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer transition-all">
+                  <label for="calc-opt-alerts" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       id="calc-opt-alerts"
                       name="calcOptAlerts"
                       data-calc-alerts
                       checked
-                      class="mt-0.5 w-4 h-4 rounded text-brand bg-surface-dark border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer accent-[#00c853] shrink-0"
+                      class="peer sr-only"
                     >
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                    </span>
+                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
                       <span class="text-slate-200 font-medium">Розумні алерти Historical Low (Telegram / Email)</span>
                       <span class="text-xs font-bold text-brand">+5% вигоди</span>
                     </span>
                   </label>
 
-                  <label for="calc-opt-dlc" class="flex items-start gap-3 p-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer transition-all">
+                  <label for="calc-opt-dlc" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       id="calc-opt-dlc"
                       name="calcOptDlc"
                       data-calc-dlc
-                      class="mt-0.5 w-4 h-4 rounded text-brand bg-surface-dark border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer accent-[#00c853] shrink-0"
+                      class="peer sr-only"
                     >
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                    </span>
+                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
                       <span class="text-slate-200 font-medium">Включити Deluxe-видання / DLC-контент</span>
                       <span class="text-xs font-semibold text-slate-300">+250 ₴ / гра</span>
                     </span>
                   </label>
 
-                  <label for="calc-opt-commission" class="flex items-start gap-3 p-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer transition-all">
+                  <label for="calc-opt-commission" class="lr-toggle-card relative flex items-center gap-3.5 min-h-[54px] p-3.5 sm:p-4 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand/40 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       id="calc-opt-commission"
                       name="calcOptCommission"
                       data-calc-commission
-                      class="mt-0.5 w-4 h-4 rounded text-brand bg-surface-dark border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer accent-[#00c853] shrink-0"
+                      class="peer sr-only"
                     >
-                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span class="lr-toggle-box w-6 h-6 rounded-md border-2 border-slate-500 bg-surface-dark flex items-center justify-center shrink-0 pointer-events-none" aria-hidden="true">
+                      <svg class="lr-toggle-check w-4 h-4 text-black opacity-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6"/></svg>
+                    </span>
+                    <span class="flex-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm pointer-events-none">
                       <span class="text-slate-200 font-medium">Резерв банківської конвертації картки</span>
                       <span class="text-xs font-semibold text-amber-300">+3% до підсумку</span>
                     </span>
@@ -1757,7 +1770,7 @@
             <div class="swiper-wrapper">
 
               <!-- Слайд 1 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1788,7 +1801,7 @@
               </article>
 
               <!-- Слайд 2 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1819,7 +1832,7 @@
               </article>
 
               <!-- Слайд 3 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1850,7 +1863,7 @@
               </article>
 
               <!-- Слайд 4 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1881,7 +1894,7 @@
               </article>
 
               <!-- Слайд 5 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1912,7 +1925,7 @@
               </article>
 
               <!-- Слайд 6 -->
-              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle hover:border-brand/50 rounded-2xl p-6 transition-colors duration-300">
+              <article class="swiper-slide flex flex-col justify-between bg-surface border border-subtle rounded-2xl p-6">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-1 text-amber-400 text-xs" role="img" aria-label="Рейтинг 5 з 5 зірок">
@@ -1975,7 +1988,7 @@
           <div class="space-y-4">
 
             <!-- Запитання 1: Steam OAuth безпека -->
-            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
+            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-colors duration-100 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-brands fa-steam text-brand text-xl shrink-0" aria-hidden="true"></i>
@@ -1993,7 +2006,7 @@
             </details>
 
             <!-- Запитання 2: Частота оновлення цін -->
-            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
+            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-colors duration-100 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-solid fa-clock text-brand text-lg shrink-0" aria-hidden="true"></i>
@@ -2011,7 +2024,7 @@
             </details>
 
             <!-- Запитання 3: Синхронізація вішліста -->
-            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
+            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-colors duration-100 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-solid fa-heart text-brand text-lg shrink-0" aria-hidden="true"></i>
@@ -2029,7 +2042,7 @@
             </details>
 
             <!-- Запитання 4: Як розпізнаються фейкові знижки -->
-            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
+            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-colors duration-100 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-solid fa-filter text-brand text-lg shrink-0" aria-hidden="true"></i>
@@ -2047,7 +2060,7 @@
             </details>
 
             <!-- Запитання 5: Безкоштовні роздачі -->
-            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-all duration-200 open:border-brand/50 open:bg-[#242832]/70">
+            <details class="group bg-surface border border-subtle rounded-2xl overflow-hidden transition-colors duration-100 open:border-brand/50 open:bg-[#242832]/70">
               <summary class="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white text-base sm:text-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span class="flex items-center gap-3">
                   <i class="fa-solid fa-gift text-brand text-lg shrink-0" aria-hidden="true"></i>
@@ -2271,7 +2284,7 @@
                   required 
                   aria-required="true" 
                   aria-describedby="agreementError" 
-                  class="mt-1 w-4 h-4 rounded text-brand bg-surface hover:bg-surface-hover border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12151b] cursor-pointer accent-[#00c853] transition-all"
+                  class="mt-0.5 w-5 h-5 shrink-0 rounded text-brand bg-surface hover:bg-surface-hover border-subtle hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#12151b] cursor-pointer accent-[#00c853] transition-colors duration-75"
                 >
                 <label for="agreement" class="text-xs sm:text-sm text-slate-300 select-none cursor-pointer leading-relaxed">
                   Я погоджуюся на обробку персональних даних згідно з <a href="#faq" class="text-brand hover:underline font-semibold">Політикою конфіденційності</a> та даю згоду на отримання відповіді на вказану електронну пошту <span class="text-brand" aria-hidden="true">*</span>
