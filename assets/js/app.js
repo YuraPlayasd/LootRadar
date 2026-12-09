@@ -731,14 +731,14 @@
 
     grid.innerHTML = freeGames.map(function (g) {
       return (
-        '<article class="w-[270px] shrink-0 snap-start sm:w-auto flex flex-col justify-between bg-surface border border-brand/40 rounded-2xl overflow-hidden shadow-sm">' +
+        '<article class="group w-[270px] shrink-0 snap-start sm:w-auto flex flex-col justify-between bg-surface border border-brand/35 hover:border-brand rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">' +
           '<a href="#/game/' + encodeURIComponent(g.id) + '" class="relative block aspect-[460/215] overflow-hidden isolate bg-surface-dark">' +
-            '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" class="w-full h-full object-cover">' +
+            '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
             '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">FREE -100%</span>' +
           '</a>' +
           '<div class="p-3 flex flex-col flex-1 justify-between gap-2">' +
             '<div>' +
-              '<h3 class="text-sm font-bold text-ink line-clamp-1"><a href="#/game/' + encodeURIComponent(g.id) + '" class="hover:text-brand">' + escapeHtml(g.title) + '</a></h3>' +
+              '<h3 class="text-sm font-bold text-ink group-hover:text-brand transition-colors line-clamp-1"><a href="#/game/' + encodeURIComponent(g.id) + '">' + escapeHtml(g.title) + '</a></h3>' +
               '<p class="text-[11px] text-muted mt-0.5 line-clamp-1">' + escapeHtml(g.freeNote || 'Обмежена безкоштовна роздача на Steam.') + '</p>' +
             '</div>' +
             '<div class="space-y-1.5">' +
@@ -747,8 +747,8 @@
                 '<time data-countdown="' + escapeHtml(g.freeUntil) + '" class="font-extrabold text-brand tabular-nums">' + formatCountdown(g.freeUntil) + '</time>' +
               '</div>' +
               '<div class="flex items-center gap-1.5">' +
-                '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs">Забрати</a>' +
-                '<button type="button" data-download-ics="' + escapeHtml(g.id) + '" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark border border-subtle hover:border-brand text-ink text-xs font-bold select-none" title="Завантажити нагадування .ics у календар">.ics</button>' +
+                '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs transition-colors">Забрати</a>' +
+                '<button type="button" data-download-ics="' + escapeHtml(g.id) + '" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark border border-subtle hover:border-brand hover:text-brand hover:bg-brand/10 text-ink text-xs font-bold transition-colors select-none" title="Завантажити нагадування .ics у календар">.ics</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
