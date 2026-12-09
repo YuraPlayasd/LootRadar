@@ -54,9 +54,8 @@
     })();
   </script>
 
-  <!-- Preload критичного LCP-зображення Hero -->
-  <link rel="preload" as="image" href="assets/images/hero.bg-mobile.webp" media="(max-width: 640px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/images/hero.bg.webp" media="(min-width: 641px)" fetchpriority="high">
+  <!-- Preload критичної LCP-ілюстрації Hero (єдиний векторний банер із скринею логотипу) -->
+  <link rel="preload" as="image" href="assets/images/hero-radar-dark.svg" fetchpriority="high">
 
   <!-- Preconnect до зовнішніх CDN та Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -360,114 +359,91 @@
            ==================================================================== -->
       <div id="view-home" class="spa-view">
 
-        <!-- Компактна асиметрична Hero-секція 60/40 (Lab 2, 3, 4) -->
-        <section id="hero" class="py-6 sm:py-9 lg:py-11 px-4 sm:px-6 lg:px-8" aria-labelledby="hero-main-title">
-          <div class="max-w-7xl mx-auto rounded-3xl bg-surface-elevated border border-subtle p-6 sm:p-9 lg:p-12 min-h-[455px] lg:min-h-[465px] shadow-lg relative overflow-hidden">
+        <!-- Компактна асиметрична Hero-секція 60/40 (єдина статична ілюстрація зі скринею логотипу в обох темах) -->
+        <section id="hero" class="py-5 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8" aria-labelledby="hero-main-title">
+          <div class="max-w-7xl mx-auto rounded-3xl bg-surface-elevated border border-subtle p-6 sm:p-8 lg:p-11 shadow-lg relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 
-            <!-- Тематичний LCP-фон Hero: Dark Emerald + Light White-Orange (AI-згенеровані) -->
-            <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
-              <!-- Темний фон (Emerald) -->
-              <picture class="only-dark w-full h-full">
-                <source media="(max-width: 640px)" srcset="assets/images/hero.bg-mobile.webp" type="image/webp">
+              <!-- Ліва колонка (60% Copy Space) -->
+              <div class="lg:col-span-7 flex flex-col items-start text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/30 text-xs font-bold text-brand mb-4">
+                  <span class="w-2 h-2 rounded-full bg-brand animate-pulse" aria-hidden="true"></span>
+                  <span id="hero-db-badge">Steam UAH · 5-річна історія цін · JSON Fetch API</span>
+                </div>
+
+                <h1 id="hero-main-title" class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold font-headings text-ink leading-[1.12] tracking-tight mb-3">
+                  Твій радар чесних знижок та роздач у Steam
+                </h1>
+
+                <!-- Динамічний слоган (Typed.js CDN) -->
+                <p class="text-sm sm:text-base lg:text-lg font-headings font-bold text-brand min-h-[1.6rem] mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-satellite-dish text-xs shrink-0" aria-hidden="true"></i>
+                  <span id="typed-text">Повний контроль цін, розумні алерти та живі думки спільноти.</span>
+                </p>
+
+                <p class="text-sm sm:text-base text-muted leading-relaxed mb-6 max-w-xl">
+                  Порівнюй актуальні знижки з 5-річним графіком цін, відсікай фейкові націнки, забирай 100% безкоштовні роздачі та плануй бюджет розпродажів без переплат.
+                </p>
+
+                <!-- Dual CTA (згідно Lab 2 та Lab 4 Figma) -->
+                <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7" role="group" aria-label="Швидкі дії радара">
+                  <button
+                    type="button"
+                    id="hero-explore-btn"
+                    class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] text-onbrand font-extrabold text-sm sm:text-base rounded-xl transition-all shadow-md"
+                  >
+                    <span>Дослідити радар</span>
+                    <i class="fa-solid fa-arrow-down text-xs" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    id="hero-steam-sync-btn"
+                    class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-3 bg-surface border border-subtle hover:border-brand text-ink hover:text-brand font-bold text-sm sm:text-base rounded-xl transition-all"
+                  >
+                    <i class="fa-brands fa-steam text-base text-brand" aria-hidden="true"></i>
+                    <span>Синхронізувати Steam Wishlist</span>
+                  </button>
+                </div>
+
+                <!-- Живі метрики з assets/data/games.json -->
+                <ul class="flex flex-wrap items-center gap-2.5" aria-label="Живі метрики каталогу LootRadar">
+                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-sm">
+                    <strong id="metric-total-deals" class="font-extrabold text-brand tabular-nums">540</strong>
+                    <span class="text-muted">позицій у базі</span>
+                  </li>
+                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-sm">
+                    <strong id="metric-hl-count" class="font-extrabold text-brand tabular-nums">170</strong>
+                    <span class="text-muted">Historical Low</span>
+                  </li>
+                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-brand/40 text-xs sm:text-sm">
+                    <span class="w-2 h-2 rounded-full bg-brand animate-ping" aria-hidden="true"></span>
+                    <strong id="metric-free-count" class="font-extrabold text-brand tabular-nums">4</strong>
+                    <span class="text-ink font-semibold">100% роздачі</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Права колонка (40% Visual Space): ідентичні статичні ілюстрації Dark Emerald / Light White-Orange зі скринею логотипу -->
+              <div class="lg:col-span-5 flex items-center justify-center">
                 <img
-                  src="assets/images/hero.bg.webp"
-                  alt=""
-                  width="1440"
-                  height="804"
+                  src="assets/images/hero-radar-dark.svg"
+                  alt="Радар знижок LootRadar зі скринею та індикаторами цін"
+                  width="580"
+                  height="540"
                   fetchpriority="high"
                   decoding="sync"
-                  class="w-full h-full object-cover object-center sm:object-[72%_center] lg:object-right opacity-40 sm:opacity-75 md:opacity-85"
+                  class="only-dark w-full max-w-[270px] sm:max-w-[330px] lg:max-w-[430px] h-auto select-none pointer-events-none"
                 >
-              </picture>
-              <!-- Світлий біло-помаранчевий фон (White-Orange AI Hero) -->
-              <picture class="only-light w-full h-full">
-                <source media="(max-width: 640px)" srcset="assets/images/hero.bg-light-mobile.webp" type="image/webp">
                 <img
-                  src="assets/images/hero.bg-light.webp"
-                  alt=""
-                  width="1440"
-                  height="804"
+                  src="assets/images/hero-radar-light.svg"
+                  alt="Радар знижок LootRadar зі скринею та індикаторами цін"
+                  width="580"
+                  height="540"
                   loading="lazy"
                   decoding="async"
-                  class="w-full h-full object-cover object-center sm:object-[72%_center] lg:object-right opacity-30 sm:opacity-75 md:opacity-95"
+                  class="only-light w-full max-w-[270px] sm:max-w-[330px] lg:max-w-[430px] h-auto select-none pointer-events-none"
                 >
-              </picture>
-
-              <!-- Відкладене фонове відео (тільки в темній темі на десктопі) -->
-              <video
-                id="hero-bg-video"
-                loop
-                muted
-                playsinline
-                preload="none"
-                class="hidden dark:md:block absolute inset-0 w-full h-full object-cover object-[72%_center] lg:object-right opacity-0 transition-opacity duration-700"
-              >
-                <source data-src="assets/video/video_content.webm" type="video/webm">
-                <source data-src="assets/video/video_content.mp4" type="video/mp4">
-              </video>
-
-              <!-- Градієнтний захист 60% лівої зони тексту для обох тем -->
-              <div class="only-dark absolute inset-0 bg-gradient-to-r from-[#12151b]/95 via-[#12151b]/88 md:via-[#12151b]/70 lg:via-[#12151b]/35 to-transparent"></div>
-              <div class="only-light absolute inset-0 bg-gradient-to-r from-[#fffbf5]/95 via-[#fffbf5]/88 md:via-[#fffbf5]/65 lg:via-[#fffbf5]/25 to-transparent"></div>
-            </div>
-
-            <!-- Ліва колонка (60% Copy Space) -->
-            <div class="relative z-10 max-w-lg lg:max-w-[540px] flex flex-col items-start text-left">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/30 text-xs font-bold text-brand mb-4">
-                <span class="w-2 h-2 rounded-full bg-brand animate-pulse" aria-hidden="true"></span>
-                <span id="hero-db-badge">Steam UAH · 5-річна історія цін · JSON Fetch API</span>
               </div>
-
-              <h1 id="hero-main-title" class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold font-headings text-ink leading-[1.13] tracking-tight mb-3">
-                Твій радар чесних знижок та роздач у Steam
-              </h1>
-
-              <!-- Динамічний слоган (Typed.js CDN) -->
-              <p class="text-sm sm:text-base lg:text-lg font-headings font-bold text-brand min-h-[1.6rem] mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-satellite-dish text-xs shrink-0" aria-hidden="true"></i>
-                <span id="typed-text">Повний контроль цін, розумні алерти та живі думки спільноти.</span>
-              </p>
-
-              <p class="text-sm sm:text-base text-muted leading-relaxed mb-6 max-w-xl">
-                Порівнюй актуальні знижки з 5-річним графіком цін, відсікай фейкові націнки, забирай 100% безкоштовні роздачі та плануй бюджет розпродажів без переплат.
-              </p>
-
-              <!-- Dual CTA (згідно Lab 2 та Lab 4 Figma) -->
-              <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7" role="group" aria-label="Швидкі дії радара">
-                <button
-                  type="button"
-                  id="hero-explore-btn"
-                  class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] text-onbrand font-extrabold text-sm sm:text-base rounded-xl transition-all shadow-md"
-                >
-                  <span>Дослідити радар</span>
-                  <i class="fa-solid fa-arrow-down text-xs" aria-hidden="true"></i>
-                </button>
-                <button
-                  type="button"
-                  id="hero-steam-sync-btn"
-                  class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-3 bg-surface/95 backdrop-blur-sm border border-subtle hover:border-brand text-ink hover:text-brand font-bold text-sm sm:text-base rounded-xl transition-all"
-                >
-                  <i class="fa-brands fa-steam text-base text-brand" aria-hidden="true"></i>
-                  <span>Синхронізувати Steam Wishlist</span>
-                </button>
-              </div>
-
-              <!-- Живі метрики з assets/data/games.json -->
-              <ul class="flex flex-wrap items-center gap-2.5" aria-label="Живі метрики каталогу LootRadar">
-                <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/95 border border-subtle text-xs sm:text-sm">
-                  <strong id="metric-total-deals" class="font-extrabold text-brand tabular-nums">540</strong>
-                  <span class="text-muted">позицій у базі</span>
-                </li>
-                <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/95 border border-subtle text-xs sm:text-sm">
-                  <strong id="metric-hl-count" class="font-extrabold text-brand tabular-nums">180+</strong>
-                  <span class="text-muted">Historical Low</span>
-                </li>
-                <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/95 border border-brand/40 text-xs sm:text-sm">
-                  <span class="w-2 h-2 rounded-full bg-brand animate-ping" aria-hidden="true"></span>
-                  <strong id="metric-free-count" class="font-extrabold text-brand tabular-nums">4</strong>
-                  <span class="text-ink font-semibold">100% роздачі</span>
-                </li>
-              </ul>
             </div>
           </div>
         </section>
@@ -477,75 +453,44 @@
           <h2 id="filter-bar-heading" class="sr-only">Фільтри каталогу ігор Steam</h2>
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2.5">
 
-            <form id="catalog-filter-form" class="min-w-0 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
-              <!-- Перемикачі типу пропозиції -->
-              <fieldset class="relative min-w-0 w-full max-w-full xl:w-auto flex items-center overflow-x-auto no-scrollbar bg-surface p-1 rounded-xl border border-subtle gap-1 shrink-0">
-                <legend class="sr-only">Тип угоди</legend>
-                <label class="relative inline-flex cursor-pointer shrink-0">
-                  <input type="radio" name="filter_type" value="all" class="peer sr-only" checked>
-                  <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">Усі знижки</span>
-                </label>
-                <label class="relative inline-flex cursor-pointer shrink-0">
-                  <input type="radio" name="filter_type" value="historical-low" class="peer sr-only">
-                  <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-chart-line text-[11px]" aria-hidden="true"></i> Historical Low
-                  </span>
-                </label>
-                <label class="relative inline-flex cursor-pointer shrink-0">
-                  <input type="radio" name="filter_type" value="free" class="peer sr-only">
-                  <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-gift text-[11px]" aria-hidden="true"></i> Безкоштовно
-                  </span>
-                </label>
-                <label class="relative inline-flex cursor-pointer shrink-0">
-                  <input type="radio" name="filter_type" value="steam-deck" class="peer sr-only">
-                  <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-gamepad text-[11px]" aria-hidden="true"></i> Steam Deck
-                  </span>
-                </label>
-                <label class="relative inline-flex cursor-pointer shrink-0">
-                  <input type="radio" name="filter_type" value="ua-loc" class="peer sr-only">
-                  <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
-                    🇺🇦 Українська
-                  </span>
-                </label>
-              </fieldset>
+            <form id="catalog-filter-form" class="min-w-0 space-y-2.5">
+              <!-- Рядок 1: Швидкі перемикачі типу угоди + Просторий повзунок максимальної ціни -->
+              <div class="min-w-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+                <fieldset class="relative min-w-0 w-full max-w-full lg:w-auto flex items-center overflow-x-auto no-scrollbar bg-surface p-1 rounded-xl border border-subtle gap-1 shrink-0">
+                  <legend class="sr-only">Тип угоди</legend>
+                  <label class="relative inline-flex cursor-pointer shrink-0">
+                    <input type="radio" name="filter_type" value="all" class="peer sr-only" checked>
+                    <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">Усі знижки</span>
+                  </label>
+                  <label class="relative inline-flex cursor-pointer shrink-0">
+                    <input type="radio" name="filter_type" value="historical-low" class="peer sr-only">
+                    <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
+                      <i class="fa-solid fa-chart-line text-[11px]" aria-hidden="true"></i> Historical Low
+                    </span>
+                  </label>
+                  <label class="relative inline-flex cursor-pointer shrink-0">
+                    <input type="radio" name="filter_type" value="free" class="peer sr-only">
+                    <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
+                      <i class="fa-solid fa-gift text-[11px]" aria-hidden="true"></i> Безкоштовно
+                    </span>
+                  </label>
+                  <label class="relative inline-flex cursor-pointer shrink-0">
+                    <input type="radio" name="filter_type" value="steam-deck" class="peer sr-only">
+                    <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
+                      <i class="fa-solid fa-gamepad text-[11px]" aria-hidden="true"></i> Steam Deck
+                    </span>
+                  </label>
+                  <label class="relative inline-flex cursor-pointer shrink-0">
+                    <input type="radio" name="filter_type" value="ua-loc" class="peer sr-only">
+                    <span class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:font-bold transition-colors flex items-center gap-1.5">
+                      🇺🇦 Українська
+                    </span>
+                  </label>
+                </fieldset>
 
-              <!-- Селектори: Жанр, Платформа, Мін. знижка, Сортування, Макс. ціна -->
-              <div class="min-w-0 w-full xl:flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                <label for="filter-genre" class="sr-only">Жанр</label>
-                <select id="filter-genre" name="genre" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs rounded-lg px-2 py-2 cursor-pointer focus:border-brand">
-                  <option value="">Усі жанри</option>
-                </select>
-
-                <label for="filter-platform" class="sr-only">Платформа ОС</label>
-                <select id="filter-platform" name="platform" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs rounded-lg px-2 py-2 cursor-pointer focus:border-brand">
-                  <option value="">Усі ОС</option>
-                  <option value="win">Windows</option>
-                  <option value="mac">macOS</option>
-                  <option value="linux">Linux / SteamOS</option>
-                </select>
-
-                <label for="filter-min-discount" class="sr-only">Мінімальна знижка</label>
-                <select id="filter-min-discount" name="minDiscount" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs rounded-lg px-2 py-2 cursor-pointer focus:border-brand">
-                  <option value="0">Знижка: всі</option>
-                  <option value="25">Знижка ≥ 25%</option>
-                  <option value="50">Знижка ≥ 50%</option>
-                  <option value="75">Знижка ≥ 75%</option>
-                </select>
-
-                <label for="filter-sort" class="sr-only">Сортування</label>
-                <select id="filter-sort" name="sort" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs rounded-lg px-2 py-2 cursor-pointer focus:border-brand">
-                  <option value="popular">Популярні</option>
-                  <option value="discount">Найбільша знижка (%)</option>
-                  <option value="price-asc">Ціна: від найнижчої</option>
-                  <option value="rating">Рейтинг Steam</option>
-                  <option value="heat">Heat-Score спільноти</option>
-                </select>
-
-                <div class="col-span-2 sm:col-span-1 flex items-center gap-2 px-2.5 py-1 bg-surface rounded-lg border border-subtle min-h-[40px]">
-                  <label for="price-slider" class="text-[11px] text-muted shrink-0">До:</label>
-                  <output for="price-slider" id="price-output" class="text-xs font-extrabold text-brand shrink-0 tabular-nums" aria-live="polite">2 000 ₴</output>
+                <!-- Повзунок максимальної ціни (повноширинна доріжка без стискання) -->
+                <div class="w-full lg:w-[330px] xl:w-[370px] shrink-0 flex items-center gap-3 px-3.5 py-2 bg-surface rounded-xl border border-subtle min-h-[48px]">
+                  <label for="price-slider" class="text-xs font-medium text-muted shrink-0">Ціна до:</label>
                   <input
                     type="range"
                     id="price-slider"
@@ -554,10 +499,45 @@
                     max="2000"
                     step="50"
                     value="2000"
-                    class="accent-brand cursor-pointer w-full h-1.5 bg-surface-dark rounded-lg"
+                    style="--range-pct: 100%;"
+                    class="lr-range-slider flex-1 min-w-[120px] cursor-pointer"
                     aria-label="Максимальна ціна у гривнях"
                   >
+                  <output for="price-slider" id="price-output" class="text-xs font-extrabold text-brand shrink-0 tabular-nums min-w-[54px] text-right" aria-live="polite">2 000 ₴</output>
                 </div>
+              </div>
+
+              <!-- Рядок 2: Селектори Жанру, Платформи, Мін. знижки та Сортування -->
+              <div class="min-w-0 w-full grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label for="filter-genre" class="sr-only">Жанр</label>
+                <select id="filter-genre" name="genre" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs font-medium rounded-lg px-2.5 py-2 cursor-pointer focus:border-brand">
+                  <option value="">Усі жанри</option>
+                </select>
+
+                <label for="filter-platform" class="sr-only">Платформа ОС</label>
+                <select id="filter-platform" name="platform" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs font-medium rounded-lg px-2.5 py-2 cursor-pointer focus:border-brand">
+                  <option value="">Усі ОС (Win/Mac/Linux)</option>
+                  <option value="win">Windows</option>
+                  <option value="mac">macOS</option>
+                  <option value="linux">Linux / SteamOS</option>
+                </select>
+
+                <label for="filter-min-discount" class="sr-only">Мінімальна знижка</label>
+                <select id="filter-min-discount" name="minDiscount" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs font-medium rounded-lg px-2.5 py-2 cursor-pointer focus:border-brand">
+                  <option value="0">Знижка: будь-яка</option>
+                  <option value="25">Знижка ≥ 25%</option>
+                  <option value="50">Знижка ≥ 50%</option>
+                  <option value="75">Знижка ≥ 75%</option>
+                </select>
+
+                <label for="filter-sort" class="sr-only">Сортування</label>
+                <select id="filter-sort" name="sort" class="w-full min-w-0 min-h-[40px] bg-surface border border-subtle text-ink text-xs font-medium rounded-lg px-2.5 py-2 cursor-pointer focus:border-brand">
+                  <option value="popular">Популярні + Хіти</option>
+                  <option value="discount">Найбільша знижка (%)</option>
+                  <option value="price-asc">Ціна: від найнижчої</option>
+                  <option value="rating">Рейтинг Steam</option>
+                  <option value="heat">Heat-Score спільноти</option>
+                </select>
               </div>
             </form>
 

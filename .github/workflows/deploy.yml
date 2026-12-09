@@ -30,6 +30,7 @@ jobs:
             assets/css/tailwind.min.css \
             assets/data/games.json assets/data/community.json \
             assets/images/logo.svg assets/images/logo-light.svg \
+            assets/images/hero-radar-dark.svg assets/images/hero-radar-light.svg \
             assets/images/hero.bg.webp assets/images/hero.bg-light.webp \
             assets/icons/icon-filter-light.svg assets/icons/icon_historical_low-light.svg \
             assets/icons/icon_smart_alerts-light.svg assets/icons/icon_community_insights-light.svg \

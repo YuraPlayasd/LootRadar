@@ -515,6 +515,18 @@
     };
   }
 
+  function updatePriceSliderVisual(sliderEl) {
+    const sl = sliderEl || document.getElementById('price-slider');
+    const outEl = document.getElementById('price-output');
+    if (!sl) return;
+    const min = Number(sl.min) || 0;
+    const max = Number(sl.max) || 2000;
+    const val = Math.min(max, Math.max(min, Number(sl.value) || 0));
+    const pct = max > min ? ((val - min) / (max - min)) * 100 : 100;
+    sl.style.setProperty('--range-pct', pct.toFixed(2) + '%');
+    if (outEl) outEl.textContent = val === 0 ? '0 ₴ (Free)' : formatUAH(val);
+  }
+
   function applyQueryToFilterForm(q) {
     const query = q || {};
     const typeVal = query.type || 'all';
@@ -522,18 +534,17 @@
     if (radio) radio.checked = true;
 
     const genreEl = document.getElementById('filter-genre');
-    if (genreEl && query.genre !== undefined) genreEl.value = query.genre;
+    if (genreEl) genreEl.value = query.genre != null ? query.genre : '';
     const platEl = document.getElementById('filter-platform');
-    if (platEl && query.platform !== undefined) platEl.value = query.platform;
+    if (platEl) platEl.value = query.platform != null ? query.platform : '';
     const discEl = document.getElementById('filter-min-discount');
-    if (discEl && query.minDiscount !== undefined) discEl.value = String(query.minDiscount);
+    if (discEl) discEl.value = query.minDiscount != null ? String(query.minDiscount) : '0';
     const sortEl = document.getElementById('filter-sort');
-    if (sortEl && query.sort !== undefined) sortEl.value = query.sort;
+    if (sortEl) sortEl.value = query.sort != null ? query.sort : 'popular';
     const sliderEl = document.getElementById('price-slider');
-    const outEl = document.getElementById('price-output');
-    if (sliderEl && query.maxPrice !== undefined) {
-      sliderEl.value = String(query.maxPrice);
-      if (outEl) outEl.textContent = formatUAH(Number(sliderEl.value));
+    if (sliderEl) {
+      sliderEl.value = query.maxPrice != null ? String(query.maxPrice) : '2000';
+      updatePriceSliderVisual(sliderEl);
     }
   }
 
@@ -1914,30 +1925,6 @@
         });
       }
     }
-
-    // Відкладене завантаження фонового Hero-відео (тільки десктоп + темна тема)
-    const video = document.getElementById('hero-bg-video');
-    const isDesktop = window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
-    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
-    if (video && isDesktop && !prefersReduced && !saveData) {
-      const loadVid = function () {
-        const sources = video.querySelectorAll('source[data-src]');
-        if (!sources.length) return;
-        sources.forEach(function (s) {
-          s.src = s.getAttribute('data-src');
-          s.removeAttribute('data-src');
-        });
-        video.addEventListener('canplay', function () {
-          video.classList.remove('opacity-0');
-          video.classList.add('opacity-80');
-        }, { once: true });
-        video.load();
-        const p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      };
-      if (window.requestIdleCallback) window.requestIdleCallback(loadVid, { timeout: 2500 });
-      else setTimeout(loadVid, 1200);
-    }
   }
 
   // ==========================================================================
@@ -1990,18 +1977,33 @@
 
     // Фільтри на Головній
     const filterForm = document.getElementById('catalog-filter-form');
+    let sliderDebounce = null;
     if (filterForm) {
-      filterForm.addEventListener('change', function () {
+      filterForm.addEventListener('change', function (ev) {
+        if (ev.target && ev.target.id === 'price-slider') {
+          if (sliderDebounce) {
+            clearTimeout(sliderDebounce);
+            sliderDebounce = null;
+          }
+          updatePriceSliderVisual(ev.target);
+          visibleFeedCount = PAGE_SIZE;
+          renderHomeFeed();
+          return;
+        }
         visibleFeedCount = PAGE_SIZE;
         renderHomeFeed();
       });
       const slider = document.getElementById('price-slider');
-      const out = document.getElementById('price-output');
       if (slider) {
+        updatePriceSliderVisual(slider);
         slider.addEventListener('input', function () {
-          if (out) out.textContent = formatUAH(Number(slider.value));
-          visibleFeedCount = PAGE_SIZE;
-          renderHomeFeed();
+          updatePriceSliderVisual(slider);
+          if (sliderDebounce) clearTimeout(sliderDebounce);
+          sliderDebounce = setTimeout(function () {
+            sliderDebounce = null;
+            visibleFeedCount = PAGE_SIZE;
+            renderHomeFeed();
+          }, 70);
         });
       }
     }
@@ -2019,9 +2021,10 @@
       const st = document.getElementById('filter-sort');
       if (st) st.value = 'popular';
       const sl = document.getElementById('price-slider');
-      const out = document.getElementById('price-output');
-      if (sl) sl.value = '2000';
-      if (out) out.textContent = '2 000 ₴';
+      if (sl) {
+        sl.value = '2000';
+        updatePriceSliderVisual(sl);
+      }
       currentRoute.query.q = '';
       visibleFeedCount = PAGE_SIZE;
       renderHomeFeed();
@@ -2104,8 +2107,11 @@
         else if (field === 'platform') document.getElementById('filter-platform').value = '';
         else if (field === 'minDiscount') document.getElementById('filter-min-discount').value = '0';
         else if (field === 'maxPrice') {
-          document.getElementById('price-slider').value = '2000';
-          document.getElementById('price-output').textContent = '2 000 ₴';
+          const sl = document.getElementById('price-slider');
+          if (sl) {
+            sl.value = '2000';
+            updatePriceSliderVisual(sl);
+          }
         }
         visibleFeedCount = PAGE_SIZE;
         renderHomeFeed();
