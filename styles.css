@@ -193,6 +193,20 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+[role="button"],
+.nav-link,
+.bottom-nav-link {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+summary:focus:not(:focus-visible) {
+  outline: none;
+}
+
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
@@ -435,11 +449,11 @@ input[type="range"].lr-range-slider::-moz-range-thumb:hover {
 }
 
 .lr-toggle-card {
-  transition: border-color 0.08s ease, background-color 0.08s ease, transform 0.08s ease;
+  transition: border-color 0.08s ease, background-color 0.08s ease;
 }
 
 .lr-toggle-card:active {
-  transform: scale(0.99);
+  background-color: rgb(var(--rgb-brand) / 0.12);
 }
 
 .lr-toggle-card:has(input:checked) {

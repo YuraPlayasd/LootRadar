@@ -96,7 +96,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 flex-nowrap">
 
         <!-- Логотип LootRadar (динамічно змінює палітру Dark Emerald / Light White-Orange) -->
-        <a href="#/" class="flex items-center gap-2.5 shrink-0 rounded-lg group transition-transform duration-200 hover:scale-[1.03]" aria-label="LootRadar — Головна сторінка радара знижок">
+        <a href="#/" class="flex items-center gap-2.5 shrink-0 rounded-lg group transition-opacity duration-150 hover:opacity-90 select-none" aria-label="LootRadar — Головна сторінка радара знижок">
           <img
             src="assets/images/logo.svg"
             data-theme-src-dark="assets/images/logo.svg"
@@ -183,7 +183,7 @@
               data-theme-toggle
               aria-pressed="false"
               title="Змінити тему (Темна Emerald / Біло-помаранчева)"
-              class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-lg bg-surface border border-subtle hover:border-brand text-ink text-xs font-bold transition-all active:scale-95"
+              class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-lg bg-surface border border-subtle hover:border-brand active:bg-surface-hover text-ink text-xs font-bold transition-colors select-none"
             >
               <img
                 src="assets/icons/icon_moon.svg"
@@ -203,7 +203,7 @@
           <li>
             <a
               href="#/wishlist"
-              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand transition-all active:scale-95"
+              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand active:bg-surface-hover transition-colors select-none"
               title="Мій список бажаного Steam"
             >
               <span class="sr-only">Мій список бажаного Steam, ігор: </span>
@@ -226,7 +226,7 @@
             <button
               type="button"
               id="notifications-btn"
-              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand transition-all active:scale-95"
+              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand active:bg-surface-hover transition-colors select-none"
               aria-label="Сповіщення про знижки та безкоштовні роздачі"
               aria-haspopup="true"
               aria-expanded="false"
@@ -390,7 +390,7 @@
                   <button
                     type="button"
                     id="hero-explore-btn"
-                    class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 bg-brand hover:bg-brand-hover active:bg-brand-active hover:scale-[1.02] active:scale-[0.98] text-onbrand font-extrabold text-sm sm:text-base rounded-xl transition-all shadow-md"
+                    class="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3 bg-brand hover:bg-brand-hover active:bg-brand-active text-onbrand font-extrabold text-sm sm:text-base rounded-xl transition-colors shadow-md select-none"
                   >
                     <span>Дослідити радар</span>
                     <i class="fa-solid fa-arrow-down text-xs" aria-hidden="true"></i>

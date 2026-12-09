@@ -623,7 +623,7 @@
       const heat = window.LootRadar.community.getHeatScore(g);
       return (
         '<article class="swiper-slide group flex flex-col bg-surface border border-subtle hover:border-brand/60 rounded-2xl overflow-hidden transition-all shadow-sm">' +
-          '<div class="relative aspect-[16/9] overflow-hidden bg-surface-dark">' +
+          '<div class="relative aspect-[16/9] overflow-hidden isolate bg-surface-dark">' +
             '<a href="#/game/' + encodeURIComponent(g.id) + '" class="block w-full h-full">' +
               '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
             '</a>' +
@@ -1140,7 +1140,7 @@
       '<!-- Основна сітка: Обкладинка + Медіа (Fancybox v5) та Ціновий блок -->' +
       '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">' +
         '<div class="lg:col-span-7 space-y-3">' +
-          '<a href="' + escapeHtml(game.cover) + '" data-fancybox="game-media-' + escapeHtml(game.id) + '" data-caption="' + escapeHtml(game.title) + ' — Постер Steam (' + formatUAH(game.currentPrice) + ')" class="group block relative aspect-[16/9] rounded-2xl overflow-hidden bg-surface border border-subtle cursor-zoom-in">' +
+          '<a href="' + escapeHtml(game.cover) + '" data-fancybox="game-media-' + escapeHtml(game.id) + '" data-caption="' + escapeHtml(game.title) + ' — Постер Steam (' + formatUAH(game.currentPrice) + ')" class="group block relative aspect-[16/9] rounded-2xl overflow-hidden isolate bg-surface border border-subtle cursor-zoom-in">' +
             '<img src="' + escapeHtml(game.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="Постер ' + escapeHtml(game.title) + '" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">' +
             '<span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-surface/90 border border-subtle text-xs font-bold text-ink backdrop-blur-sm"><i class="fa-solid fa-expand text-brand mr-1.5" aria-hidden="true"></i>Відкрити в галереї</span>' +
           '</a>' +
