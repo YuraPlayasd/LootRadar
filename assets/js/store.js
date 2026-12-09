@@ -259,6 +259,7 @@
       return readWishlistRaw();
     },
     getAll: function () {
+      if (!auth.isLoggedIn()) return [];
       return readWishlistRaw().map(function (entry) {
         const game = itemsById.get(entry.id);
         if (game) {
@@ -277,31 +278,38 @@
       });
     },
     getCount: function () {
+      if (!auth.isLoggedIn()) return 0;
       return readWishlistRaw().length;
     },
     has: function (id) {
+      if (!auth.isLoggedIn()) return false;
       return readWishlistRaw().some(function (e) {
         return e.id === id;
       });
     },
     add: function (id) {
+      if (!auth.isLoggedIn()) return false;
       const entries = readWishlistRaw();
-      if (entries.some(function (e) { return e.id === id; })) return;
+      if (entries.some(function (e) { return e.id === id; })) return false;
       entries.unshift({
         id: id,
         addedAt: new Date().toISOString().slice(0, 10)
       });
       safeWriteJSON(KEYS.WISHLIST, entries);
       window.dispatchEvent(new CustomEvent('lootradar:wishlist_changed', { detail: { count: entries.length } }));
+      return true;
     },
     remove: function (id) {
+      if (!auth.isLoggedIn()) return false;
       const entries = readWishlistRaw().filter(function (e) {
         return e.id !== id;
       });
       safeWriteJSON(KEYS.WISHLIST, entries);
       window.dispatchEvent(new CustomEvent('lootradar:wishlist_changed', { detail: { count: entries.length } }));
+      return true;
     },
     toggle: function (idOrObj) {
+      if (!auth.isLoggedIn()) return false;
       const id = typeof idOrObj === 'string' ? idOrObj : (idOrObj && idOrObj.id);
       if (!id) return false;
       if (this.has(id)) {

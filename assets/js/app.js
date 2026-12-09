@@ -15,6 +15,7 @@
   const PAGE_SIZE = 24;
   let currentRoute = { name: 'home', param: null, query: {} };
   let pendingAuthRoute = null;
+  let pendingWishlistGameId = null;
   let visibleFeedCount = PAGE_SIZE;
   let bestDealsSwiper = null;
   let priceHistoryChart = null;
@@ -267,8 +268,15 @@
 
   function syncHeaderUI() {
     if (!window.LootRadar) return;
+    const isAuth = window.LootRadar.auth.isLoggedIn();
+    const wlCnt = isAuth ? window.LootRadar.wishlist.getCount() : 0;
     const badge = document.getElementById('header-wishlist-count');
-    if (badge) badge.textContent = String(window.LootRadar.wishlist.getCount());
+    if (badge) {
+      const hideBadge = !isAuth || wlCnt === 0;
+      badge.textContent = String(wlCnt);
+      badge.classList.toggle('hidden', hideBadge);
+      badge.classList.toggle('flex', !hideBadge);
+    }
 
     const authBox = document.getElementById('header-auth-container');
     if (authBox) {
@@ -2187,15 +2195,24 @@
   };
 
   window.closeSteamLoginModal = function () {
+    pendingWishlistGameId = null;
     const modal = document.getElementById('steam-login-modal');
     if (modal && typeof modal.close === 'function') modal.close();
   };
 
   window.loginAsDemoStub = function () {
+    const wlId = pendingWishlistGameId;
+    pendingWishlistGameId = null;
     window.LootRadar.auth.login();
     window.closeSteamLoginModal();
+    let wlNote = '';
+    if (wlId && !window.LootRadar.wishlist.has(wlId)) {
+      window.LootRadar.wishlist.add(wlId);
+      wlNote = ' Гру додано до Списку бажаного!';
+    }
     syncHeaderUI();
-    showToast('Вхід через Steam OpenID виконано (StalkerGhost_UA)!');
+    syncAllWishlistButtons();
+    showToast('Вхід через Steam OpenID виконано (StalkerGhost_UA)!' + wlNote);
     if (pendingAuthRoute) {
       const target = pendingAuthRoute;
       pendingAuthRoute = null;
@@ -2208,6 +2225,7 @@
   window.handleLogoutSite = function () {
     window.LootRadar.auth.logout();
     syncHeaderUI();
+    syncAllWishlistButtons();
     showToast('Ви вийшли з облікового запису.');
     handleRouteChange();
   };
@@ -2420,6 +2438,12 @@
         ev.preventDefault();
         ev.stopPropagation();
         const id = wlBtn.getAttribute('data-wl-toggle');
+        if (!window.LootRadar.auth.isLoggedIn()) {
+          pendingWishlistGameId = id;
+          showToast('Увійдіть через Steam, щоб додавати ігри до Списку бажаного.');
+          window.openSteamLoginModal();
+          return;
+        }
         const added = window.LootRadar.wishlist.toggle(id);
         showToast(added ? 'Гру додано до Списку бажаного!' : 'Гру прибрано зі Списку бажаного.');
         syncHeaderUI();
