@@ -1187,22 +1187,8 @@
     const steamCapsuleImg = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' + game.steamAppId + '/capsule_616x353.jpg';
 
     root.innerHTML =
-      '<!-- Хлібні крихти -->' +
-      '<nav class="flex items-center justify-between gap-3 mb-5 text-xs text-muted" aria-label="Навігаційний ланцюжок">' +
-        '<div class="flex items-center gap-2 min-w-0">' +
-          '<a href="#/" class="hover:text-brand font-semibold shrink-0">Головна</a>' +
-          '<span aria-hidden="true">/</span>' +
-          '<a href="#/deals" class="hover:text-brand font-semibold shrink-0">Знижки</a>' +
-          '<span aria-hidden="true">/</span>' +
-          '<span class="text-ink font-semibold truncate">' + escapeHtml(game.title) + '</span>' +
-        '</div>' +
-        '<button type="button" id="share-game-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-subtle hover:border-brand text-ink font-semibold shrink-0">' +
-          '<i class="fa-solid fa-share-nodes text-brand mr-1.5" aria-hidden="true"></i>Поділитися' +
-        '</button>' +
-      '</nav>' +
-
-      '<!-- Заголовок і теги -->' +
-      '<header class="mb-6">' +
+      '<!-- Заголовок і теги (без хлібних крихт: навігація вже є в шапці та нижньому меню) -->' +
+      '<header class="mb-4 sm:mb-5">' +
         '<h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-headings text-ink mb-2">' + escapeHtml(game.title) + '</h1>' +
         '<div class="flex flex-wrap items-center gap-2 text-xs">' +
           '<span class="text-muted font-semibold">' + escapeHtml(game.developer) + ' · ' + game.releaseYear + '</span>' +
@@ -1216,13 +1202,13 @@
       '</header>' +
 
       '<!-- Основна сітка: Обкладинка + Медіа (Fancybox v5) та Ціновий блок -->' +
-      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">' +
+      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 mb-10">' +
         '<div class="lg:col-span-7 space-y-3">' +
           '<a href="' + escapeHtml(game.cover) + '" data-fancybox="game-media-' + escapeHtml(game.id) + '" data-caption="' + escapeHtml(game.title) + ' — Постер Steam (' + formatUAH(game.currentPrice) + ')" class="group block relative aspect-[16/9] rounded-2xl overflow-hidden isolate bg-surface border border-subtle cursor-zoom-in">' +
             '<img src="' + escapeHtml(game.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="Постер ' + escapeHtml(game.title) + '" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">' +
             '<span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-surface/90 border border-subtle text-xs font-bold text-ink backdrop-blur-sm"><i class="fa-solid fa-expand text-brand mr-1.5" aria-hidden="true"></i>Відкрити в галереї</span>' +
           '</a>' +
-          '<div class="grid grid-cols-2 gap-3">' +
+          '<div class="hidden sm:grid grid-cols-2 gap-3">' +
             '<a href="' + escapeHtml(steamCapsuleImg) + '" data-fancybox="game-media-' + escapeHtml(game.id) + '" data-caption="' + escapeHtml(game.title) + ' — Прев\'ю Steam" class="block aspect-[16/9] rounded-xl overflow-hidden bg-surface border border-subtle hover:border-brand">' +
               '<img src="' + escapeHtml(steamCapsuleImg) + '" onerror="this.src=\'' + escapeHtml(game.cover) + '\'" alt="Прев\'ю ' + escapeHtml(game.title) + '" loading="lazy" class="w-full h-full object-cover">' +
             '</a>' +
@@ -1234,8 +1220,8 @@
         '</div>' +
 
         '<!-- Правий Price Box (Figma 02_Game) -->' +
-        '<aside class="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-surface border border-subtle space-y-5">' +
-          '<div class="space-y-4">' +
+        '<aside class="order-first lg:order-none lg:col-span-5 self-start lg:sticky lg:top-20 p-4 sm:p-6 rounded-2xl bg-surface border border-subtle space-y-4">' +
+          '<div class="space-y-3">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<span class="text-xs font-bold uppercase tracking-wider text-muted">Поточна ціна Steam (UAH)</span>' +
               (game.isFree
@@ -1258,30 +1244,36 @@
               '<span class="px-2 py-0.5 rounded-md bg-brand/15 border border-brand/30 text-brand text-xs font-extrabold">-' + game.discountPct + '%</span>' +
             '</div>' +
             '<p class="text-xs text-muted">Економія <strong class="text-ink">' + formatUAH(savingsUAH) + '</strong> · Історичний мінімум: <strong class="text-brand">' + formatUAH(game.historicalLow.price) + '</strong> (' + escapeHtml(game.historicalLow.date) + ')</p>' +
-
-            '<dl class="grid grid-cols-2 gap-2.5 pt-3 border-t border-subtle text-xs">' +
-              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Літній розпродаж</dt><dd class="font-bold text-ink mt-0.5 tabular-nums">' + formatUAH(game.sales.summer[0]) + ' – ' + formatUAH(game.sales.summer[1]) + '</dd></div>' +
-              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Зимовий розпродаж</dt><dd class="font-bold text-ink mt-0.5 tabular-nums">' + formatUAH(game.sales.winter[0]) + ' – ' + formatUAH(game.sales.winter[1]) + '</dd></div>' +
-              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Тренд ціни</dt><dd class="font-bold text-ink mt-0.5">' + (game.priceDecay.dropsEachSale ? '↓ -' + game.priceDecay.stepPct + '% за цикл' : 'Стабільна ціна') + '</dd></div>' +
-              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Платформи</dt><dd class="font-bold text-ink mt-0.5 uppercase">' + escapeHtml(game.platforms.join(' · ')) + '</dd></div>' +
-            '</dl>' +
           '</div>' +
 
-          '<div class="space-y-2.5 pt-3 border-t border-subtle">' +
-            '<a href="' + escapeHtml(game.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-onbrand font-extrabold text-sm transition-all shadow-md">' +
+          '<!-- Основні дії одразу під ціною -->' +
+          '<div class="space-y-2.5">' +
+            '<a href="' + escapeHtml(game.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover active:bg-brand-active text-onbrand font-extrabold text-sm transition-colors shadow-md">' +
               '<i class="fa-brands fa-steam text-base" aria-hidden="true"></i>' +
               '<span>' + (game.isFree ? 'Забрати безкоштовно в Steam' : 'Купити в Steam') + '</span>' +
             '</a>' +
-            '<div class="grid grid-cols-2 gap-2.5">' +
+            '<div class="grid grid-cols-[1fr_1fr_auto] gap-2.5">' +
               '<button type="button" data-wl-toggle="' + escapeHtml(game.id) + '" data-wl-style="detail" aria-pressed="' + String(inWl) + '" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ' + (inWl ? 'bg-brand/15 border-brand text-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">' +
                 '<i class="fa-solid fa-heart" aria-hidden="true"></i>' +
                 '<span>' + (inWl ? 'У бажаному' : '+ В Обране') + '</span>' +
               '</button>' +
               '<button type="button" id="add-to-calc-btn" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-surface-dark border border-subtle hover:border-brand text-ink hover:text-brand text-xs sm:text-sm font-bold transition-colors">' +
                 '<i class="fa-solid fa-calculator text-brand" aria-hidden="true"></i>' +
-                '<span>+ У калькулятор</span>' +
+                '<span>У бюджет</span>' +
+              '</button>' +
+              '<button type="button" id="share-game-btn" class="w-11 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-surface-dark border border-subtle hover:border-brand text-ink hover:text-brand transition-colors" aria-label="Поділитися посиланням на гру" title="Поділитися">' +
+                '<i class="fa-solid fa-share-nodes text-brand" aria-hidden="true"></i>' +
               '</button>' +
             '</div>' +
+          '</div>' +
+
+          '<div>' +
+            '<dl class="grid grid-cols-2 gap-2.5 pt-3 border-t border-subtle text-xs">' +
+              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Літній розпродаж</dt><dd class="font-bold text-ink mt-0.5 tabular-nums">' + formatUAH(game.sales.summer[0]) + ' – ' + formatUAH(game.sales.summer[1]) + '</dd></div>' +
+              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Зимовий розпродаж</dt><dd class="font-bold text-ink mt-0.5 tabular-nums">' + formatUAH(game.sales.winter[0]) + ' – ' + formatUAH(game.sales.winter[1]) + '</dd></div>' +
+              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Тренд ціни</dt><dd class="font-bold text-ink mt-0.5">' + (game.priceDecay.dropsEachSale ? '↓ -' + game.priceDecay.stepPct + '% за цикл' : 'Стабільна ціна') + '</dd></div>' +
+              '<div class="p-3 rounded-xl bg-surface-dark border border-subtle"><dt class="text-muted">Платформи</dt><dd class="font-bold text-ink mt-0.5 uppercase">' + escapeHtml(game.platforms.join(' · ')) + '</dd></div>' +
+            '</dl>' +
           '</div>' +
         '</aside>' +
       '</div>' +
