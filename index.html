@@ -175,7 +175,7 @@
           </ul>
         </nav>
 
-        <!-- Панель дій користувача: Перемикач теми + Wishlist + Сповіщення + Steam Auth -->
+        <!-- Панель дій користувача: Перемикач теми + Wishlist + Steam Auth -->
         <menu class="flex items-center gap-1.5 sm:gap-2 shrink-0 m-0 p-0 list-none" aria-label="Панель дій користувача">
 
           <!-- Перемикач тем (Dark Emerald <-> Light White-Orange, localStorage) -->
@@ -229,49 +229,6 @@
               >
               <span id="header-wishlist-count" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-onbrand bg-brand rounded-full ring-2 ring-surface-dark">5</span>
             </a>
-          </li>
-
-          <!-- Дзвіночок сповіщень із випадаючим списком алертів -->
-          <li class="relative">
-            <button
-              type="button"
-              id="notifications-btn"
-              class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand active:bg-surface-hover transition-colors select-none"
-              aria-label="Сповіщення про знижки та безкоштовні роздачі"
-              aria-haspopup="true"
-              aria-expanded="false"
-              aria-controls="notifications-dropdown"
-            >
-              <img
-                src="assets/icons/icon_bell.svg"
-                data-theme-src-dark="assets/icons/icon_bell.svg"
-                data-theme-src-light="assets/icons/icon_bell-light.svg"
-                alt=""
-                class="w-4 h-4 sm:w-5 sm:h-5"
-                width="20"
-                height="20"
-                aria-hidden="true"
-              >
-              <span id="notifications-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand ring-2 ring-surface-dark" aria-hidden="true"></span>
-            </button>
-
-            <!-- Dropdown сповіщень -->
-            <div
-              id="notifications-dropdown"
-              class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-surface border border-subtle shadow-2xl overflow-hidden z-50"
-              role="region"
-              aria-label="Останні цінові алерти"
-            >
-              <div class="px-4 py-3 border-b border-subtle flex items-center justify-between bg-surface-elevated">
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-ink">Останні алерти радару</h2>
-                <span id="notifications-count-pill" class="text-[11px] font-bold text-brand bg-brand/10 px-2 py-0.5 rounded-full">Live</span>
-              </div>
-              <ul id="notifications-list" class="max-h-80 overflow-y-auto divide-y divide-subtle lr-calc-scroll"></ul>
-              <div class="px-4 py-2.5 border-t border-subtle bg-surface-elevated flex items-center justify-between text-xs">
-                <a href="#/wishlist" class="font-semibold text-brand hover:underline" onclick="document.getElementById('notifications-dropdown').classList.add('hidden')">Мій Wishlist</a>
-                <a href="#/profile" class="text-muted hover:text-ink" onclick="document.getElementById('notifications-dropdown').classList.add('hidden')">Налаштувати алерти</a>
-              </div>
-            </div>
           </li>
 
           <!-- Блок авторизації через Steam OpenID -->
@@ -574,8 +531,8 @@
                   <img src="assets/icons/icon_smart_alerts.svg" data-theme-src-dark="assets/icons/icon_smart_alerts.svg" data-theme-src-light="assets/icons/icon_smart_alerts-light.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
                 </div>
                 <div>
-                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Розумні алерти та калькулятор</h3>
-                  <p class="text-xs text-muted leading-relaxed">Задавай цільову ціну у Wishlist та прогнозуй бюджет на 5 сезонних розпродажів Steam із комісією банку.</p>
+                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Email-розсилка та калькулятор</h3>
+                  <p class="text-xs text-muted leading-relaxed">Налаштуй поштовий дайджест за Historical Low, Free-роздачами та Heat-Score і плануй бюджет Steam Sale.</p>
                 </div>
               </article>
             </div>
@@ -1390,7 +1347,7 @@
       </div>
 
       <p class="text-xs sm:text-sm text-muted leading-relaxed mb-4">
-        Увійдіть у демо-профіль Steam, щоб синхронізувати Wishlist, задавати цільові ціни, голосувати у Heat-Score та залишати коментарі на сторінках ігор.
+        Увійдіть у демо-профіль Steam, щоб синхронізувати Wishlist, налаштувати Email-розсилку знижок, голосувати у Heat-Score та залишати коментарі на сторінках ігор.
       </p>
 
       <div class="p-4 rounded-xl bg-surface-dark border border-subtle mb-5 flex items-center gap-3.5">

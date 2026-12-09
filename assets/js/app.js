@@ -319,65 +319,6 @@
           '</button>';
       }
     }
-
-    renderNotificationsDropdown();
-  }
-
-  function renderNotificationsDropdown() {
-    const listEl = document.getElementById('notifications-list');
-    const pill = document.getElementById('notifications-count-pill');
-    if (!listEl || !window.LootRadar || !window.LootRadar.data.isReady()) return;
-
-    const alerts = [];
-    // 1. Ігри з Wishlist, які досягли цільової ціни або Historical Low
-    window.LootRadar.wishlist.getAll().forEach(function (g) {
-      if (g.targetReached) {
-        alerts.push({
-          id: g.id,
-          icon: 'fa-bullseye',
-          badge: 'Ціль досягнута!',
-          title: g.title,
-          desc: 'Зараз ' + formatUAH(g.currentPrice) + ' (твоя ціль ≤ ' + formatUAH(g.targetPrice) + ')'
-        });
-      } else if (g.isHistoricalLow) {
-        alerts.push({
-          id: g.id,
-          icon: 'fa-chart-line',
-          badge: 'Historical Low',
-          title: g.title,
-          desc: 'Знижка -' + g.discountPct + '% · ' + formatUAH(g.currentPrice)
-        });
-      }
-    });
-
-    // 2. Активні 100% Free роздачі
-    window.LootRadar.data.getGamesOnly().filter(function (g) { return g.isFree; }).slice(0, 3).forEach(function (g) {
-      alerts.push({
-        id: g.id,
-        icon: 'fa-gift',
-        badge: '100% FREE',
-        title: g.title,
-        desc: 'Роздача активна · встигніть забрати на Steam!'
-      });
-    });
-
-    if (pill) pill.textContent = alerts.length + ' активних';
-    listEl.innerHTML = alerts.slice(0, 6).map(function (a) {
-      return (
-        '<li>' +
-          '<a href="#/game/' + encodeURIComponent(a.id) + '" class="flex items-start gap-3 px-4 py-3 hover:bg-surface-hover transition-colors" onclick="document.getElementById(\'notifications-dropdown\').classList.add(\'hidden\')">' +
-            '<span class="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid ' + a.icon + ' text-xs" aria-hidden="true"></i></span>' +
-            '<div class="min-w-0 flex-1">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<strong class="text-xs font-bold text-ink truncate">' + escapeHtml(a.title) + '</strong>' +
-                '<span class="text-[10px] font-bold text-brand shrink-0">' + escapeHtml(a.badge) + '</span>' +
-              '</div>' +
-              '<p class="text-[11px] text-muted mt-0.5">' + escapeHtml(a.desc) + '</p>' +
-            '</div>' +
-          '</a>' +
-        '</li>'
-      );
-    }).join('');
   }
 
   function initGlobalSearch() {
@@ -1634,44 +1575,48 @@
       root.innerHTML = renderAuthGateCard(
         '#/wishlist',
         'Мій Список бажаного (Auth-gated)',
-        'Увійдіть через демо-профіль Steam OpenID, щоб переглядати відстежувані ігри, встановлювати власні цільові ціни та переносити список у калькулятор розпродажів.'
+        'Увійдіть через демо-профіль Steam OpenID, щоб синхронізувати обрані ігри, отримувати Email-дайджест знижок та переносити список у калькулятор розпродажів.'
       );
       return;
     }
 
     const allItems = window.LootRadar.wishlist.getAll();
     const user = window.LootRadar.auth.getUser();
-    const reachedCount = allItems.filter(function (i) { return i.targetReached; }).length;
     const hlCount = allItems.filter(function (i) { return i.isHistoricalLow; }).length;
+    const freeCount = allItems.filter(function (i) { return i.isFree; }).length;
 
     let filtered = allItems.slice();
     if (wishlistFilter === 'hl') filtered = filtered.filter(function (i) { return i.isHistoricalLow; });
-    else if (wishlistFilter === 'reached') filtered = filtered.filter(function (i) { return i.targetReached; });
+    else if (wishlistFilter === 'free') filtered = filtered.filter(function (i) { return i.isFree; });
     else if (wishlistFilter === 'disc50') filtered = filtered.filter(function (i) { return i.discountPct >= 50; });
 
     if (wishlistSort === 'price') filtered.sort(function (a, b) { return a.currentPrice - b.currentPrice; });
     else if (wishlistSort === 'discount') filtered.sort(function (a, b) { return b.discountPct - a.discountPct; });
 
+    const wlFilterBtnCls = function (key) {
+      return wishlistFilter === key ? 'bg-brand text-onbrand' : 'text-muted hover:text-ink';
+    };
+
     root.innerHTML =
       '<header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">' +
         '<div>' +
           '<h1 class="text-2xl sm:text-3xl font-extrabold font-headings text-ink">Мій Список бажаного</h1>' +
-          '<p class="text-xs sm:text-sm text-muted mt-1">Стеж за цінами, а не за календарем розпродажів · ' + escapeHtml(user.personaName) + '</p>' +
+          '<p class="text-xs sm:text-sm text-muted mt-1">Стеж за чесними знижками та Historical Low · ' + escapeHtml(user.personaName) + '</p>' +
           '<div class="flex flex-wrap items-center gap-2 mt-3 text-xs">' +
-            '<span class="px-2.5 py-1 rounded-lg bg-brand/15 text-brand border border-brand/30 font-bold"><i class="fa-solid fa-check mr-1"></i>Синхронізовано зі Steam</span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-brand/15 text-brand border border-brand/30 font-bold"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Синхронізовано зі Steam</span>' +
             '<span class="px-2.5 py-1 rounded-lg bg-surface border border-subtle text-ink font-semibold">' + allItems.length + ' ігор у списку</span>' +
-            '<span class="px-2.5 py-1 rounded-lg bg-surface border border-subtle text-brand font-bold">' + reachedCount + ' ціль досягнуто</span>' +
-            '<span class="px-2.5 py-1 rounded-lg bg-surface border border-subtle text-muted">' + hlCount + ' Historical Low</span>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-surface border border-subtle text-brand font-bold">' + hlCount + ' Historical Low</span>' +
+            (freeCount > 0 ? '<span class="px-2.5 py-1 rounded-lg bg-brand/10 border border-brand/30 text-brand font-bold">' + freeCount + ' Free</span>' : '') +
           '</div>' +
         '</div>' +
         '<div class="flex flex-wrap items-center gap-2">' +
-          '<button type="button" id="wl-sync-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-surface border border-brand/50 hover:border-brand text-brand font-bold text-xs inline-flex items-center gap-2 transition-all">' +
+          '<button type="button" id="wl-sync-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-surface border border-brand/50 hover:border-brand text-brand font-bold text-xs inline-flex items-center gap-2 transition-colors select-none">' +
             '<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>Оновити</span>' +
           '</button>' +
-          '<button type="button" id="wl-to-calc-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs inline-flex items-center gap-2">' +
+          '<button type="button" id="wl-to-calc-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs inline-flex items-center gap-2 select-none">' +
             '<i class="fa-solid fa-calculator" aria-hidden="true"></i><span>У калькулятор</span>' +
           '</button>' +
-          '<button type="button" id="wl-share-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-surface border border-subtle hover:border-brand text-ink font-semibold text-xs inline-flex items-center gap-2">' +
+          '<button type="button" id="wl-share-btn" class="min-h-[42px] px-4 py-2 rounded-xl bg-surface border border-subtle hover:border-brand text-ink font-semibold text-xs inline-flex items-center gap-2 select-none">' +
             '<i class="fa-solid fa-share-nodes text-brand" aria-hidden="true"></i><span>Поділитися</span>' +
           '</button>' +
         '</div>' +
@@ -1680,10 +1625,10 @@
       '<!-- Фільтри та сортування Wishlist -->' +
       '<div class="flex flex-wrap items-center justify-between gap-3 mb-5">' +
         '<div class="flex flex-wrap items-center gap-1.5 bg-surface p-1 rounded-xl border border-subtle text-xs">' +
-          '<button type="button" data-wl-filter="all" class="px-3 py-1.5 rounded-lg font-bold ' + (wishlistFilter === 'all' ? 'bg-brand text-onbrand' : 'text-muted hover:text-ink') + '">Усі (' + allItems.length + ')</button>' +
-          '<button type="button" data-wl-filter="reached" class="px-3 py-1.5 rounded-lg font-bold ' + (wishlistFilter === 'reached' ? 'bg-brand text-onbrand' : 'text-muted hover:text-ink') + '">Ціль досягнута (' + reachedCount + ')</button>' +
-          '<button type="button" data-wl-filter="hl" class="px-3 py-1.5 rounded-lg font-bold ' + (wishlistFilter === 'hl' ? 'bg-brand text-onbrand' : 'text-muted hover:text-ink') + '">Historical Low</button>' +
-          '<button type="button" data-wl-filter="disc50" class="px-3 py-1.5 rounded-lg font-bold ' + (wishlistFilter === 'disc50' ? 'bg-brand text-onbrand' : 'text-muted hover:text-ink') + '">Знижка ≥ 50%</button>' +
+          '<button type="button" data-wl-filter="all" class="px-3 py-1.5 rounded-lg font-bold select-none ' + wlFilterBtnCls('all') + '">Усі (' + allItems.length + ')</button>' +
+          '<button type="button" data-wl-filter="hl" class="px-3 py-1.5 rounded-lg font-bold select-none ' + wlFilterBtnCls('hl') + '">Historical Low (' + hlCount + ')</button>' +
+          '<button type="button" data-wl-filter="free" class="px-3 py-1.5 rounded-lg font-bold select-none ' + wlFilterBtnCls('free') + '">100% Free (' + freeCount + ')</button>' +
+          '<button type="button" data-wl-filter="disc50" class="px-3 py-1.5 rounded-lg font-bold select-none ' + wlFilterBtnCls('disc50') + '">Знижка ≥ 50%</button>' +
         '</div>' +
         '<select id="wl-sort-select" aria-label="Сортування списку бажаного" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-surface border border-subtle text-ink text-xs font-semibold">' +
           '<option value="added"' + (wishlistSort === 'added' ? ' selected' : '') + '>Сортування: додані раніше</option>' +
@@ -1695,50 +1640,45 @@
       (filtered.length === 0
         ? '<div class="p-12 text-center rounded-2xl bg-surface border border-subtle">' +
             '<p class="text-sm text-muted mb-4">У цій категорії Wishlist поки немає ігор.</p>' +
-            '<a href="#/" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-brand text-onbrand font-bold text-xs">Додати ігри з радару</a>' +
+            '<a href="#/deals" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-brand text-onbrand font-bold text-xs">Додати ігри з каталогу</a>' +
           '</div>'
         : '<div class="space-y-3">' +
             filtered.map(function (g) {
+              const heat = window.LootRadar.community.getHeatScore(g);
+              const badgeStr = g.isFree
+                ? '<span class="inline-block px-2 py-0.5 rounded bg-brand text-onbrand text-[11px] font-extrabold">FREE -100%</span>'
+                : '<span class="font-bold text-brand">-' + g.discountPct + '%</span>' +
+                  (g.isHistoricalLow ? '<span class="block text-[11px] text-brand font-semibold">Historical Low</span>' : '<span class="block text-[11px] text-muted">Активна знижка</span>');
               return (
-                '<article class="flex flex-col lg:grid lg:grid-cols-[88px_1fr_130px_160px_170px_auto] items-start lg:items-center gap-3 lg:gap-4 p-4 rounded-2xl bg-surface border border-subtle hover:border-brand/50 transition-colors">' +
-                  '<a href="#/game/' + encodeURIComponent(g.id) + '" class="w-full lg:w-22 aspect-[16/9] lg:h-12 rounded-lg overflow-hidden bg-surface-dark border border-subtle block shrink-0">' +
+                '<article class="flex flex-col md:grid md:grid-cols-[96px_1fr_140px_130px_auto] items-start md:items-center gap-3 md:gap-4 p-3.5 sm:px-5 rounded-2xl bg-surface border border-subtle hover:border-brand/50 transition-colors">' +
+                  '<a href="#/game/' + encodeURIComponent(g.id) + '" class="w-24 aspect-[460/215] md:h-12 rounded-lg overflow-hidden bg-surface-dark border border-subtle block shrink-0">' +
                     '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" class="w-full h-full object-cover">' +
                   '</a>' +
                   '<div class="min-w-0">' +
                     '<h2 class="text-sm sm:text-base font-bold text-ink hover:text-brand truncate"><a href="#/game/' + encodeURIComponent(g.id) + '">' + escapeHtml(g.title) + '</a></h2>' +
-                    '<p class="text-xs text-muted">' + escapeHtml(g.genre) + ' · Min: ' + formatUAH(g.historicalLow ? g.historicalLow.price : g.currentPrice) + '</p>' +
+                    '<p class="text-xs text-muted mt-0.5">' + escapeHtml(g.genre) + ' · 5р. мін: ' + formatUAH(g.historicalLow ? g.historicalLow.price : g.currentPrice) + ' · 👍 ' + heat.worthPct + '%</p>' +
                   '</div>' +
-                  '<div class="tabular-nums">' +
-                    '<strong class="block text-base font-extrabold text-ink">' + formatUAH(g.currentPrice) + '</strong>' +
+                  '<div class="text-xs">' + badgeStr + '</div>' +
+                  '<div class="tabular-nums md:text-right">' +
+                    '<strong class="block text-base font-extrabold text-ink">' + (g.isFree ? 'Безкоштовно' : formatUAH(g.currentPrice)) + '</strong>' +
                     '<del class="text-xs text-muted">' + formatUAH(g.basePrice) + '</del>' +
                   '</div>' +
-                  '<div class="text-xs">' +
-                    '<span class="font-bold text-brand">-' + g.discountPct + '%</span>' +
-                    (g.isHistoricalLow ? '<span class="block text-[11px] text-brand font-semibold">Historical Low</span>' : '<span class="block text-[11px] text-muted">Активна знижка</span>') +
-                  '</div>' +
-                  '<div class="w-full lg:w-auto">' +
-                    '<label class="block text-[10px] uppercase font-bold text-muted mb-1">Цільова ціна (₴)</label>' +
-                    '<div class="flex items-center gap-1.5">' +
-                      '<input type="number" min="0" max="10000" step="10" value="' + g.targetPrice + '" data-wl-target="' + escapeHtml(g.id) + '" class="w-24 h-9 px-2.5 rounded-lg bg-surface-dark border border-subtle text-ink text-xs font-bold tabular-nums focus:border-brand">' +
-                      '<span class="text-[11px] font-bold ' + (g.targetReached ? 'text-brand' : 'text-muted') + '">' + (g.targetReached ? '✓ Досягнуто' : 'Очікую') + '</span>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="w-full lg:w-auto flex items-center gap-2">' +
-                    '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 lg:flex-initial min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs">Купити</a>' +
-                    '<button type="button" data-wl-remove="' + escapeHtml(g.id) + '" class="w-10 h-10 rounded-xl bg-surface-dark border border-subtle hover:border-red-500 text-muted hover:text-red-500 flex items-center justify-center" aria-label="Видалити ' + escapeHtml(g.title) + '"><i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i></button>' +
+                  '<div class="w-full md:w-auto flex items-center gap-2">' +
+                    '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 md:flex-initial min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs">' + (g.isFree ? 'Забрати' : 'Купити') + '</a>' +
+                    '<button type="button" data-wl-remove="' + escapeHtml(g.id) + '" class="w-10 h-10 rounded-xl bg-surface-dark border border-subtle hover:border-red-500 text-muted hover:text-red-500 flex items-center justify-center select-none" aria-label="Видалити ' + escapeHtml(g.title) + '"><i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i></button>' +
                   '</div>' +
                 '</article>'
               );
             }).join('') +
           '</div>') +
 
-      '<!-- Нижній банер згідно Figma 03_Wishlist -->' +
+      '<!-- Нижній банер переходу до Email-розсилки -->' +
       '<div class="mt-8 p-5 rounded-2xl bg-surface-elevated border border-subtle flex flex-wrap items-center justify-between gap-4">' +
         '<div>' +
-          '<strong class="text-sm font-bold text-ink block"><i class="fa-regular fa-bell text-brand mr-1.5" aria-hidden="true"></i>Твоя ціна — твій сигнал</strong>' +
-          '<p class="text-xs text-muted mt-0.5">Надішлемо сповіщення, щойно гра коштуватиме не більше за цільову ціну. Канали й частоту можна змінити у профілі.</p>' +
+          '<strong class="text-sm font-bold text-ink block"><i class="fa-regular fa-envelope text-brand mr-1.5" aria-hidden="true"></i>Email-розсилка за твоїм Wishlist</strong>' +
+          '<p class="text-xs text-muted mt-0.5">Підтвердь пошту в профілі та обери, що саме надсилати: 100% Free роздачі, Historical Low чи знижки з високим Heat-Score.</p>' +
         '</div>' +
-        '<a href="#/profile" class="px-4 py-2.5 rounded-xl bg-surface border border-subtle hover:border-brand text-ink hover:text-brand font-bold text-xs">Налаштувати алерти</a>' +
+        '<a href="#/profile" class="px-4 py-2.5 rounded-xl bg-surface border border-subtle hover:border-brand text-ink hover:text-brand font-bold text-xs">Налаштувати розсилку</a>' +
       '</div>';
 
     // Події Wishlist
@@ -1756,14 +1696,6 @@
         renderWishlistPage();
       });
     }
-
-    root.querySelectorAll('[data-wl-target]').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        window.LootRadar.wishlist.setTargetPrice(inp.getAttribute('data-wl-target'), inp.value);
-        renderWishlistPage();
-        showToast('Цільову ціну збережено!');
-      });
-    });
 
     root.querySelectorAll('[data-wl-remove]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1810,8 +1742,44 @@
   }
 
   // ==========================================================================
-  // 6. СТОРІНКА 5: ПРОФІЛЬ ТА НАЛАШТУВАННЯ (#/profile — Figma 04_Profile)
+  // 6. СТОРІНКА 5: ПРОФІЛЬ ТА EMAIL-РОЗСИЛКА (#/profile — Double Opt-In демо)
   // ==========================================================================
+
+  function computeDigestMatches(cfg) {
+    if (!window.LootRadar || !window.LootRadar.data.isReady()) return { free: [], wl: [] };
+    const minHeat = Number(cfg.minHeatScore) || 0;
+    const minDisc = Number(cfg.minDiscountPct) || 0;
+    const skipFake = Boolean(cfg.excludeFakeDiscounts);
+    const seen = new Set();
+    const freeMatches = [];
+    const wlMatches = [];
+
+    if (cfg.emailNotifyFree) {
+      window.LootRadar.data.getGamesOnly().forEach(function (g) {
+        if (!g.isFree) return;
+        const heat = window.LootRadar.community.getHeatScore(g);
+        if (heat.worthPct >= minHeat) {
+          freeMatches.push(g);
+          seen.add(g.id);
+        }
+      });
+    }
+
+    window.LootRadar.wishlist.getAll().forEach(function (g) {
+      if (seen.has(g.id)) return;
+      if (skipFake && g.fakeDiscountFlag) return;
+      const heat = window.LootRadar.community.getHeatScore(g);
+      if (heat.worthPct < minHeat) return;
+      const matchesHl = Boolean(cfg.emailNotifyHistoricalLow && (g.isHistoricalLow || g.isFree));
+      const matchesAny = Boolean(cfg.emailNotifyAnyDiscount && (g.isFree || (g.discountPct >= minDisc && g.discountPct > 0)));
+      if (matchesHl || matchesAny) {
+        wlMatches.push(g);
+        seen.add(g.id);
+      }
+    });
+
+    return { free: freeMatches, wl: wlMatches };
+  }
 
   function renderProfilePage() {
     const root = document.getElementById('profile-page-root');
@@ -1820,8 +1788,8 @@
     if (!window.LootRadar.auth.isLoggedIn()) {
       root.innerHTML = renderAuthGateCard(
         '#/profile',
-        'Мій профіль та алерти (Auth-gated)',
-        'Увійдіть через демо-профіль Steam OpenID, щоб налаштувати сповіщення про знижки, улюблені жанри для персоналізації стрічки та переглянути історію оцінок Heat-Score.'
+        'Мій профіль та Email-розсилка (Auth-gated)',
+        'Увійдіть через демо-профіль Steam OpenID, щоб налаштувати Email-розсилку знижок, улюблені жанри для персоналізації стрічки та переглянути історію оцінок Heat-Score.'
       );
       return;
     }
@@ -1829,14 +1797,21 @@
     const user = window.LootRadar.auth.getUser();
     const st = window.LootRadar.settings.get();
     const wlCount = window.LootRadar.wishlist.getCount();
-    const reachedCount = window.LootRadar.wishlist.getAll().filter(function (g) { return g.targetReached; }).length;
+    const hlCount = window.LootRadar.wishlist.getAll().filter(function (g) { return g.isHistoricalLow; }).length;
     const activity = window.LootRadar.community.getActivity();
     const popularGenres = ['RPG', 'Action', 'FPS', 'Survival', 'Strategy', 'Roguelike', 'Metroidvania', 'Horror', 'Co-op', 'Indie', 'Simulator', 'Puzzle'];
+    const emailStatus = st.emailStatus || 'unverified';
+
+    const statusBadgeHtml = emailStatus === 'verified'
+      ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand text-[11px] font-bold"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Підтверджено (демо)</span>'
+      : emailStatus === 'pending'
+        ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-[11px] font-bold"><i class="fa-regular fa-clock" aria-hidden="true"></i>Очікує підтвердження</span>'
+        : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-dark border border-subtle text-muted text-[11px] font-bold">Не підтверджено</span>';
 
     root.innerHTML =
       '<header class="mb-6">' +
         '<h1 class="text-2xl sm:text-3xl font-extrabold font-headings text-ink">Мій профіль</h1>' +
-        '<p class="text-xs sm:text-sm text-muted mt-1">Твій акаунт, підключення Steam, персоналізація та розумні сповіщення</p>' +
+        '<p class="text-xs sm:text-sm text-muted mt-1">Твій акаунт Steam, персоналізація стрічки та налаштування Email-розсилки</p>' +
       '</header>' +
 
       '<!-- Картка користувача -->' +
@@ -1856,40 +1831,39 @@
         '<div class="flex flex-wrap items-center gap-2 text-xs font-bold">' +
           '<span class="px-3 py-1.5 rounded-xl bg-brand/15 text-brand border border-brand/30">Steam підключено</span>' +
           '<a href="#/wishlist" class="px-3 py-1.5 rounded-xl bg-surface-dark border border-subtle text-ink hover:border-brand">' + wlCount + ' ігор в Обраному</a>' +
-          '<span class="px-3 py-1.5 rounded-xl bg-surface-dark border border-subtle text-brand">' + reachedCount + ' ціль досягнута</span>' +
+          '<span class="px-3 py-1.5 rounded-xl bg-surface-dark border border-subtle text-brand">' + hlCount + ' Historical Low</span>' +
         '</div>' +
       '</section>' +
 
-      '<!-- 2-колонкова сітка налаштувань (Figma 04_Profile) -->' +
-      '<form id="profile-settings-form" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">' +
-        '<!-- Ліва колонка: Підключення Steam + Дані акаунта + Улюблені жанри -->' +
+      '<!-- 2-колонкова сітка налаштувань -->' +
+      '<form id="profile-settings-form" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8" novalidate>' +
+        '<!-- Ліва колонка: Підключення Steam + Улюблені жанри -->' +
         '<div class="space-y-6">' +
           '<section class="p-5 rounded-2xl bg-surface border border-subtle space-y-4">' +
-            '<h3 class="text-base font-bold font-headings text-ink">Підключення Steam</h3>' +
+            '<h3 class="text-base font-bold font-headings text-ink">Підключення Steam OpenID 2.0</h3>' +
             '<div class="p-3.5 rounded-xl bg-surface-dark border border-subtle flex items-center justify-between gap-3">' +
               '<div class="min-w-0">' +
                 '<div class="text-sm font-bold text-ink">' + escapeHtml(user.personaName) + '</div>' +
                 '<div class="text-xs text-muted truncate">SteamID64: <code id="prof-steam-id" class="text-ink">' + escapeHtml(user.steamId) + '</code></div>' +
               '</div>' +
-              '<button type="button" id="copy-steamid-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-subtle hover:border-brand text-xs font-bold text-ink shrink-0">Копіювати ID</button>' +
+              '<button type="button" id="copy-steamid-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-subtle hover:border-brand text-xs font-bold text-ink shrink-0 select-none">Копіювати ID</button>' +
             '</div>' +
-            '<h3 class="text-base font-bold font-headings text-ink pt-2">Дані акаунта</h3>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">' +
-              '<div><label for="prof-email" class="block text-muted mb-1">Електронна пошта</label><input id="prof-email" type="email" value="' + escapeHtml(user.email || 'stalkerghost.ua@example.com') + '" class="w-full h-10 px-3 rounded-lg bg-surface-dark border border-subtle text-ink"></div>' +
               '<div><label for="prof-region" class="block text-muted mb-1">Регіон і валюта</label><input id="prof-region" type="text" readonly value="' + escapeHtml(st.region) + '" class="w-full h-10 px-3 rounded-lg bg-surface-dark border border-subtle text-muted"></div>' +
+              '<div class="flex items-end">' + renderProfileToggle('autoSyncWishlist', 'Автосинхронізація Steam', 'Оновлювати Wishlist щодня', st.autoSyncWishlist) + '</div>' +
             '</div>' +
           '</section>' +
 
           '<section class="p-5 rounded-2xl bg-surface border border-subtle space-y-3">' +
             '<h3 class="text-base font-bold font-headings text-ink">Улюблені жанри (персоналізація стрічки)</h3>' +
-            '<p class="text-xs text-muted">Обрані жанри підвищують пріоритет відповідних ігор у стрічці на Головній.</p>' +
+            '<p class="text-xs text-muted">Обрані жанри додають бонус пріоритету у каталозі знижок (#/deals).</p>' +
             '<div class="flex flex-wrap gap-2">' +
               popularGenres.map(function (gn) {
                 const checked = (st.favoriteGenres || []).indexOf(gn) !== -1;
                 return (
                   '<label class="cursor-pointer">' +
                     '<input type="checkbox" name="favGenre" value="' + escapeHtml(gn) + '" class="peer sr-only"' + (checked ? ' checked' : '') + '>' +
-                    '<span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface-dark text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:border-brand transition-colors">' + escapeHtml(gn) + '</span>' +
+                    '<span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border border-subtle bg-surface-dark text-muted peer-checked:bg-brand peer-checked:text-onbrand peer-checked:border-brand transition-colors select-none">' + escapeHtml(gn) + '</span>' +
                   '</label>'
                 );
               }).join('') +
@@ -1897,37 +1871,85 @@
           '</section>' +
         '</div>' +
 
-        '<!-- Права колонка: Цінові алерти + Сповіщення -->' +
-        '<div class="space-y-6">' +
-          '<section class="p-5 rounded-2xl bg-surface border border-subtle space-y-3">' +
-            '<h3 class="text-base font-bold font-headings text-ink">Обране та цінові алерти</h3>' +
-            renderProfileToggle('autoSyncWishlist', 'Автосинхронізація зі Steam', 'Оновлювати список бажаного щодня', st.autoSyncWishlist) +
-            renderProfileToggle('alertTargetPrice', 'Досягнення цільової ціни', 'Сповіщати, коли поточна ціна ≤ твоєї цілі', st.alertTargetPrice) +
-            renderProfileToggle('alertHistoricalLowOnly', 'Лише Historical Low', 'Надсилати сповіщення тільки за рекордною ціною', st.alertHistoricalLowOnly) +
-          '</section>' +
+        '<!-- Права колонка: Компактний блок Email-розсилки з чесним Double Opt-In -->' +
+        '<section class="p-5 rounded-2xl bg-surface border border-subtle space-y-4 flex flex-col justify-between">' +
+          '<div class="space-y-4">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<h3 class="text-base font-bold font-headings text-ink"><i class="fa-regular fa-envelope text-brand mr-2" aria-hidden="true"></i>Email-розсилка знижок</h3>' +
+              '<div id="prof-email-status-wrap">' + statusBadgeHtml + '</div>' +
+            '</div>' +
 
-          '<section class="p-5 rounded-2xl bg-surface border border-subtle space-y-3">' +
-            '<h3 class="text-base font-bold font-headings text-ink">Канали сповіщень</h3>' +
-            renderProfileToggle('notifyEmail', 'Email-сповіщення', 'На підтверджену електронну пошту', st.notifyEmail) +
-            renderProfileToggle('notifyInApp', 'У LootRadar (дзвіночок)', 'Сповіщення у верхньому меню сайту', st.notifyInApp) +
-            renderProfileToggle('notifyTelegram', 'Telegram-бот алерти', 'Миттєві повідомлення про 100% роздачі', st.notifyTelegram) +
-            '<div class="pt-1">' +
-              '<label for="prof-freq" class="block text-xs text-muted mb-1">Частота цінових алертів</label>' +
-              '<select id="prof-freq" name="alertFrequency" class="w-full h-10 px-3 rounded-lg bg-surface-dark border border-subtle text-ink text-xs font-semibold">' +
-                '<option value="instant"' + (st.alertFrequency === 'instant' ? ' selected' : '') + '>Одразу після зміни ціни</option>' +
-                '<option value="daily"' + (st.alertFrequency === 'daily' ? ' selected' : '') + '>Щоденний дайджест о 19:00</option>' +
-                '<option value="weekly"' + (st.alertFrequency === 'weekly' ? ' selected' : '') + '>Щотижневий огляд знижок</option>' +
-              '</select>' +
+            '<!-- Поле пошти + Double Opt-In підтвердження -->' +
+            '<div class="p-3.5 rounded-xl bg-surface-dark border border-subtle space-y-2.5">' +
+              '<label for="prof-email" class="block text-xs font-semibold text-ink">Електронна пошта для дайджесту</label>' +
+              '<div class="flex flex-col sm:flex-row gap-2">' +
+                '<input id="prof-email" name="digestEmail" type="email" autocomplete="email" placeholder="you@example.com" value="' + escapeHtml(st.digestEmail || '') + '" class="flex-1 min-h-[40px] px-3 rounded-lg bg-surface border border-subtle text-ink text-xs sm:text-sm focus:border-brand focus:outline-none">' +
+                '<button type="button" id="prof-verify-email-btn" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs whitespace-nowrap select-none">' +
+                  (emailStatus === 'verified' ? 'Пошту підтверджено' : (emailStatus === 'pending' ? 'Надіслати ще раз' : 'Підтвердити пошту')) +
+                '</button>' +
+              '</div>' +
+              '<p id="prof-email-err" class="hidden text-xs text-red-500 dark:text-red-400 font-semibold" role="alert"></p>' +
+              '<p class="text-[11px] text-muted leading-snug">Steam OpenID 2.0 не передає пошту користувача. Розсилка активується лише після підтвердження адреси (Double Opt-In).</p>' +
+              '<div id="prof-pending-slot">' +
+                (emailStatus === 'pending'
+                  ? '<div id="prof-pending-box" class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-[11px]">' +
+                      '<span class="text-ink">Демо-режим без сервера: лист із токеном імітовано локально.</span>' +
+                      '<button type="button" id="prof-simulate-confirm-btn" class="min-h-[32px] px-3 py-1 rounded-md bg-brand text-onbrand font-bold text-[11px] select-none">Симулювати перехід із листа</button>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
             '</div>' +
-            '<div class="pt-2 flex flex-wrap items-center justify-between gap-3">' +
-              '<button type="submit" class="min-h-[44px] px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-extrabold text-xs sm:text-sm">Зберегти налаштування</button>' +
-              '<span id="prof-saved-note" class="text-xs text-brand font-semibold">' + (st.savedAt ? 'Останнє збереження: ' + escapeHtml(st.savedAt) : '') + '</span>' +
+
+            '<!-- Що саме надсилати -->' +
+            '<div class="space-y-2">' +
+              '<span class="block text-xs font-bold text-ink">Що надсилати на пошту:</span>' +
+              renderProfileToggle('emailNotifyFree', '100% безкоштовні роздачі (Free Hub)', 'Термінові роздачі Steam із дедлайном', st.emailNotifyFree) +
+              renderProfileToggle('emailNotifyHistoricalLow', 'Historical Low у Wishlist', 'Лише коли обрана гра оновлює 5-річний мінімум', st.emailNotifyHistoricalLow) +
+              renderProfileToggle('emailNotifyAnyDiscount', 'Будь-яка знижка у Wishlist', 'Усі акції на обрані ігри (з урахуванням фільтрів нижче)', st.emailNotifyAnyDiscount) +
             '</div>' +
-          '</section>' +
-        '</div>' +
+
+            '<!-- Фільтри якості розсилки (Heat-Score, мін. знижка, анти-фейк, частота) -->' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">' +
+              '<div>' +
+                '<label for="prof-min-heat" class="block text-muted mb-1 font-semibold">Схвалення гравців</label>' +
+                '<select id="prof-min-heat" name="minHeatScore" class="w-full h-10 px-2.5 rounded-lg bg-surface-dark border border-subtle text-ink text-xs font-semibold">' +
+                  '<option value="0"' + (Number(st.minHeatScore) === 0 ? ' selected' : '') + '>Будь-який Heat</option>' +
+                  '<option value="70"' + (Number(st.minHeatScore) === 70 ? ' selected' : '') + '>Heat ≥ 70% (рек.)</option>' +
+                  '<option value="85"' + (Number(st.minHeatScore) === 85 ? ' selected' : '') + '>Heat ≥ 85% (топ)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label for="prof-min-disc" class="block text-muted mb-1 font-semibold">Мін. знижка</label>' +
+                '<select id="prof-min-disc" name="minDiscountPct" class="w-full h-10 px-2.5 rounded-lg bg-surface-dark border border-subtle text-ink text-xs font-semibold">' +
+                  '<option value="0"' + (Number(st.minDiscountPct) === 0 ? ' selected' : '') + '>Будь-яка</option>' +
+                  '<option value="25"' + (Number(st.minDiscountPct) === 25 ? ' selected' : '') + '>Знижка ≥ 25%</option>' +
+                  '<option value="50"' + (Number(st.minDiscountPct) === 50 ? ' selected' : '') + '>Знижка ≥ 50%</option>' +
+                  '<option value="75"' + (Number(st.minDiscountPct) === 75 ? ' selected' : '') + '>Знижка ≥ 75%</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label for="prof-freq" class="block text-muted mb-1 font-semibold">Частота листів</label>' +
+                '<select id="prof-freq" name="alertFrequency" class="w-full h-10 px-2.5 rounded-lg bg-surface-dark border border-subtle text-ink text-xs font-semibold">' +
+                  '<option value="instant"' + (st.alertFrequency === 'instant' ? ' selected' : '') + '>Одразу</option>' +
+                  '<option value="daily"' + (st.alertFrequency === 'daily' ? ' selected' : '') + '>Щодня о 19:00</option>' +
+                  '<option value="weekly"' + (st.alertFrequency === 'weekly' ? ' selected' : '') + '>Щотижня</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            renderProfileToggle('excludeFakeDiscounts', 'Ігнорувати фейкові знижки', 'Не надсилати ігри зі штучно завищеною базовою ціною', st.excludeFakeDiscounts) +
+
+            '<!-- Живий попередній перегляд розсилки -->' +
+            '<div id="prof-digest-preview" class="p-3 rounded-xl bg-brand/10 border border-brand/25 text-xs space-y-1.5"></div>' +
+          '</div>' +
+
+          '<div class="pt-3 border-t border-subtle flex flex-wrap items-center justify-between gap-3">' +
+            '<button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-extrabold text-xs sm:text-sm select-none">Зберегти налаштування</button>' +
+            '<span id="prof-saved-note" class="text-xs text-brand font-semibold">' + (st.savedAt ? 'Збережено о ' + escapeHtml(st.savedAt) : '') + '</span>' +
+          '</div>' +
+        '</section>' +
       '</form>' +
 
-      '<!-- Історія оцінок та активності (БЕЗ гілок коментарів, згідно Lab 4!) -->' +
+      '<!-- Історія оцінок та активності -->' +
       '<section class="p-5 rounded-2xl bg-surface border border-subtle mb-6">' +
         '<h3 class="text-base font-bold font-headings text-ink mb-3">Історія моїх оцінок та активності</h3>' +
         (activity.length === 0
@@ -1957,13 +1979,139 @@
           '<p class="text-xs text-muted">Ти контролюєш свої локальні дані в браузері (localStorage).</p>' +
         '</div>' +
         '<div class="flex items-center gap-2.5">' +
-          '<button type="button" onclick="window.handleLogoutSite()" class="min-h-[40px] px-4 py-2 rounded-xl bg-surface-dark border border-subtle hover:border-brand text-ink text-xs font-bold">Вийти</button>' +
-          '<button type="button" id="reset-demo-data-btn" class="min-h-[40px] px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 text-xs font-bold">Скинути демо-дані</button>' +
+          '<button type="button" onclick="window.handleLogoutSite()" class="min-h-[40px] px-4 py-2 rounded-xl bg-surface-dark border border-subtle hover:border-brand text-ink text-xs font-bold select-none">Вийти</button>' +
+          '<button type="button" id="reset-demo-data-btn" class="min-h-[40px] px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 text-xs font-bold select-none">Скинути демо-дані</button>' +
         '</div>' +
       '</section>';
 
     if (window.LootRadarTheme && window.LootRadarTheme.applyThemeImages) {
       window.LootRadarTheme.applyThemeImages();
+    }
+
+    const form = document.getElementById('profile-settings-form');
+    const emailInput = document.getElementById('prof-email');
+    const emailErr = document.getElementById('prof-email-err');
+    const previewEl = document.getElementById('prof-digest-preview');
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function readDraftDigestConfig() {
+      if (!form) return st;
+      return {
+        emailNotifyFree: Boolean(form.querySelector('[name="emailNotifyFree"]').checked),
+        emailNotifyHistoricalLow: Boolean(form.querySelector('[name="emailNotifyHistoricalLow"]').checked),
+        emailNotifyAnyDiscount: Boolean(form.querySelector('[name="emailNotifyAnyDiscount"]').checked),
+        minHeatScore: Number(form.querySelector('[name="minHeatScore"]').value) || 0,
+        minDiscountPct: Number(form.querySelector('[name="minDiscountPct"]').value) || 0,
+        excludeFakeDiscounts: Boolean(form.querySelector('[name="excludeFakeDiscounts"]').checked)
+      };
+    }
+
+    function updateDigestPreview() {
+      if (!previewEl) return;
+      const cfg = readDraftDigestConfig();
+      const matched = computeDigestMatches(cfg);
+      const total = matched.free.length + matched.wl.length;
+      const combined = matched.free.concat(matched.wl);
+      const curStatus = window.LootRadar.settings.get().emailStatus || 'unverified';
+      const stateHint = curStatus === 'verified'
+        ? '<span class="text-brand font-bold">Розсилка активна (демо)</span>'
+        : '<span class="text-muted">Активується після підтвердження Email</span>';
+
+      previewEl.innerHTML =
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<strong class="text-ink">Попередній перегляд листа: <span class="text-brand">' + total + ' ігор</span> (' + matched.free.length + ' Free · ' + matched.wl.length + ' Wishlist)</strong>' +
+          stateHint +
+        '</div>' +
+        (combined.length > 0
+          ? '<div class="flex flex-wrap gap-1.5 pt-1">' +
+              combined.slice(0, 5).map(function (g) {
+                return '<a href="#/game/' + encodeURIComponent(g.id) + '" class="px-2 py-0.5 rounded bg-surface border border-subtle hover:border-brand text-[11px] font-semibold text-ink">' + escapeHtml(g.title) + ' (' + (g.isFree ? 'FREE' : '-' + g.discountPct + '%') + ')</a>';
+              }).join('') +
+              (combined.length > 5 ? '<span class="text-[11px] text-muted self-center">+' + (combined.length - 5) + ' ще</span>' : '') +
+            '</div>'
+          : '<p class="text-[11px] text-muted">За поточними фільтрами листів не буде — спробуйте знизити поріг Heat-Score або увімкнути Free-роздачі.</p>');
+    }
+
+    const statusWrap = document.getElementById('prof-email-status-wrap');
+    const pendingSlot = document.getElementById('prof-pending-slot');
+    const verifyBtn = document.getElementById('prof-verify-email-btn');
+
+    function syncEmailVerificationUI(nextStatus) {
+      if (statusWrap) {
+        statusWrap.innerHTML = nextStatus === 'verified'
+          ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand text-[11px] font-bold"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Підтверджено (демо)</span>'
+          : nextStatus === 'pending'
+            ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-[11px] font-bold"><i class="fa-regular fa-clock" aria-hidden="true"></i>Очікує підтвердження</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-dark border border-subtle text-muted text-[11px] font-bold">Не підтверджено</span>';
+      }
+      if (verifyBtn) {
+        verifyBtn.textContent = nextStatus === 'verified'
+          ? 'Пошту підтверджено'
+          : (nextStatus === 'pending' ? 'Надіслати ще раз' : 'Підтвердити пошту');
+        verifyBtn.disabled = nextStatus === 'verified';
+        verifyBtn.classList.toggle('opacity-70', nextStatus === 'verified');
+        verifyBtn.classList.toggle('cursor-default', nextStatus === 'verified');
+      }
+      if (pendingSlot) {
+        if (nextStatus === 'pending') {
+          pendingSlot.innerHTML =
+            '<div id="prof-pending-box" class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-[11px]">' +
+              '<span class="text-ink">Демо-режим без сервера: лист із токеном імітовано локально.</span>' +
+              '<button type="button" id="prof-simulate-confirm-btn" class="min-h-[32px] px-3 py-1 rounded-md bg-brand text-onbrand font-bold text-[11px] select-none">Симулювати перехід із листа</button>' +
+            '</div>';
+          const simBtn = document.getElementById('prof-simulate-confirm-btn');
+          if (simBtn) {
+            simBtn.addEventListener('click', function () {
+              const cur = window.LootRadar.settings.get();
+              window.LootRadar.settings.save({ digestEmail: cur.digestEmail, emailStatus: 'verified' });
+              showToast('Пошту підтверджено (клієнтський демо-режим)! Розсилка готова.');
+              syncEmailVerificationUI('verified');
+            });
+          }
+        } else {
+          pendingSlot.innerHTML = '';
+        }
+      }
+      updateDigestPreview();
+    }
+
+    syncEmailVerificationUI(emailStatus);
+
+    if (form) {
+      form.addEventListener('change', function (ev) {
+        if (ev.target && ev.target.id === 'prof-email') return;
+        updateDigestPreview();
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener('input', function () {
+        if (emailErr) emailErr.classList.add('hidden');
+        const curSt = window.LootRadar.settings.get();
+        const savedEmail = curSt.digestEmail || '';
+        const curStatus = curSt.emailStatus || 'unverified';
+        if (curStatus !== 'unverified' && emailInput.value.trim() !== savedEmail) {
+          window.LootRadar.settings.save({ digestEmail: emailInput.value.trim(), emailStatus: 'unverified' });
+          syncEmailVerificationUI('unverified');
+        }
+      });
+    }
+
+    if (verifyBtn && emailInput) {
+      verifyBtn.addEventListener('click', function () {
+        const val = emailInput.value.trim();
+        if (!EMAIL_REGEX.test(val)) {
+          if (emailErr) {
+            emailErr.textContent = 'Вкажіть коректну адресу електронної пошти (наприклад: name@gmail.com).';
+            emailErr.classList.remove('hidden');
+          }
+          emailInput.focus();
+          return;
+        }
+        window.LootRadar.settings.save({ digestEmail: val, emailStatus: 'pending' });
+        showToast('Демо-лист підтвердження сформовано для ' + val);
+        syncEmailVerificationUI('pending');
+      });
     }
 
     const copyBtn = document.getElementById('copy-steamid-btn');
@@ -1974,24 +2122,41 @@
       });
     }
 
-    const form = document.getElementById('profile-settings-form');
     if (form) {
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
+        const emailVal = emailInput ? emailInput.value.trim() : '';
+        if (emailVal && !EMAIL_REGEX.test(emailVal)) {
+          if (emailErr) {
+            emailErr.textContent = 'Вкажіть коректну адресу електронної пошти або залиште поле порожнім.';
+            emailErr.classList.remove('hidden');
+          }
+          if (emailInput) emailInput.focus();
+          return;
+        }
+        const curSt = window.LootRadar.settings.get();
+        const nextEmailStatus = !emailVal
+          ? 'unverified'
+          : (emailVal === curSt.digestEmail ? curSt.emailStatus : 'unverified');
         const favs = Array.from(form.querySelectorAll('input[name="favGenre"]:checked')).map(function (el) { return el.value; });
+        const draft = readDraftDigestConfig();
         const saved = window.LootRadar.settings.save({
           autoSyncWishlist: Boolean(form.querySelector('[name="autoSyncWishlist"]').checked),
-          alertTargetPrice: Boolean(form.querySelector('[name="alertTargetPrice"]').checked),
-          alertHistoricalLowOnly: Boolean(form.querySelector('[name="alertHistoricalLowOnly"]').checked),
-          notifyEmail: Boolean(form.querySelector('[name="notifyEmail"]').checked),
-          notifyInApp: Boolean(form.querySelector('[name="notifyInApp"]').checked),
-          notifyTelegram: Boolean(form.querySelector('[name="notifyTelegram"]').checked),
+          digestEmail: emailVal,
+          emailStatus: nextEmailStatus,
+          emailNotifyFree: draft.emailNotifyFree,
+          emailNotifyHistoricalLow: draft.emailNotifyHistoricalLow,
+          emailNotifyAnyDiscount: draft.emailNotifyAnyDiscount,
+          minHeatScore: draft.minHeatScore,
+          minDiscountPct: draft.minDiscountPct,
+          excludeFakeDiscounts: draft.excludeFakeDiscounts,
           alertFrequency: form.querySelector('[name="alertFrequency"]').value,
           favoriteGenres: favs
         });
         const note = document.getElementById('prof-saved-note');
         if (note) note.textContent = 'Збережено о ' + saved.savedAt;
-        showToast('Налаштування профілю збережено в localStorage!');
+        showToast('Налаштування профілю й Email-розсилки збережено!');
+        updateDigestPreview();
       });
     }
 
@@ -2060,7 +2225,7 @@
     },
     privacy: {
       title: 'Політика конфіденційності (/privacy)',
-      html: '<p>LootRadar поважає вашу приватність: платформа не має стороннього бекенду збирання персональних даних і не передає ваші дані третім особам.</p><p>Обрана тема (Dark/Light), Wishlist, цільові ціни, пресети фільтрів, оцінки Heat-Score та налаштування сповіщень зберігаються локально виключно у <code>localStorage</code> вашого браузера. Ви можете очистити їх у будь-який момент у розділі «Профіль».</p>'
+      html: '<p>LootRadar поважає вашу приватність: платформа не має стороннього бекенду збирання персональних даних і не передає ваші дані третім особам.</p><p>Обрана тема (Dark/Light), Wishlist, пресети фільтрів, оцінки Heat-Score та налаштування Email-розсилки зберігаються локально виключно у <code>localStorage</code> вашого браузера. Ви можете очистити їх у будь-який момент у розділі «Профіль».</p>'
     },
     guidelines: {
       title: 'Правила спільноти (/guidelines)',
@@ -2121,23 +2286,6 @@
       mobBtn.addEventListener('click', function () {
         const hidden = mobNav.classList.toggle('hidden');
         mobBtn.setAttribute('aria-expanded', String(!hidden));
-      });
-    }
-
-    // Дзвіночок сповіщень
-    const notifBtn = document.getElementById('notifications-btn');
-    const notifDrop = document.getElementById('notifications-dropdown');
-    if (notifBtn && notifDrop) {
-      notifBtn.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        const hidden = notifDrop.classList.toggle('hidden');
-        notifBtn.setAttribute('aria-expanded', String(!hidden));
-      });
-      document.addEventListener('click', function (ev) {
-        if (!notifBtn.contains(ev.target) && !notifDrop.contains(ev.target)) {
-          notifDrop.classList.add('hidden');
-          notifBtn.setAttribute('aria-expanded', 'false');
-        }
       });
     }
 

@@ -129,10 +129,6 @@ html.theme-switching *::after {
   box-shadow: var(--shadow-glow-primary);
 }
 
-.shadow-glow-accent {
-  box-shadow: var(--shadow-glow-accent);
-}
-
 .bg-surface {
   background-color: var(--color-surface);
 }

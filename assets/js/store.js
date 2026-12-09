@@ -24,18 +24,20 @@
     steamLevel: 48,
     reputation: 480,
     memberSince: '2024-09-14',
-    email: 'stalkerghost.ua@example.com',
     openIdVerified: true
   });
 
   const DEFAULT_SETTINGS = Object.freeze({
     autoSyncWishlist: true,
-    alertTargetPrice: true,
-    alertHistoricalLowOnly: false,
-    notifyEmail: true,
-    notifyInApp: true,
-    notifyTelegram: false,
-    alertFrequency: 'instant',
+    digestEmail: '',
+    emailStatus: 'unverified', // 'unverified' | 'pending' | 'verified' (Double Opt-In демо)
+    emailNotifyFree: true,
+    emailNotifyHistoricalLow: true,
+    emailNotifyAnyDiscount: false,
+    minHeatScore: 70,          // 0 | 70 | 85 (% схвалення спільнотою)
+    minDiscountPct: 25,        // 0 | 25 | 50 | 75 (для звичайних знижок)
+    excludeFakeDiscounts: true,
+    alertFrequency: 'daily',
     region: 'Україна — UAH (₴)',
     language: 'Українська',
     favoriteGenres: ['RPG', 'Survival', 'Metroidvania', 'Roguelike'],
@@ -43,11 +45,11 @@
   });
 
   const DEFAULT_WISHLIST_ENTRIES = Object.freeze([
-    { id: 'cyberpunk', targetPrice: 500, addedAt: '2026-11-18' },
-    { id: 'stalker2', targetPrice: 1200, addedAt: '2026-11-24' },
-    { id: 'baldursgate3', targetPrice: 1150, addedAt: '2026-12-01' },
-    { id: 'witcher3', targetPrice: 160, addedAt: '2026-12-03' },
-    { id: 'hollowknight', targetPrice: 120, addedAt: '2026-12-04' }
+    { id: 'cyberpunk', addedAt: '2026-11-18' },
+    { id: 'stalker2', addedAt: '2026-11-24' },
+    { id: 'baldursgate3', addedAt: '2026-12-01' },
+    { id: 'witcher3', addedAt: '2026-12-03' },
+    { id: 'hollowknight', addedAt: '2026-12-04' }
   ]);
 
   // Патерни виявлення обфускованих або спам-посилань (User Story #4, ЛР № 1)
@@ -241,7 +243,7 @@
     }
   };
 
-  // --- Wishlist із цільовими цінами ---
+  // --- Wishlist (список бажаного) ---
   function readWishlistRaw() {
     let entries = safeReadJSON(KEYS.WISHLIST, null);
     if (!Array.isArray(entries)) {
@@ -251,7 +253,6 @@
         entries = legacy.map(function (g) {
           return {
             id: g.id,
-            targetPrice: Math.max(20, Math.round((g.currentPrice || 500) * 0.95)),
             addedAt: '2026-12-01'
           };
         });
@@ -274,20 +275,16 @@
         const game = itemsById.get(entry.id);
         if (game) {
           return Object.assign({}, game, {
-            targetPrice: entry.targetPrice,
-            addedAt: entry.addedAt,
-            targetReached: game.currentPrice <= entry.targetPrice
+            addedAt: entry.addedAt
           });
         }
         return {
           id: entry.id,
           title: entry.id,
-          currentPrice: entry.targetPrice || 0,
-          basePrice: entry.targetPrice || 0,
+          currentPrice: 0,
+          basePrice: 0,
           discountPct: 0,
-          targetPrice: entry.targetPrice || 0,
-          addedAt: entry.addedAt || '2026-12-01',
-          targetReached: false
+          addedAt: entry.addedAt || '2026-12-01'
         };
       });
     },
@@ -299,16 +296,11 @@
         return e.id === id;
       });
     },
-    add: function (id, targetPrice) {
+    add: function (id) {
       const entries = readWishlistRaw();
       if (entries.some(function (e) { return e.id === id; })) return;
-      const game = itemsById.get(id);
-      const defaultTarget = typeof targetPrice === 'number'
-        ? targetPrice
-        : (game ? Math.max(0, Math.round(game.currentPrice * 0.9)) : 300);
       entries.unshift({
         id: id,
-        targetPrice: defaultTarget,
         addedAt: new Date().toISOString().slice(0, 10)
       });
       safeWriteJSON(KEYS.WISHLIST, entries);
@@ -330,15 +322,6 @@
       }
       this.add(id);
       return true;
-    },
-    setTargetPrice: function (id, price) {
-      const clean = Math.max(0, Math.min(10000, Math.round(Number(price) || 0)));
-      const entries = readWishlistRaw().map(function (e) {
-        if (e.id === id) return Object.assign({}, e, { targetPrice: clean });
-        return e;
-      });
-      safeWriteJSON(KEYS.WISHLIST, entries);
-      window.dispatchEvent(new CustomEvent('lootradar:wishlist_changed', { detail: { count: entries.length } }));
     }
   };
 
