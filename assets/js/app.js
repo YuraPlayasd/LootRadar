@@ -135,7 +135,14 @@
       });
     }
 
+    if (pathPart === '/deals') {
+      return { name: 'deals', param: null, query: params };
+    }
     if (pathPart === '/' || pathPart === '' || pathPart === '/home') {
+      // Зворотна сумісність для старих посилань із фільтрами #/?genre=... або #/?q=...
+      if (Object.keys(params).length > 0) {
+        return { name: 'deals', param: null, query: params };
+      }
       return { name: 'home', param: null, query: params };
     }
     if (pathPart.indexOf('/game/') === 0) {
@@ -162,14 +169,8 @@
     const el = document.getElementById(sectionId);
     if (!el) return;
     const header = document.querySelector('header');
-    const filterBar = document.getElementById('filter-bar');
     const headerH = header ? header.offsetHeight : 64;
-    const isDesktopStickyFilter =
-      window.innerWidth >= 1024 &&
-      filterBar &&
-      sectionId !== 'filter-bar';
-    const filterH = isDesktopStickyFilter ? filterBar.offsetHeight : 0;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - filterH - 10);
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 12);
     window.scrollTo({ top: top, behavior: 'smooth' });
   }
 
@@ -204,6 +205,7 @@
     currentRoute = parseHashRoute();
     const views = {
       home: document.getElementById('view-home'),
+      deals: document.getElementById('view-deals'),
       game: document.getElementById('view-game'),
       calculator: document.getElementById('view-calculator'),
       wishlist: document.getElementById('view-wishlist'),
@@ -223,17 +225,14 @@
 
     if (currentRoute.name === 'home') {
       document.title = 'Знижки Steam та історія цін — шукай чесні акції на LootRadar';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (currentRoute.name === 'deals') {
+      document.title = 'Каталог знижок Steam — LootRadar';
       applyQueryToFilterForm(currentRoute.query);
       if (window.LootRadar && window.LootRadar.data.isReady()) {
         renderHomeFeed();
       }
-      if (Object.keys(currentRoute.query).length > 0) {
-        setTimeout(function () {
-          scrollToHomeSection('deal-feed-section');
-        }, 80);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
     } else if (currentRoute.name === 'game') {
       renderGameDetailPage(currentRoute.param);
       if (currentRoute.query.scroll === 'discussion') {
@@ -499,10 +498,7 @@
     function submitSearchQuery(q) {
       closeDropdown();
       const trimmed = String(q || '').trim();
-      navigateTo(trimmed ? '#/?q=' + encodeURIComponent(trimmed) : '#/');
-      setTimeout(function () {
-        scrollToHomeSection('deal-feed-section');
-      }, 100);
+      navigateTo(trimmed ? '#/deals?q=' + encodeURIComponent(trimmed) : '#/deals');
     }
 
     if (form && input) {
@@ -537,12 +533,15 @@
 
   function updateHeroMetrics() {
     const stats = window.LootRadar.data.getStats();
+    const gamesCount = window.LootRadar.data.getGamesOnly().length;
     const totalEl = document.getElementById('metric-total-deals');
     const hlEl = document.getElementById('metric-hl-count');
     const freeEl = document.getElementById('metric-free-count');
+    const ctaCountEl = document.getElementById('hero-cta-count');
     if (totalEl) totalEl.textContent = String(stats.totalItems);
     if (hlEl) hlEl.textContent = String(stats.historicalLowCount);
     if (freeEl) freeEl.textContent = String(stats.freeCount);
+    if (ctaCountEl) ctaCountEl.textContent = String(gamesCount);
   }
 
   function getFilterStateFromForm() {
@@ -597,6 +596,7 @@
   }
 
   function syncFiltersToUrl(filters) {
+    if (currentRoute.name !== 'deals') return;
     const params = new URLSearchParams();
     if (filters.type && filters.type !== 'all') params.set('type', filters.type);
     if (filters.genre) params.set('genre', filters.genre);
@@ -606,7 +606,7 @@
     if (filters.maxPrice < 2000) params.set('maxPrice', String(filters.maxPrice));
     if (filters.q) params.set('q', filters.q);
     const qs = params.toString();
-    const nextHash = qs ? '#/?' + qs : '#/';
+    const nextHash = qs ? '#/deals?' + qs : '#/deals';
     if (window.location.hash !== nextHash) {
       history.replaceState(null, '', nextHash);
       currentRoute.query = Object.fromEntries(params.entries());
@@ -645,7 +645,7 @@
         const labelSpan = btn.querySelector('span');
         if (labelSpan) labelSpan.textContent = inWl ? 'У бажаному' : '+ В Обране';
       } else {
-        btn.className = 'w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ' +
+        btn.className = 'w-9 h-9 md:w-10 md:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors select-none ' +
           (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand');
       }
     });
@@ -740,7 +740,7 @@
 
     grid.innerHTML = freeGames.map(function (g) {
       return (
-        '<article class="flex flex-col justify-between bg-surface border border-brand/40 rounded-2xl overflow-hidden shadow-sm">' +
+        '<article class="w-[270px] shrink-0 snap-start sm:w-auto flex flex-col justify-between bg-surface border border-brand/40 rounded-2xl overflow-hidden shadow-sm">' +
           '<a href="#/game/' + encodeURIComponent(g.id) + '" class="relative block aspect-[460/215] overflow-hidden isolate bg-surface-dark">' +
             '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" class="w-full h-full object-cover">' +
             '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">FREE -100%</span>' +
@@ -882,6 +882,18 @@
     const matchCountEl = document.getElementById('filter-match-count');
     if (matchCountEl) matchCountEl.textContent = String(list.length);
 
+    const mobileExtraCount =
+      (filters.genre ? 1 : 0) +
+      (filters.platform ? 1 : 0) +
+      (filters.minDiscount > 0 ? 1 : 0) +
+      (filters.maxPrice < 2000 ? 1 : 0) +
+      (filters.sort && filters.sort !== 'popular' ? 1 : 0);
+    const mobileBadge = document.getElementById('mobile-filters-badge');
+    if (mobileBadge) {
+      mobileBadge.textContent = String(mobileExtraCount);
+      mobileBadge.classList.toggle('hidden', mobileExtraCount === 0);
+    }
+
     const sliced = list.slice(0, visibleFeedCount);
     if (subtitleEl) {
       subtitleEl.textContent = 'Показано ' + sliced.length + ' із ' + list.length + ' знайдених ігор Steam (усього в JSON-базі: ' + window.LootRadar.data.getAll().length + ' позицій)';
@@ -915,35 +927,41 @@
 
       return (
         '<li>' +
-          '<article class="flex flex-col md:grid md:grid-cols-[96px_auto_1fr_auto_auto] items-start md:items-center gap-3 md:gap-4 p-3.5 sm:px-5 rounded-2xl bg-surface border border-subtle hover:border-brand/50 hover:bg-surface-hover/70 transition-all">' +
-            '<a href="#/game/' + encodeURIComponent(g.id) + '" class="w-full md:w-24 aspect-[16/9] md:h-12 rounded-lg overflow-hidden bg-surface-dark border border-subtle shrink-0 block">' +
-              '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="96" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover">' +
-            '</a>' +
-            '<div class="flex items-center gap-2">' + badgeHtml + '</div>' +
-            '<div class="min-w-0 w-full">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<h3 class="text-sm sm:text-base font-bold text-ink hover:text-brand transition-colors truncate">' +
-                  '<a href="#/game/' + encodeURIComponent(g.id) + '">' + escapeHtml(g.title) + '</a>' +
-                '</h3>' +
-                (g.uaLoc ? '<span class="px-1.5 py-0.5 rounded bg-brand/10 border border-brand/25 text-[10px] font-bold text-brand">🇺🇦 UA</span>' : '') +
-              '</div>' +
-              '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted mt-0.5">' +
-                '<span>' + escapeHtml(g.genre) + '</span>' +
-                '<span>★ ' + g.steamRating + '%</span>' +
-                '<span>Deck: ' + escapeHtml(g.steamDeck) + '</span>' +
-                '<span class="inline-flex items-center gap-1.5">' + platIcons + '</span>' +
-                '<a href="#/game/' + encodeURIComponent(g.id) + '?scroll=discussion" class="font-bold text-brand hover:underline">👍 ' + heat.worthPct + '% Heat</a>' +
+          '<article class="flex flex-col md:grid md:grid-cols-[96px_auto_1fr_auto_auto] md:items-center gap-2.5 md:gap-4 p-3 sm:px-5 rounded-2xl bg-surface border border-subtle hover:border-brand/50 hover:bg-surface-hover/70 transition-colors">' +
+            '<div class="flex items-center gap-3 md:contents">' +
+              '<a href="#/game/' + encodeURIComponent(g.id) + '" class="w-24 aspect-[460/215] md:h-12 md:order-1 rounded-lg overflow-hidden bg-surface-dark border border-subtle shrink-0 block">' +
+                '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="96" height="45" loading="lazy" decoding="async" class="w-full h-full object-cover">' +
+              '</a>' +
+              '<div class="min-w-0 flex-1 md:order-3">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<h3 class="text-sm sm:text-base font-bold text-ink hover:text-brand transition-colors truncate">' +
+                    '<a href="#/game/' + encodeURIComponent(g.id) + '">' + escapeHtml(g.title) + '</a>' +
+                  '</h3>' +
+                  (g.uaLoc ? '<span class="px-1.5 py-0.5 rounded bg-brand/10 border border-brand/25 text-[10px] font-bold text-brand shrink-0">🇺🇦 UA</span>' : '') +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs text-muted mt-0.5">' +
+                  '<span class="truncate max-w-[130px] sm:max-w-none">' + escapeHtml(g.genre) + '</span>' +
+                  '<span>★ ' + g.steamRating + '%</span>' +
+                  '<span class="hidden sm:inline">Deck: ' + escapeHtml(g.steamDeck) + '</span>' +
+                  '<span class="hidden sm:inline-flex items-center gap-1.5">' + platIcons + '</span>' +
+                  '<a href="#/game/' + encodeURIComponent(g.id) + '?scroll=discussion" class="font-bold text-brand hover:underline">👍 ' + heat.worthPct + '%</a>' +
+                '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="flex items-baseline gap-2 md:text-right shrink-0 tabular-nums">' +
-              '<del class="text-xs text-muted">' + formatUAH(g.basePrice) + '</del>' +
-              '<strong class="text-base sm:text-lg font-extrabold text-ink">' + (g.isFree ? 'Безкоштовно' : formatUAH(g.currentPrice)) + '</strong>' +
-            '</div>' +
-            '<div class="w-full md:w-auto flex items-center gap-2 shrink-0">' +
-              '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="row" aria-pressed="' + String(inWl) + '" class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand') + '" aria-label="Список бажаного для ' + escapeHtml(g.title) + '">' +
-                '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
-              '</button>' +
-              '<a href="#/game/' + encodeURIComponent(g.id) + '" class="flex-1 md:flex-initial min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs sm:text-sm transition-colors whitespace-nowrap">Дослідити</a>' +
+            '<div class="flex items-center justify-between gap-2 pt-2 border-t border-subtle/60 md:border-0 md:pt-0 md:contents">' +
+              '<div class="flex items-center gap-2 min-w-0 md:contents">' +
+                '<div class="flex items-center gap-2 shrink-0 md:order-2">' + badgeHtml + '</div>' +
+                '<div class="flex items-baseline gap-1.5 md:text-right shrink-0 tabular-nums md:order-4">' +
+                  '<del class="text-[11px] sm:text-xs text-muted">' + formatUAH(g.basePrice) + '</del>' +
+                  '<strong class="text-sm sm:text-lg font-extrabold text-ink">' + (g.isFree ? '<span class="sm:hidden">0 ₴</span><span class="hidden sm:inline">Безкоштовно</span>' : formatUAH(g.currentPrice)) + '</strong>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 sm:gap-2 shrink-0 md:order-5">' +
+                '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="row" aria-pressed="' + String(inWl) + '" class="w-9 h-9 md:w-10 md:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors select-none ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand') + '" aria-label="Список бажаного для ' + escapeHtml(g.title) + '">' +
+                  '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
+                '</button>' +
+                '<a href="#/game/' + encodeURIComponent(g.id) + '" class="min-h-[36px] md:min-h-[40px] inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs sm:text-sm transition-colors whitespace-nowrap">Дослідити</a>' +
+              '</div>' +
             '</div>' +
           '</article>' +
         '</li>'
@@ -1165,7 +1183,9 @@
       '<!-- Хлібні крихти -->' +
       '<nav class="flex items-center justify-between gap-3 mb-5 text-xs text-muted" aria-label="Навігаційний ланцюжок">' +
         '<div class="flex items-center gap-2 min-w-0">' +
-          '<a href="#/" class="hover:text-brand font-semibold shrink-0"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>Головна</a>' +
+          '<a href="#/" class="hover:text-brand font-semibold shrink-0">Головна</a>' +
+          '<span aria-hidden="true">/</span>' +
+          '<a href="#/deals" class="hover:text-brand font-semibold shrink-0">Знижки</a>' +
           '<span aria-hidden="true">/</span>' +
           '<span class="text-ink font-semibold truncate">' + escapeHtml(game.title) + '</span>' +
         '</div>' +
@@ -1183,7 +1203,7 @@
           (game.uaLoc ? '<span class="px-2 py-0.5 rounded-md bg-brand/15 text-brand border border-brand/30 font-bold">🇺🇦 Українська локалізація</span>' : '') +
           '<span class="px-2 py-0.5 rounded-md bg-surface border border-subtle text-ink font-semibold">★ ' + game.steamRating + '% (' + game.reviewCount.toLocaleString('uk-UA') + ')</span>' +
           (game.tags || []).map(function (t) {
-            return '<a href="#/?genre=' + encodeURIComponent(t) + '" class="px-2 py-0.5 rounded-md bg-surface border border-subtle hover:border-brand text-muted hover:text-brand">' + escapeHtml(t) + '</a>';
+            return '<a href="#/deals?genre=' + encodeURIComponent(t) + '" class="px-2 py-0.5 rounded-md bg-surface border border-subtle hover:border-brand text-muted hover:text-brand">' + escapeHtml(t) + '</a>';
           }).join('') +
         '</div>' +
       '</header>' +
@@ -2047,54 +2067,38 @@
       });
     }
 
-    // Hero CTA кнопки та інтерактивні метрики
-    const exploreBtn = document.getElementById('hero-explore-btn');
-    if (exploreBtn) {
-      exploreBtn.addEventListener('click', function () {
-        scrollToHomeSection('filter-bar');
-      });
-    }
-    const jumpFeedBtn = document.getElementById('jump-to-feed-btn');
-    if (jumpFeedBtn) {
-      jumpFeedBtn.addEventListener('click', function () {
-        scrollToHomeSection('deal-feed-section');
-      });
-    }
-    const metricAllBtn = document.getElementById('hero-metric-all-btn');
-    if (metricAllBtn) {
-      metricAllBtn.addEventListener('click', function () {
-        const allRadio = document.querySelector('input[name="filter_type"][value="all"]');
-        if (allRadio) allRadio.checked = true;
-        visibleFeedCount = PAGE_SIZE;
-        renderHomeFeed();
-        scrollToHomeSection('deal-feed-section');
-      });
-    }
-    const metricHlBtn = document.getElementById('hero-metric-hl-btn');
-    if (metricHlBtn) {
-      metricHlBtn.addEventListener('click', function () {
-        const hlRadio = document.querySelector('input[name="filter_type"][value="historical-low"]');
-        if (hlRadio) hlRadio.checked = true;
-        visibleFeedCount = PAGE_SIZE;
-        renderHomeFeed();
-        scrollToHomeSection('deal-feed-section');
-      });
-    }
-    function goToFreeHub() {
-      if (currentRoute.name !== 'home') {
-        navigateTo('#/');
-        setTimeout(function () {
-          scrollToHomeSection('free-hub-section');
-        }, 120);
-      } else {
-        scrollToHomeSection('free-hub-section');
-      }
-    }
+    // Hero кнопка роздач + мобільний перемикач розширених фільтрів на #/deals
     const metricFreeBtn = document.getElementById('hero-metric-free-btn');
-    if (metricFreeBtn) metricFreeBtn.addEventListener('click', goToFreeHub);
-    document.querySelectorAll('[data-jump-free]').forEach(function (btn) {
-      btn.addEventListener('click', goToFreeHub);
-    });
+    if (metricFreeBtn) {
+      metricFreeBtn.addEventListener('click', function () {
+        scrollToHomeSection('free-hub-section');
+      });
+    }
+
+    const toggleMobFiltersBtn = document.getElementById('toggle-mobile-filters-btn');
+    if (toggleMobFiltersBtn) {
+      toggleMobFiltersBtn.addEventListener('click', function () {
+        const extra = document.getElementById('deals-extra-filters');
+        const selects = document.getElementById('deals-selects-row');
+        const presets = document.getElementById('deals-presets-row');
+        const expanded = toggleMobFiltersBtn.getAttribute('aria-expanded') === 'true';
+        const next = !expanded;
+        toggleMobFiltersBtn.setAttribute('aria-expanded', String(next));
+        toggleMobFiltersBtn.classList.toggle('border-brand', next);
+        if (extra) {
+          extra.classList.toggle('hidden', !next);
+          extra.classList.toggle('block', next);
+        }
+        if (selects) {
+          selects.classList.toggle('hidden', !next);
+          selects.classList.toggle('grid', next);
+        }
+        if (presets) {
+          presets.classList.toggle('hidden', !next);
+          presets.classList.toggle('flex', next);
+        }
+      });
+    }
 
     const heroSyncBtn = document.getElementById('hero-steam-sync-btn');
     if (heroSyncBtn) {
