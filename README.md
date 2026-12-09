@@ -1,53 +1,35 @@
-# LootRadar
+# LootRadar — Спільнота-агрегатор знижок, історії цін та роздач Steam (SPA MVP)
 
-Українська геймерська платформа-агрегатор знижок, історичних мінімумів та роздач у Steam (статичний фронтенд-проєкт).
+Український односторінковий вебдодаток (**SPA**) для моніторингу чесних знижок у Steam (UAH), аналізу **5-річної історії цін (2022–2026)**, виявлення фейкових націнок, відстеження 100% безкоштовних роздач, живих оцінок спільноти (**Heat-Score**) та планування бюджету сезонних розпродажів.
 
-## Стек технологій
+- **Опублікований сайт (Vercel):** https://lootradar-peach.vercel.app/
+- **Репозиторій GitHub:** https://github.com/YuraPlayasd/LootRadar
 
-- **HTML5** — семантична розмітка з підтримкою доступності (`a11y`, WCAG 2.1 AA, `aria-*`, `role="group"`, `role="alert"`, `role="dialog"`)
-- **Tailwind CSS v3.4 (скомпільований мініфікований `assets/css/tailwind.min.css`)** + власні дизайн-токени в `styles.css`
-- **Vanilla JavaScript** — мініфіковані модулі (`assets/js/*.min.js`), wishlist (`localStorage`), валідація форми, калькулятор та медіаплагіни
-- **CI/CD** — автоматична перевірка артефактів і деплой на Vercel через **GitHub Actions** (`.github/workflows/deploy.yml`)
-- **SEO & Оптимізація** — `robots.txt`, `sitemap.xml`, `vercel.json` (Cache-Control + security headers), `canonical`, Open Graph, оптимізовані WebP-постери та `logo.svg`
-- **JS-бібліотеки через CDN (jsDelivr, `defer`)**:
-  - **Swiper.js v11** — адаптивний слайдер відгуків спільноти (`#reviews`, лінива ініціалізація через `IntersectionObserver`, 6 слайдів, `loop`, `autoplay`, брейкпоінти `320/768/1024`)
-  - **Fancybox v5** — інтерактивна модальна галерея ігрових хітів (`#gallery`, альбом `data-fancybox="lootradar-gallery"`, WebP-постери, перехід `fade`, зум `maxScale: 3`)
-  - **Typed.js v2.0.12** — ефект друкування слоганів у Hero-секції (`#typed-text`)
+## Архітектура та маршрути SPA (відповідно до Figma Sitemap)
 
-## Аудит продуктивності, доступності та CI/CD (ЛР № 12)
+1. **`#/` — Головна / Радар знижок (`01_Home`)**: асиметричний Hero 60/40 із живими метриками та Typed.js, закріплена панель фільтрів із синхронізацією у URL і збереженням пресетів (`localStorage`), карусель «Найкраще зараз» (Swiper.js v11), хаб 100% Free роздач із живими таймерами та експортом `.ics`, повна фільтрована стрічка 416 ігор із пагінацією та 4-картковий блок цінності продукту.
+2. **`#/game/{id}` — Сторінка гри (`02_Game` — Точка збіжності)**: детальна картка гри, галерея постерів у **Fancybox v5**, ціновий блок із верифікацією **Historical Low** та детектором фейкових націнок, інтерактивний **5-річний графік історії цін на Chart.js v4**, пов'язані видання/DLC, а також **ексклюзивний віджет обговорення** (голосування Heat-Score «Варто брати / Сумнівно / Пропустити», Pinned Community Insight, антиспам-перевірка обфускованих посилань `w w w` / `[.]` / `hxxp`, скарги з автоматичним `soft-hide`).
+3. **`#/calculator` — Калькулятор бюджету Steam Sale**: автономний планувальник на базі 540 позицій із підтримкою 5 сезонних розпродажів, поправки на банківську конвертацію валют (0–15%), прогнозу `priceDecay` (+1/+2 цикли), випадаючого списку видань і DLC, автосинхронізації Wishlist та багаторівневого захисту від Edge Cases.
+4. **`#/wishlist` — Мій Список бажаного (`03_Wishlist`, Auth-gated)**: статус синхронізації (мікровзаємодія Loading → Success), фільтрація, редагування **цільової ціни** для кожної гри (`localStorage`), швидке перенесення списку у калькулятор.
+5. **`#/profile` — Мій профіль та алерти (`04_Profile`, Auth-gated)**: профіль Steam OpenID (демо), репутація користувача, вибір улюблених жанрів для персоналізації стрічки, налаштування каналів сповіщень та історія голосів.
+6. **`#/feedback` — Зворотний зв'язок**: ізольована форма з Footer із модульною RegEx-валідацією імені, email, українського телефону `+380XXXXXXXXX`, SteamID та доступним модальним вікном підтвердження.
 
-- **Performance**: заміна runtime `cdn.tailwindcss.com` на статично скомпільований `assets/css/tailwind.min.css`, перекодування 11 постерів ігор у справжній WebP (-66% розміру), очищення C2PA-метаданих `logo.svg` (109 КБ → 8.4 КБ), адаптивний `preload` LCP-зображення Hero (`hero.bg-mobile.webp`), відкладене завантаження фонового відео, лінива ініціалізація Swiper через `IntersectionObserver` (0 мс Forced Reflow), `defer` і мініфікація JS-модулів, кешування в `vercel.json`.
-- **Accessibility & SEO**: виправлення контрасту `#calc-commission-row` (WCAG AA ≥ 4.5:1), усунення `aria-prohibited-attr` та `label-content-name-mismatch`, глобальні `:focus-visible` стилі, збільшення мобільних tap-targets, додано `canonical`, Open Graph, Twitter Card, `robots.txt` та `sitemap.xml`.
-- **CI/CD**: конвеєр `.github/workflows/deploy.yml` автоматично перевіряє наявність релізних файлів, валідує синтаксис JS (`node --check`) та розгортає продакшн-версію на Vercel при кожному `git push` у гілку `main`.
+## Технологічний стек
 
-## Структура проєкту
+- **HTML5**: семантична розмітка (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`, `<dialog>`, `<output>`, `<time>`), доступність WCAG 2.1 AA.
+- **Tailwind CSS v3.4 (`darkMode: 'class'`) + UI-Kit (`styles.css`)**: скомпільований `assets/css/tailwind.min.css` із двома темами:
+  - **Dark Mode (Emerald)**: `#0D0F12` / `#1A1D24` / `#00C853`
+  - **Light Mode (Біло-помаранчева)**: `#FFFFFF` / `#FFFBF5` / `#CF4708` (`#F97316`), з повним набором згенерованих SVG-іконок (`*-light.svg`), логотипом `logo-light.svg` та ШІ-банером `hero.bg-light.webp`.
+- **Vanilla JavaScript (ES6+) + DOM + Fetch API + JSON**: асинхронне завантаження `assets/data/games.json` (**540 позицій**: 416 ігор, 22 бандли, 25 видань, 77 DLC) та `assets/data/community.json`.
+- **LocalStorage**: збереження теми (`lootradar_theme`), авторизації, Wishlist із цільовими цінами, пресетів фільтрів, налаштувань алертів, голосів Heat-Score та коментарів.
+- **CDN JS-бібліотеки**: Chart.js v4.4.7, Swiper.js v11, Fancybox v5, Typed.js v2.0.12.
+- **SEO, Open Graph, Аналітика та CI/CD**: Open Graph, Twitter Card, JSON-LD, `robots.txt`, `sitemap.xml`, `vercel.json`, Vercel Web Analytics та автоматичний конвеєр **GitHub Actions** (`.github/workflows/deploy.yml`).
 
-```text
-LootRadar/
-├── index.html                   # Головний лендинг, галерея (#gallery), відгуки (#reviews), форма (#feedback)
-├── account.html                 # Сторінка кабінету користувача (демо Steam OpenID 2.0 та wishlist)
-├── styles.css                   # CSS-токени, кастомізація Swiper/Fancybox/Typed та утиліти
-├── assets/
-│   ├── icons/                   # SVG-іконки інтерфейсу
-│   ├── images/                  # Зображення ігор, логотип та фон банера
-│   ├── js/
-│   │   ├── media-plugins.js     # Ініціалізація та конфігурація Swiper.js, Fancybox v5 та Typed.js
-│   │   ├── validation.js        # Модульна клієнтська валідація форми зворотного зв'язку
-│   │   └── widget.js            # Інтерактивний віджет калькулятора бюджету Steam Sale (ЛР № 11)
-│   └── video/                   # Відеоматеріали
-└── README.md
+## Локальний запуск
+
+Оскільки додаток завантажує `assets/data/games.json` асинхронно через `Fetch API`, відкривайте його через локальний HTTP-сервер (наприклад, VS Code Live Server або Python):
+
+```bash
+python -m http.server 8080
+# Відкрити http://localhost:8080/
 ```
-
-## Інтерактивний віджет та обробка Edge Cases (ЛР № 11)
-
-- **Калькулятор бюджету та економії Steam Sale (`#savings-calculator` + `assets/js/widget.js`)** — автономний Vanilla JS-модуль (IIFE + `data-lr-calculator` для ізоляції та підтримки кількох екземплярів) із 7 параметрами (`#calc-games-count`, `#calc-avg-price`, `#calc-sale-tier`, `#calc-extra-discount`, `#calc-opt-alerts`, `#calc-opt-dlc`, `#calc-opt-commission`), миттєвим перерахунком на подіях `input`/`change` та трирівневим захисним програмуванням (HTML5 `min/max/required` + JS-валідація/нормалізація проти `NaN`, `Infinity`, `0`, від'ємних, дробових і надвеликих чисел, підміни `<select>` та Double-Clicking + XSS-безпечний рендеринг через `.textContent`).
-
-## Динамічні медіакомпоненти (ЛР № 10)
-
-- **Hero-секція (`#hero` + Typed.js)** — друкована анімація 4 слоганів платформи в `#typed-text` із підтримкою `prefers-reduced-motion`.
-- **Галерея ігрових хітів (`#gallery` + Fancybox v5)** — адаптивна CSS Grid сітка з 6 локальних постерів (`witcher3`, `rdr2`, `portal2`, `hogwarts`, `cyberpunk`, `stalker2`), об'єднаних в альбом `lootradar-gallery` із ефектом `fade`, масштабуванням до `3x`, панеллю мініатюр та українською локалізацією.
-- **Відгуки спільноти (`#reviews` + Swiper.js v11)** — 6 семантичних карток-слайдів із рейтингом 5 зірок, нескінченним циклом, автоплеєм кожні 3.5 с із паузою при наведенні, адаптивними брейкпоінтами (1 / 2 / 3 слайди) та доступними кнопками навігації.
-
-## Форма зворотного зв'язку та клієнтська валідація (ЛР № 9)
-
-Секція `#feedback` у `index.html` та скрипт `assets/js/validation.js` реалізують адаптивну форму з перевіркою даних на стороні клієнта (`#username`, `#email`, `#phone`, `#steamProfile`, `#topic`, `#message`, `#agreement`), підтримкою автозаповнення браузера, блокуванням кнопки надсилання до повної валідності та доступним модальним вікном `#successModal`.

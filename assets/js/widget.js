@@ -48,18 +48,18 @@
 
   const KIND_META = Object.freeze({
     game: { label: 'Гра', pillClass: '' },
-    edition: { label: 'Видання', pillClass: 'bg-purple-500/15 border-purple-400/35 text-purple-200' },
-    dlc: { label: 'DLC', pillClass: 'bg-amber-400/15 border-amber-400/35 text-amber-200' },
-    bundle: { label: 'Бандл', pillClass: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200' }
+    edition: { label: 'Видання', pillClass: 'bg-purple-500/15 border-purple-500/35 text-purple-700 dark:text-purple-200' },
+    dlc: { label: 'DLC', pillClass: 'bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-200' },
+    bundle: { label: 'Бандл', pillClass: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-700 dark:text-cyan-200' }
   });
 
   const FIELD_STATE_CLASSES = {
     neutral: [
       'border-subtle',
-      'hover:border-slate-400',
-      'focus:border-sky-400',
+      'hover:border-brand/60',
+      'focus:border-brand',
       'focus:ring-2',
-      'focus:ring-sky-400/35'
+      'focus:ring-brand/25'
     ],
     error: [
       'border-red-500',
@@ -71,13 +71,13 @@
       'focus:ring-red-500/35'
     ],
     success: [
-      'border-green-500',
-      'hover:border-green-400',
+      'border-brand',
+      'hover:border-brand-hover',
       'ring-1',
-      'ring-green-500/25',
-      'focus:border-sky-400',
+      'ring-brand/25',
+      'focus:border-brand',
       'focus:ring-2',
-      'focus:ring-sky-400/35'
+      'focus:ring-brand/30'
     ]
   };
 
@@ -103,49 +103,60 @@
       .trim();
   }
 
-  const RAW_DB = Array.isArray(window.LOOTRADAR_GAMES_DB) ? window.LOOTRADAR_GAMES_DB : [];
+  let RAW_DB = [];
+  let INDEXED_DB = [];
   const DB_BY_ID = new Map();
   const DB_BY_NORM_TITLE = new Map();
   const EDITIONS_BY_ROOT = new Map();
   const DLCS_BY_ROOT = new Map();
 
-  const INDEXED_DB = RAW_DB.map(function (entry) {
-    const normTitle = normalizeText(entry.title);
-    const normAliases = Array.isArray(entry.aliases) ? entry.aliases.map(normalizeText) : [];
-    const normGenre = normalizeText(entry.genre);
-    const kindMeta = KIND_META[entry.kind] || KIND_META.game;
-    const record = {
-      entry: entry,
-      normTitle: normTitle,
-      titleWords: normTitle.split(' '),
-      normAliases: normAliases,
-      normGenre: normGenre,
-      normKind: normalizeText(kindMeta.label)
-    };
-    DB_BY_ID.set(entry.id, entry);
-    DB_BY_NORM_TITLE.set(normTitle, entry);
+  function rebuildDbIndex() {
+    RAW_DB = Array.isArray(window.LOOTRADAR_GAMES_DB) ? window.LOOTRADAR_GAMES_DB : [];
+    DB_BY_ID.clear();
+    DB_BY_NORM_TITLE.clear();
+    EDITIONS_BY_ROOT.clear();
+    DLCS_BY_ROOT.clear();
 
-    if (entry.kind === 'edition' && entry.parentId) {
-      if (!EDITIONS_BY_ROOT.has(entry.parentId)) EDITIONS_BY_ROOT.set(entry.parentId, []);
-      EDITIONS_BY_ROOT.get(entry.parentId).push(entry);
-    } else if (entry.kind === 'dlc' && entry.parentId) {
-      if (!DLCS_BY_ROOT.has(entry.parentId)) DLCS_BY_ROOT.set(entry.parentId, []);
-      DLCS_BY_ROOT.get(entry.parentId).push(entry);
-    }
+    INDEXED_DB = RAW_DB.map(function (entry) {
+      const normTitle = normalizeText(entry.title);
+      const normAliases = Array.isArray(entry.aliases) ? entry.aliases.map(normalizeText) : [];
+      const normGenre = normalizeText(entry.genre);
+      const kindMeta = KIND_META[entry.kind] || KIND_META.game;
+      const record = {
+        entry: entry,
+        normTitle: normTitle,
+        titleWords: normTitle.split(' '),
+        normAliases: normAliases,
+        normGenre: normGenre,
+        normKind: normalizeText(kindMeta.label)
+      };
+      DB_BY_ID.set(entry.id, entry);
+      DB_BY_NORM_TITLE.set(normTitle, entry);
 
-    return record;
-  });
+      if (entry.kind === 'edition' && entry.parentId) {
+        if (!EDITIONS_BY_ROOT.has(entry.parentId)) EDITIONS_BY_ROOT.set(entry.parentId, []);
+        EDITIONS_BY_ROOT.get(entry.parentId).push(entry);
+      } else if (entry.kind === 'dlc' && entry.parentId) {
+        if (!DLCS_BY_ROOT.has(entry.parentId)) DLCS_BY_ROOT.set(entry.parentId, []);
+        DLCS_BY_ROOT.get(entry.parentId).push(entry);
+      }
 
-  // Додаємо базову гру першою до списку видань для кожного parentId
-  EDITIONS_BY_ROOT.forEach(function (edList, rootId) {
-    const baseGame = DB_BY_ID.get(rootId);
-    if (baseGame) {
-      edList.unshift(baseGame);
-    }
-    edList.sort(function (a, b) {
-      return a.basePrice - b.basePrice;
+      return record;
     });
-  });
+
+    // Додаємо базову гру першою до списку видань для кожного parentId
+    EDITIONS_BY_ROOT.forEach(function (edList, rootId) {
+      const baseGame = DB_BY_ID.get(rootId);
+      if (baseGame) {
+        edList.unshift(baseGame);
+      }
+      edList.sort(function (a, b) {
+        return a.basePrice - b.basePrice;
+      });
+    });
+  }
+
+  rebuildDbIndex();
 
   function getRootGameId(item) {
     if (!item || item.isCustom) return null;
@@ -765,11 +776,11 @@
       searchFeedbackEl.textContent = message;
       searchFeedbackEl.className = 'text-xs font-medium px-3 py-2 rounded-lg border';
       if (tone === 'error') {
-        searchFeedbackEl.classList.add('bg-red-500/10', 'border-red-500/35', 'text-red-300');
+        searchFeedbackEl.classList.add('bg-red-500/10', 'border-red-500/35', 'text-red-600', 'dark:text-red-600 dark:text-red-300');
       } else if (tone === 'warning') {
-        searchFeedbackEl.classList.add('bg-amber-500/10', 'border-amber-400/35', 'text-amber-200');
+        searchFeedbackEl.classList.add('bg-amber-500/10', 'border-amber-500/35', 'text-amber-700', 'dark:text-amber-200');
       } else {
-        searchFeedbackEl.classList.add('bg-brand/10', 'border-brand/30', 'text-emerald-200');
+        searchFeedbackEl.classList.add('bg-brand/10', 'border-brand/30', 'text-brand');
       }
 
       state.feedbackTimer = window.setTimeout(function () {
@@ -880,7 +891,7 @@
         titleLine.className = 'flex flex-wrap items-center gap-1.5';
 
         const titleSpan = document.createElement('span');
-        titleSpan.className = 'text-xs sm:text-sm font-semibold text-white truncate';
+        titleSpan.className = 'text-xs sm:text-sm font-semibold text-ink truncate';
         titleSpan.textContent = dbItem.title;
         titleLine.appendChild(titleSpan);
 
@@ -899,7 +910,7 @@
         }
 
         const metaLine = document.createElement('div');
-        metaLine.className = 'flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 mt-0.5';
+        metaLine.className = 'flex flex-wrap items-center gap-1.5 text-[11px] text-muted mt-0.5';
 
         const genreText = document.createElement('span');
         genreText.className = 'truncate';
@@ -908,7 +919,7 @@
 
         if (calcPreview.hasDecayFlag) {
           const decayPill = document.createElement('span');
-          decayPill.className = 'text-[10px] font-semibold text-sky-300';
+          decayPill.className = 'text-[10px] font-semibold text-brand';
           decayPill.textContent = '• ↓ -' + calcPreview.decayStepPct + '%/цикл';
           metaLine.appendChild(decayPill);
         }
@@ -924,7 +935,7 @@
         rangeSpan.textContent = formatUAHRange(calcPreview.saleMin, calcPreview.saleMax);
 
         const baseSpan = document.createElement('div');
-        baseSpan.className = 'text-[11px] text-slate-400 line-through';
+        baseSpan.className = 'text-[11px] text-muted line-through';
         baseSpan.textContent = formatUAH(dbItem.basePrice);
 
         rightWrap.appendChild(rangeSpan);
@@ -953,11 +964,11 @@
         customLi.className = 'flex items-center justify-between gap-3 px-3.5 py-3 min-h-[50px] cursor-pointer bg-surface-dark/90 hover:bg-sky-500/15 transition-colors';
 
         const textSpan = document.createElement('span');
-        textSpan.className = 'text-xs font-semibold text-sky-300';
+        textSpan.className = 'text-xs font-semibold text-brand';
         textSpan.textContent = 'Додати «' + trimmed.slice(0, 50) + '» вручну з власною ціною';
 
         const plusSpan = document.createElement('span');
-        plusSpan.className = 'text-xs font-bold text-white px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 shrink-0';
+        plusSpan.className = 'text-xs font-bold text-ink px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 shrink-0';
         plusSpan.textContent = '+ Вручну';
 
         customLi.appendChild(textSpan);
@@ -1224,14 +1235,14 @@
         infoDiv.className = 'min-w-0 flex-1';
 
         const titleP = document.createElement('p');
-        titleP.className = 'text-sm font-bold text-white leading-snug break-words';
+        titleP.className = 'text-sm font-bold text-ink leading-snug break-words';
         titleP.textContent = g.title;
 
         const metaDiv = document.createElement('div');
         metaDiv.className = 'flex flex-wrap items-center gap-1.5 mt-1';
 
         const genreTag = document.createElement('span');
-        genreTag.className = 'text-[11px] text-slate-400';
+        genreTag.className = 'text-[11px] text-muted';
         genreTag.textContent = g.genre;
         metaDiv.appendChild(genreTag);
 
@@ -1249,7 +1260,7 @@
           metaDiv.appendChild(wlPill);
         } else if (g.isCustom) {
           const customPill = document.createElement('span');
-          customPill.className = 'px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[10px] font-bold text-sky-300';
+          customPill.className = 'px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[10px] font-bold text-brand';
           customPill.textContent = 'Власна';
           metaDiv.appendChild(customPill);
         }
@@ -1258,8 +1269,8 @@
         if (calcItem.hasDecayFlag) {
           const decayPill = document.createElement('span');
           decayPill.className = calcItem.decayApplied
-            ? 'px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold text-sky-200'
-            : 'px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-400/30 text-[10px] font-semibold text-sky-300';
+            ? 'px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold text-brand'
+            : 'px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-400/30 text-[10px] font-semibold text-brand';
           decayPill.textContent = calcItem.decayApplied
             ? ('↓ -' + calcItem.decayStepPct + '% ×' + opts.decayCycles)
             : ('↓ -' + calcItem.decayStepPct + '%/цикл');
@@ -1267,7 +1278,7 @@
           metaDiv.appendChild(decayPill);
         } else if (opts.applyPriceDecay) {
           const flatPill = document.createElement('span');
-          flatPill.className = 'px-1.5 py-0.5 rounded bg-surface-dark border border-subtle text-[10px] font-medium text-slate-400';
+          flatPill.className = 'px-1.5 py-0.5 rounded bg-surface-dark border border-subtle text-[10px] font-medium text-muted';
           flatPill.textContent = 'ціна стабільна';
           flatPill.title = 'У цієї позиції немає прапорця падіння ціни — прогноз майбутнього зниження не застосовується';
           metaDiv.appendChild(flatPill);
@@ -1282,7 +1293,7 @@
         removeBtnMobile.setAttribute('data-calc-remove-id', g.id);
         removeBtnMobile.setAttribute('aria-label', 'Видалити ' + g.title + ' зі списку');
         removeBtnMobile.title = 'Видалити зі списку';
-        removeBtnMobile.className = 'sm:hidden min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-slate-400 hover:text-red-300 inline-flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+        removeBtnMobile.className = 'sm:hidden min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-muted hover:text-red-600 dark:text-red-300 inline-flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
         removeBtnMobile.appendChild(createCloseIconSvg());
 
         topRow.appendChild(infoDiv);
@@ -1301,14 +1312,14 @@
         saleRangeEl.title = tierShortLabel + ': діапазон очікуваної ціни';
 
         const baseMetaEl = document.createElement('div');
-        baseMetaEl.className = 'text-[11px] text-slate-400 whitespace-nowrap order-1 sm:order-2';
+        baseMetaEl.className = 'text-[11px] text-muted whitespace-nowrap order-1 sm:order-2';
 
         const strikeSpan = document.createElement('span');
         strikeSpan.className = 'line-through mr-1';
         strikeSpan.textContent = formatUAH(calcItem.fullPrice);
 
         const discSpan = document.createElement('span');
-        discSpan.className = 'text-slate-300 font-semibold';
+        discSpan.className = 'text-muted font-semibold';
         discSpan.textContent = formatDiscountRange(calcItem.discMinPct, calcItem.discMaxPct);
 
         baseMetaEl.appendChild(strikeSpan);
@@ -1322,7 +1333,7 @@
         removeBtnDesktop.setAttribute('data-calc-remove-id', g.id);
         removeBtnDesktop.setAttribute('aria-label', 'Видалити ' + g.title + ' зі списку');
         removeBtnDesktop.title = 'Видалити зі списку';
-        removeBtnDesktop.className = 'hidden sm:inline-flex min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-slate-400 hover:text-red-300 items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+        removeBtnDesktop.className = 'hidden sm:inline-flex min-w-[44px] min-h-[44px] rounded-xl bg-surface-dark hover:bg-red-500/15 border border-subtle hover:border-red-500/45 text-muted hover:text-red-600 dark:text-red-300 items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
         removeBtnDesktop.appendChild(createCloseIconSvg());
 
         rightGroup.appendChild(priceBox);
@@ -1345,7 +1356,7 @@
           toggleBtn.type = 'button';
           toggleBtn.setAttribute('data-calc-drawer-toggle', g.id);
           toggleBtn.setAttribute('aria-expanded', isDrawerOpen ? 'true' : 'false');
-          toggleBtn.className = 'w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-surface-dark/90 hover:bg-surface-hover border border-subtle/80 text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+          toggleBtn.className = 'w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-surface-dark/90 hover:bg-surface-hover border border-subtle/80 text-xs font-semibold text-muted hover:text-ink flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
 
           const btnLeft = document.createElement('span');
           btnLeft.className = 'flex flex-wrap items-center gap-1.5 text-left';
@@ -1380,13 +1391,13 @@
               const edLabel = document.createElement('label');
               const edSelectId = 'calc-ed-' + g.id;
               edLabel.setAttribute('for', edSelectId);
-              edLabel.className = 'block text-[11px] font-semibold text-slate-300';
+              edLabel.className = 'block text-[11px] font-semibold text-muted';
               edLabel.textContent = 'Видання гри:';
 
               const edSelect = document.createElement('select');
               edSelect.id = edSelectId;
               edSelect.setAttribute('data-calc-edition-select', g.id);
-              edSelect.className = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-surface text-white text-xs font-semibold border border-subtle focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 cursor-pointer';
+              edSelect.className = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-surface text-ink text-xs font-semibold border border-subtle focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/35 cursor-pointer';
 
               editions.forEach(function (ed) {
                 const edCalc = calculateItemRange(ed, opts);
@@ -1411,11 +1422,11 @@
               dlcHeader.className = 'flex items-center justify-between gap-2 text-[11px]';
 
               const dlcTitle = document.createElement('span');
-              dlcTitle.className = 'font-semibold text-slate-300';
+              dlcTitle.className = 'font-semibold text-muted';
               dlcTitle.textContent = 'Доповнення (DLC) — ' + dlcs.length + ' шт.:';
 
               const dlcNote = document.createElement('span');
-              dlcNote.className = 'text-slate-400';
+              dlcNote.className = 'text-muted';
               dlcNote.textContent = 'додаються окремо';
 
               dlcHeader.appendChild(dlcTitle);
@@ -1436,7 +1447,7 @@
                 dLeft.className = 'min-w-0 flex-1';
 
                 const dName = document.createElement('div');
-                dName.className = 'text-xs font-semibold text-slate-100 leading-snug break-words';
+                dName.className = 'text-xs font-semibold text-ink leading-snug break-words';
                 dName.textContent = dlc.title;
 
                 const dPrice = document.createElement('div');
@@ -1451,8 +1462,8 @@
                 dBtn.type = 'button';
                 dBtn.setAttribute('data-calc-dlc-toggle', dlc.id);
                 dBtn.className = isAdded
-                  ? 'min-h-[36px] px-2.5 py-1 rounded-lg bg-brand/15 border border-brand/40 text-brand hover:bg-red-500/15 hover:border-red-400/40 hover:text-red-300 text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
-                  : 'min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark hover:bg-brand/15 border border-subtle hover:border-brand/50 text-slate-200 hover:text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
+                  ? 'min-h-[36px] px-2.5 py-1 rounded-lg bg-brand/15 border border-brand/40 text-brand hover:bg-red-500/15 hover:border-red-400/40 hover:text-red-600 dark:text-red-300 text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+                  : 'min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark hover:bg-brand/15 border border-subtle hover:border-brand/50 text-ink hover:text-ink text-[11px] font-bold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400';
                 dBtn.textContent = isAdded ? '✓ У списку' : '+ Додати';
 
                 row.appendChild(dLeft);
@@ -1486,11 +1497,11 @@
         const active = isValid && Math.abs(chipVal - fxRatePct) < 0.001;
         chip.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (active) {
-          chip.classList.add('border-brand', 'bg-brand/15', 'text-white');
-          chip.classList.remove('border-subtle', 'bg-surface', 'text-slate-300');
+          chip.classList.add('border-brand', 'bg-brand/15', 'text-ink');
+          chip.classList.remove('border-subtle', 'bg-surface', 'text-muted');
         } else {
-          chip.classList.remove('border-brand', 'bg-brand/15', 'text-white');
-          chip.classList.add('border-subtle', 'bg-surface', 'text-slate-300');
+          chip.classList.remove('border-brand', 'bg-brand/15', 'text-ink');
+          chip.classList.add('border-subtle', 'bg-surface', 'text-muted');
         }
       });
     }
@@ -1501,11 +1512,11 @@
         const active = val === state.decayCycles;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (active) {
-          btn.classList.add('border-brand', 'bg-brand/15', 'text-white');
-          btn.classList.remove('border-subtle', 'bg-surface', 'text-slate-300');
+          btn.classList.add('border-brand', 'bg-brand/15', 'text-ink');
+          btn.classList.remove('border-subtle', 'bg-surface', 'text-muted');
         } else {
-          btn.classList.remove('border-brand', 'bg-brand/15', 'text-white');
-          btn.classList.add('border-subtle', 'bg-surface', 'text-slate-300');
+          btn.classList.remove('border-brand', 'bg-brand/15', 'text-ink');
+          btn.classList.add('border-subtle', 'bg-surface', 'text-muted');
         }
       });
     }
@@ -1517,9 +1528,9 @@
       if (mode === 'ok') {
         statusBadgeEl.classList.add('bg-brand/15', 'border-brand/30', 'text-brand');
       } else if (mode === 'error') {
-        statusBadgeEl.classList.add('bg-red-500/15', 'border-red-500/35', 'text-red-300');
+        statusBadgeEl.classList.add('bg-red-500/15', 'border-red-500/35', 'text-red-600 dark:text-red-300');
       } else {
-        statusBadgeEl.classList.add('bg-surface-dark', 'border-subtle', 'text-slate-300');
+        statusBadgeEl.classList.add('bg-surface-dark', 'border-subtle', 'text-muted');
       }
     }
 
@@ -1529,16 +1540,16 @@
       if (discountBadgeEl) {
         discountBadgeEl.textContent = mode === 'error' ? 'Помилка' : '—';
         discountBadgeEl.className = mode === 'error'
-          ? 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 text-xs font-extrabold tabular-nums'
-          : 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-extrabold tabular-nums';
+          ? 'px-2 py-0.5 rounded-md bg-red-500/20 text-red-600 dark:text-red-300 text-xs font-extrabold tabular-nums'
+          : 'px-2 py-0.5 rounded-md bg-surface-dark text-muted text-xs font-extrabold tabular-nums';
       }
       if (avgEstimateEl) {
         avgEstimateEl.textContent = mode === 'error'
           ? 'Виправте некоректне значення поправки на обмін валют'
           : 'Додайте хоча б одну гру ліворуч для побудови прогнозу';
         avgEstimateEl.className = mode === 'error'
-          ? 'text-xs text-red-300 font-medium mt-1.5 tabular-nums'
-          : 'text-xs text-slate-400 font-medium mt-1.5 tabular-nums';
+          ? 'text-xs text-red-600 dark:text-red-300 font-medium mt-1.5 tabular-nums'
+          : 'text-xs text-muted font-medium mt-1.5 tabular-nums';
       }
       if (avgDiscountTextEl) avgDiscountTextEl.textContent = '0%';
       if (savingsBarEl) savingsBarEl.style.width = '0%';
@@ -1546,14 +1557,14 @@
       if (savingsEl) savingsEl.textContent = '—';
       if (fxAmountEl) {
         fxAmountEl.textContent = mode === 'error' ? '—' : '0 ₴';
-        fxAmountEl.className = 'font-semibold text-slate-300 whitespace-nowrap shrink-0';
+        fxAmountEl.className = 'font-semibold text-muted whitespace-nowrap shrink-0';
       }
 
       if (summaryBannerEl) {
         summaryBannerEl.textContent = bannerText;
         summaryBannerEl.className = mode === 'error'
-          ? 'p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-200 leading-relaxed'
-          : 'p-3.5 rounded-xl bg-surface-dark border border-subtle text-xs text-slate-300 leading-relaxed';
+          ? 'p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-600 dark:text-red-200 leading-relaxed'
+          : 'p-3.5 rounded-xl bg-surface-dark border border-subtle text-xs text-muted leading-relaxed';
       }
 
       setStatusBadge(mode === 'error' ? 'Помилка параметра' : 'Очікує вибір ігор', mode === 'error' ? 'error' : 'idle');
@@ -1630,7 +1641,7 @@
 
       if (discountBadgeEl) {
         discountBadgeEl.textContent = formatDiscountRange(forecast.netDiscMin, forecast.netDiscMax);
-        discountBadgeEl.className = 'px-2 py-0.5 rounded-md bg-brand text-black text-xs font-extrabold tabular-nums';
+        discountBadgeEl.className = 'px-2 py-0.5 rounded-md bg-brand text-onbrand text-xs font-extrabold tabular-nums';
       }
 
       if (avgEstimateEl) {
@@ -1659,10 +1670,10 @@
       if (fxAmountEl) {
         if (forecast.fxRatePct > 0) {
           fxAmountEl.textContent = '+' + formatUAHRange(forecast.fxMin, forecast.fxMax);
-          fxAmountEl.className = 'font-semibold text-amber-300 whitespace-nowrap shrink-0';
+          fxAmountEl.className = 'font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0';
         } else {
           fxAmountEl.textContent = '0 ₴';
-          fxAmountEl.className = 'font-semibold text-slate-300 whitespace-nowrap shrink-0';
+          fxAmountEl.className = 'font-semibold text-muted whitespace-nowrap shrink-0';
         }
       }
 
@@ -1692,7 +1703,7 @@
         }
 
         summaryBannerEl.textContent = parts.join(' ');
-        summaryBannerEl.className = 'p-3.5 rounded-xl bg-brand/10 border border-brand/25 text-xs text-slate-200 leading-relaxed';
+        summaryBannerEl.className = 'p-3.5 rounded-xl bg-brand/10 border border-brand/25 text-xs text-ink leading-relaxed';
       }
 
       setStatusBadge('Прогноз актуальний', 'ok');
@@ -2011,6 +2022,33 @@
         });
       });
     }
+
+    // Оновлення після асинхронного завантаження assets/data/games.json (Fetch API)
+    window.addEventListener('lootradar:db_ready', function () {
+      rebuildDbIndex();
+      if (dbCountEl) {
+        dbCountEl.textContent = 'У базі Steam: ' + pluralizeItems(RAW_DB.length) + ' (ігри, видання, DLC, бандли)';
+      }
+      syncWishlistGames({ silent: true });
+      recalculateAndRender();
+    });
+
+    // Публічний SPA-міст для додавання ігор зі сторінки гри (#/game/{id}) та Wishlist (#/wishlist)
+    window.LootRadarCalculator = {
+      addGameById: function (id) {
+        rebuildDbIndex();
+        const entry = DB_BY_ID.get(id);
+        if (entry) {
+          addItemFromDb(entry);
+          return true;
+        }
+        return false;
+      },
+      syncWishlistNow: function () {
+        rebuildDbIndex();
+        syncWishlistGames({ notifyIfAlreadySynced: true, forceAll: true });
+      }
+    };
 
     // Первинна ініціалізація
     updateWishlistStatusUI();

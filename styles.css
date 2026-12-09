@@ -1,60 +1,123 @@
 /* ==========================================================================
-   LootRadar — Main Stylesheet
+   LootRadar — Main Stylesheet & Dual-Theme Design System (UI-Kit)
+   Dark Mode: Charcoal (#0D0F12) + Emerald Green (#00C853)
+   Light Mode: Pure White (#FFFFFF) + Vibrant Orange (#CF4708 / #F97316)
    ========================================================================== */
 
 /* ==========================================================================
-   1. Дизайн-токени (Design Tokens)
+   1. Дизайн-токени: Light Theme (Біло-помаранчева, WCAG 2.1 AA >= 4.9:1)
    ========================================================================== */
 :root {
-  /* ------------------------------------------------------------------------
-     1.1. Кольори (Colors)
-     ------------------------------------------------------------------------ */
-  /* Основний брендовий колір (Steam Green) */
+  /* RGB-канали для підтримки Tailwind opacity-модифікаторів (bg-brand/15 тощо) */
+  --rgb-brand: 207 71 8;           /* #CF4708 — глибокий помаранчевий (контраст 4.95:1 на білому та з білим текстом) */
+  --rgb-brand-hover: 194 65 12;    /* #C2410C — насичений помаранчевий при наведенні (5.5:1) */
+  --rgb-brand-active: 154 52 18;   /* #9A3412 — темний помаранчевий при натисканні */
+  --rgb-accent: 249 115 22;        /* #F97316 — яскравий декоративний помаранчевий для іконок і графіків */
+
+  --rgb-bg: 248 250 252;           /* #F8FAFC — світлий базовий фон сторінки */
+  --rgb-surface: 255 255 255;      /* #FFFFFF — білі картки та контейнери */
+  --rgb-surface-hover: 255 247 237;/* #FFF7ED — легкий теплий помаранчевий тинт при hover */
+  --rgb-surface-elevated: 255 251 245; /* #FFFBF5 — теплий білий фон Hero/панелей */
+
+  --rgb-border-subtle: 226 232 240;/* #E2E8F0 — чисті межі карток */
+  --rgb-border: 203 213 225;       /* #CBD5E1 */
+
+  --rgb-text: 15 23 42;            /* #0F172A — контрастний темний текст (17.8:1) */
+  --rgb-muted: 71 85 105;          /* #475569 — вторинний текст (7.5:1) */
+
+  /* Семантичні змінні */
+  --color-primary: #cf4708;
+  --color-primary-hover: #c2410c;
+  --color-primary-active: #9a3412;
+  --color-secondary: #f97316;
+  --color-accent: #f97316;
+  --color-accent-subtle: rgba(249, 115, 22, 0.12);
+
+  --color-background: #f8fafc;
+  --color-background-elevated: #fffbf5;
+  --color-bg: var(--color-background);
+
+  --color-surface: #ffffff;
+  --color-surface-hover: #fff7ed;
+  --color-surface-elevated: #fffbf5;
+  --color-surface-dark: #f8fafc;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-inverse: #ffffff;
+  --color-on-brand: #ffffff;
+
+  --color-border-subtle: #e2e8f0;
+  --color-border: #cbd5e1;
+
+  --font-headings: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --shadow-glow-primary: 0 8px 24px rgba(234, 88, 12, 0.16);
+  --shadow-glow-accent: 0 10px 28px rgba(249, 115, 22, 0.22);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   2. Дизайн-токени: Dark Theme (Темно-вугільна + Смарагдова, Lab 3/4)
+   ========================================================================== */
+html.dark {
+  --rgb-brand: 0 200 83;           /* #00C853 — фірмовий Steam Emerald */
+  --rgb-brand-hover: 0 230 118;    /* #00E676 */
+  --rgb-brand-active: 0 150 36;    /* #009624 */
+  --rgb-accent: 0 230 118;
+
+  --rgb-bg: 13 15 18;              /* #0D0F12 */
+  --rgb-surface: 26 29 36;         /* #1A1D24 */
+  --rgb-surface-hover: 36 40 50;   /* #242832 */
+  --rgb-surface-elevated: 18 21 27;/* #12151B */
+
+  --rgb-border-subtle: 42 46 57;   /* #2A2E39 */
+  --rgb-border: 105 113 128;       /* #697180 */
+
+  --rgb-text: 255 255 255;         /* #FFFFFF */
+  --rgb-muted: 184 190 201;        /* #B8BEC9 */
+
   --color-primary: #00c853;
   --color-primary-hover: #00e676;
   --color-primary-active: #009624;
-
-  /* Вторинний та акцентний колір */
   --color-secondary: #00e676;
   --color-accent: #00e676;
   --color-accent-subtle: rgba(0, 200, 83, 0.12);
 
-  /* Базовий темний фон сторінки */
   --color-background: #0d0f12;
   --color-background-elevated: #12151b;
   --color-bg: var(--color-background);
 
-  /* Поверхні елементів */
   --color-surface: #1a1d24;
   --color-surface-hover: #242832;
   --color-surface-elevated: #12151b;
   --color-surface-dark: #0d0f12;
 
-  /* Текст */
   --color-text-primary: #ffffff;
   --color-text-secondary: #b8bec9;
   --color-text-inverse: #0d0f12;
+  --color-on-brand: #0d0f12;
 
-  /* Межі та розділювачі */
   --color-border-subtle: #2a2e39;
   --color-border: #697180;
 
-  /* ------------------------------------------------------------------------
-     1.2. Шрифтові пари (Typography)
-     ------------------------------------------------------------------------ */
-  --font-headings: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-  /* ------------------------------------------------------------------------
-     1.3. Світіння та тіні (Shadows)
-     ------------------------------------------------------------------------ */
   --shadow-glow-primary: 0 0 16px rgba(0, 200, 83, 0.35);
   --shadow-glow-accent: 0 0 20px rgba(0, 230, 118, 0.4);
+
+  color-scheme: dark;
 }
 
-/* --------------------------------------------------------------------------
-   1.4. Класи світіння теми
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   3. Семантичні утиліти UI-Kit та перемикання теми
+   ========================================================================== */
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
 .shadow-glow-primary {
   box-shadow: var(--shadow-glow-primary);
 }
@@ -63,9 +126,6 @@
   box-shadow: var(--shadow-glow-accent);
 }
 
-/* ==========================================================================
-   2. Семантичні класи дизайн-системи LootRadar (Design Token Utilities)
-   ========================================================================== */
 .bg-surface {
   background-color: var(--color-surface);
 }
@@ -90,10 +150,31 @@
   color: var(--color-text-secondary);
 }
 
+.text-ink {
+  color: var(--color-text-primary);
+}
+
+.text-onbrand {
+  color: var(--color-on-brand);
+}
+
+/* Показ/приховування графіки залежно від теми без затримки */
+.only-dark {
+  display: none;
+}
+html.dark .only-dark {
+  display: block;
+}
+.only-light {
+  display: block;
+}
+html.dark .only-light {
+  display: none;
+}
+
 /* ==========================================================================
-   3. Утиліти компонентів та доступності (WCAG 2.1 AA Focus & Motion)
+   4. Доступність (WCAG 2.1 AA Focus, Touch & Motion)
    ========================================================================== */
-/* Миттєвий відгук на дотики без 300ms затримки та системного спалаху на смартфонах */
 a,
 button,
 label,
@@ -105,7 +186,6 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Глобальний видимий індикатор фокусу при клавіатурній навігації (Tab) */
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
@@ -117,7 +197,6 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Скидання стандартного маркера details/summary для кастомних стрілок */
 details summary {
   list-style: none;
 }
@@ -125,7 +204,6 @@ details summary::-webkit-details-marker {
   display: none;
 }
 
-/* Горизонтальний скрол без видимого скролбара */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -134,7 +212,7 @@ details summary::-webkit-details-marker {
   scrollbar-width: none;
 }
 
-/* Стилізація бігунка діапазону цін (Price Range Slider) */
+/* Повзунок діапазону цін */
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -143,7 +221,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: var(--color-primary);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 200, 83, 0.6);
+  box-shadow: 0 0 8px rgb(var(--rgb-brand) / 0.45);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
@@ -159,7 +237,7 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 50%;
   background: var(--color-primary);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 200, 83, 0.6);
+  box-shadow: 0 0 8px rgb(var(--rgb-brand) / 0.45);
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
@@ -169,7 +247,7 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 /* ==========================================================================
-   4. Темна стилізація нативного автозаповнення браузера та детектор подій
+   5. Стилізація автозаповнення браузера для обох тем
    ========================================================================== */
 @keyframes onAutoFillStart {
   from { opacity: 0.99; }
@@ -185,10 +263,10 @@ input[type="range"]::-moz-range-thumb:hover {
 #feedbackForm input:-webkit-autofill:hover,
 #feedbackForm input:-webkit-autofill:focus,
 #feedbackForm textarea:-webkit-autofill {
-  -webkit-text-fill-color: #ffffff;
+  -webkit-text-fill-color: var(--color-text-primary);
   -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
   box-shadow: 0 0 0 1000px var(--color-surface) inset;
-  caret-color: #ffffff;
+  caret-color: var(--color-text-primary);
   transition: background-color 5000s ease-in-out 0s;
   animation-name: onAutoFillStart;
   animation-duration: 0.01s;
@@ -201,75 +279,69 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 /* ==========================================================================
-   5. Динамічні медіакомпоненти (Swiper.js v11, Fancybox v5, Typed.js)
+   6. Динамічні медіакомпоненти (Swiper.js v11, Fancybox v5, Typed.js)
    ========================================================================== */
-/* Запобігання FOUC до ініціалізації Swiper.js */
-.reviews-swiper {
+.best-deals-swiper {
   overflow: hidden;
 }
 
-.reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+.best-deals-swiper:not(.swiper-initialized) .swiper-wrapper {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-@media (min-width: 768px) {
-  .reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
+@media (min-width: 640px) {
+  .best-deals-swiper:not(.swiper-initialized) .swiper-wrapper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .reviews-swiper:not(.swiper-initialized) .swiper-wrapper {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .best-deals-swiper:not(.swiper-initialized) .swiper-wrapper {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* Однакова висота карток-слайдів у ряду */
-.reviews-swiper .swiper-slide {
+.best-deals-swiper .swiper-slide {
   height: auto;
 }
 
-/* Кастомна пагінація Swiper у брендових кольорах LootRadar */
-.reviews-pagination.swiper-pagination-bullets {
+.best-deals-pagination.swiper-pagination-bullets {
   position: static;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
+  gap: 0.95rem;
   width: auto;
   min-height: 44px;
 }
 
-.reviews-pagination .swiper-pagination-bullet {
+.best-deals-pagination .swiper-pagination-bullet {
   width: 0.75rem;
   height: 0.75rem;
-  margin: 0;
+  margin: 0 !important;
   background-color: var(--color-border);
-  opacity: 0.65;
+  opacity: 0.7;
   border-radius: 9999px;
   cursor: pointer;
-  transition: width 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+  transition: width 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.reviews-pagination .swiper-pagination-bullet-active {
-  width: 1.75rem;
+.best-deals-pagination .swiper-pagination-bullet-active {
+  width: 1.625rem;
   background-color: var(--color-primary);
   opacity: 1;
-  box-shadow: var(--shadow-glow-primary);
 }
 
-/* Кастомний курсор ефекту друку Typed.js */
 .typed-cursor {
   color: var(--color-primary);
   font-weight: 700;
 }
 
-/* Темна тема оверлею Fancybox v5 у стилі LootRadar */
 .fancybox__container {
-  --fancybox-bg: rgba(13, 15, 18, 0.94);
-  --fancybox-accent-color: #00c853;
+  --fancybox-bg: rgba(13, 15, 18, 0.92);
+  --fancybox-accent-color: var(--color-primary);
 }
 
 .fancybox__caption {
@@ -279,7 +351,7 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 /* ==========================================================================
-   6. Ізольовані стилі інтерактивного віджета калькулятора (ЛР № 11)
+   7. Ізольовані стилі віджета калькулятора та мобільної нижньої навігації
    ========================================================================== */
 .lr-calc-widget {
   isolation: isolate;
@@ -290,13 +362,12 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .lr-calc-widget .lr-calc-bar-fill {
-  transition: width 0.12s ease-out;
+  transition: width 0.14s ease-out;
 }
 
-/* Акуратний темний скролбар для вікна списку ігор та підказок */
 .lr-calc-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scrollbar-color: rgb(var(--rgb-border) / 0.55) transparent;
 }
 
 .lr-calc-scroll::-webkit-scrollbar {
@@ -308,30 +379,18 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .lr-calc-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.35);
+  background-color: rgb(var(--rgb-border) / 0.55);
   border-radius: 9999px;
 }
 
 .lr-calc-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 200, 83, 0.55);
+  background-color: rgb(var(--rgb-brand) / 0.65);
 }
 
-/* Миттєвий тач-відгук без затримки подвійного тапу для всіх інтерактивних елементів віджета */
-.lr-calc-widget button,
-.lr-calc-widget label,
-.lr-calc-widget input,
-.lr-calc-widget select,
-.lr-calc-widget [role="option"] {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Підсвітка активної підказки при навігації з клавіатури */
 .lr-calc-suggestion-active {
-  background-color: rgba(0, 200, 83, 0.14);
+  background-color: rgb(var(--rgb-brand) / 0.12);
 }
 
-/* Повноблокові чекбокси з миттєвим відгуком по всій площі картки */
 .lr-toggle-card {
   transition: border-color 0.08s ease, background-color 0.08s ease, transform 0.08s ease;
 }
@@ -341,8 +400,8 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .lr-toggle-card:has(input:checked) {
-  border-color: rgba(0, 200, 83, 0.55);
-  background-color: rgba(0, 200, 83, 0.08);
+  border-color: rgb(var(--rgb-brand) / 0.55);
+  background-color: rgb(var(--rgb-brand) / 0.08);
 }
 
 .lr-toggle-card input:checked + .lr-toggle-box {
@@ -355,8 +414,31 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .lr-toggle-card input:focus-visible + .lr-toggle-box {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* SPA-переходи секцій */
+.spa-view {
+  animation: lrViewFade 0.16s ease-out;
+}
+
+@keyframes lrViewFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Безпечний нижній відступ на мобільних під фіксовану нижню навігацію (56px, Lab 4) */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (pointer: coarse) {
@@ -372,8 +454,10 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spa-view,
   .lr-calc-widget .lr-calc-bar-fill,
   .lr-toggle-card {
+    animation: none;
     transition: none;
   }
 }

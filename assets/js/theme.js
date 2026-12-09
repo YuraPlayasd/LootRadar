@@ -1,0 +1,108 @@
+/**
+ * LootRadar — Менеджер тем оформлення (Dark Emerald / Light White-Orange)
+ * Зберігає вибір користувача в localStorage, керує класом Tailwind `dark:`
+ * та автоматично синхронізує всі тематичні SVG-іконки, логотип і банер.
+ */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'lootradar_theme';
+
+  function getSavedTheme() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (e) {
+      // ignore storage errors
+    }
+    return 'dark';
+  }
+
+  function applyTheme(theme, persist) {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.classList.toggle('dark', mode === 'dark');
+    root.setAttribute('data-theme', mode);
+
+    if (persist !== false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, mode);
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    // Оновлення мета-тегу theme-color та динамічного favicon
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', mode === 'dark' ? '#0d0f12' : '#ffffff');
+    }
+
+    const favicon = document.querySelector('link[rel="icon"]');
+    if (favicon) {
+      favicon.setAttribute('href', mode === 'dark' ? 'assets/images/logo.svg' : 'assets/images/logo-light.svg');
+    }
+
+    // Автоматична підміна всіх зображень і SVG-іконок із data-theme-src-dark / data-theme-src-light
+    document.querySelectorAll('[data-theme-src-dark][data-theme-src-light]').forEach(function (el) {
+      const targetSrc = mode === 'dark'
+        ? el.getAttribute('data-theme-src-dark')
+        : el.getAttribute('data-theme-src-light');
+      if (el.tagName === 'SOURCE') {
+        if (el.getAttribute('srcset') !== targetSrc) el.setAttribute('srcset', targetSrc);
+      } else if (el.getAttribute('src') !== targetSrc) {
+        el.setAttribute('src', targetSrc);
+      }
+    });
+
+    // Оновлення кнопок перемикача теми (без конфлікту aria-label із видимим текстом WCAG)
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+      const isLight = mode === 'light';
+      btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+      btn.setAttribute('title', isLight ? 'Світла тема (натисніть для темної Emerald)' : 'Темна тема (натисніть для світлої біло-помаранчевої)');
+      const labelEl = btn.querySelector('[data-theme-toggle-label]');
+      if (labelEl) {
+        labelEl.textContent = isLight ? 'Світла' : 'Темна';
+      }
+      const iconEl = btn.querySelector('[data-theme-toggle-icon]');
+      if (iconEl) {
+        iconEl.setAttribute('src', isLight ? 'assets/icons/icon_sun.svg' : 'assets/icons/icon_moon.svg');
+      }
+    });
+
+    window.dispatchEvent(new CustomEvent('lootradar:theme_changed', { detail: { theme: mode } }));
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark', true);
+  }
+
+  function initThemeUI() {
+    applyTheme(getSavedTheme(), false);
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+      if (btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', toggleTheme);
+    });
+  }
+
+  window.LootRadarTheme = {
+    get: function () {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    },
+    set: function (mode) {
+      applyTheme(mode, true);
+    },
+    toggle: toggleTheme,
+    syncImages: function () {
+      applyTheme(this.get(), false);
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initThemeUI);
+  } else {
+    initThemeUI();
+  }
+})();
