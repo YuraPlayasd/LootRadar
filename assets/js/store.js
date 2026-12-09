@@ -1,7 +1,7 @@
 /**
  * LootRadar — Асинхронне сховище даних (Fetch API + JSON) та клієнтський стан (LocalStorage)
- * Завантажує assets/data/games.json (540+ позицій з 5-річною історією цін)
- * і assets/data/community.json, керує авторизацією, Wishlist із цільовими цінами,
+ * Завантажує assets/data/games.json (540 позицій із 5-річною історією цін)
+ * і assets/data/community.json, керує демо-авторизацією, Wishlist, Email Double Opt-In,
  * збереженими пресетами фільтрів, репутацією та антиспам-обговореннями.
  */
 (function () {
@@ -10,7 +10,6 @@
   const KEYS = Object.freeze({
     AUTH: 'lootradar_steam_user',
     WISHLIST: 'lootradar_wishlist_v2',
-    LEGACY_WISHLIST: 'lootradar_wishlist',
     SETTINGS: 'lootradar_user_settings',
     PRESETS: 'lootradar_filter_presets',
     COMMUNITY: 'lootradar_community_v2',
@@ -52,7 +51,7 @@
     { id: 'hollowknight', addedAt: '2026-12-04' }
   ]);
 
-  // Патерни виявлення обфускованих або спам-посилань (User Story #4, ЛР № 1)
+  // Патерни виявлення обфускованих або спам-посилань у коментарях спільноти
   const SPAM_PATTERNS = [
     /\bw\s*w\s*w\b/i,
     /\bhxxps?\b/i,
@@ -247,20 +246,9 @@
   function readWishlistRaw() {
     let entries = safeReadJSON(KEYS.WISHLIST, null);
     if (!Array.isArray(entries)) {
-      // Міграція зі старого формату, якщо він існує
-      const legacy = safeReadJSON(KEYS.LEGACY_WISHLIST, null);
-      if (Array.isArray(legacy) && legacy.length > 0) {
-        entries = legacy.map(function (g) {
-          return {
-            id: g.id,
-            addedAt: '2026-12-01'
-          };
-        });
-      } else {
-        entries = DEFAULT_WISHLIST_ENTRIES.map(function (e) {
-          return Object.assign({}, e);
-        });
-      }
+      entries = DEFAULT_WISHLIST_ENTRIES.map(function (e) {
+        return Object.assign({}, e);
+      });
       safeWriteJSON(KEYS.WISHLIST, entries);
     }
     return entries;

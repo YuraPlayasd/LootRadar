@@ -1,7 +1,6 @@
 /**
- * LootRadar — Клієнтська валідація форми зворотного зв'язку
- * Лабораторна робота № 9: «Адаптивні форми зворотного зв'язку та клієнтська валідація»
- * Стек: Vanilla JavaScript + Tailwind CSS + HTML5 Accessibility (a11y)
+ * LootRadar — Клієнтська валідація форми зворотного зв'язку (#/feedback)
+ * Стек: Vanilla JavaScript (RegEx) + Tailwind CSS + HTML5 Accessibility (a11y)
  */
 
 (function () {

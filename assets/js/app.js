@@ -1,11 +1,12 @@
 /**
  * LootRadar — Головний SPA-контролер та динамічний роутер
- * Маршрути (Figma Lab 4 + Калькулятор):
- *   #/                  — 01_Home (Радар знижок, фільтри з URL-синхронізацією, Найкраще зараз, Free Hub, Стрічка)
- *   #/game/{id}         — 02_Game (Точка збіжності: аналітика ціни, 5-річний графік Chart.js, Fancybox, Обговорення + Heat-Score)
- *   #/calculator        — Планувальник бюджету Steam Sale (540+ позицій JSON)
- *   #/wishlist          — 03_Wishlist (Auth-gated, цільові ціни, Sync Loading->Success)
- *   #/profile           — 04_Profile (Auth-gated, репутація, налаштування сповіщень, улюблені жанри, історія голосів)
+ * Маршрути SPA (7 екранів):
+ *   #/                  — Головна (Hero CTA, швидкий пошук, Найкраще зараз, Free Hub, переваги)
+ *   #/deals             — Каталог знижок (416 ігор, мультикритеріальне ранжування, URL-sync, пресети)
+ *   #/game/{id}         — Сторінка гри (sticky-ціна, 5-річний графік Chart.js, Fancybox, Обговорення + Heat-Score)
+ *   #/calculator        — Планувальник бюджету Steam Sale (540 позицій JSON, 5-річна аналітика)
+ *   #/wishlist          — Список бажаного (Auth-gated, фільтри, Sync Loading->Success)
+ *   #/profile           — Профіль та Email-розсилка Double Opt-In (Auth-gated, улюблені жанри, історія голосів)
  *   #/feedback          — Форма зворотного зв'язку з RegEx-валідацією
  */
 (function () {
@@ -1315,7 +1316,7 @@
           '</section>'
         : '') +
 
-      '<!-- ВІДЖЕТ ОБГОВОРЕННЯ ГРИ (Ексклюзивно на сторінці гри згідно Lab 4 Figma!) -->' +
+      '<!-- ВІДЖЕТ ОБГОВОРЕННЯ ГРИ (ексклюзивно на сторінці гри) -->' +
       '<section id="discussion" class="mb-10 p-5 sm:p-7 rounded-2xl bg-surface border border-subtle space-y-6" aria-labelledby="discussion-heading"></section>' +
 
       '<!-- Схожі пропозиції -->' +
@@ -1697,7 +1698,7 @@
       });
     });
 
-    // Мікровзаємодія з ЛР № 4 Етап 9: "Оновити" -> Loading (800ms) -> Success
+    // Мікровзаємодія синхронізації: "Оновити" -> Loading (800ms) -> Success
     const syncBtn = document.getElementById('wl-sync-btn');
     if (syncBtn) {
       syncBtn.addEventListener('click', function () {

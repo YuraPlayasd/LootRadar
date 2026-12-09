@@ -26,7 +26,7 @@ jobs:
       - name: Validate Project Structure, JSON Data & JS Syntax
         run: |
           for file in \
-            index.html account.html styles.css robots.txt sitemap.xml vercel.json \
+            index.html styles.css robots.txt sitemap.xml vercel.json \
             assets/css/tailwind.min.css \
             assets/data/games.json assets/data/community.json \
             assets/images/logo.svg assets/images/logo-light.svg \

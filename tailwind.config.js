@@ -6,7 +6,6 @@ module.exports = {
   },
   content: [
     './index.html',
-    './account.html',
     './assets/js/theme.js',
     './assets/js/store.js',
     './assets/js/app.js',
