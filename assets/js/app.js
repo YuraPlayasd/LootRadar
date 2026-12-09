@@ -1747,42 +1747,6 @@
   // 6. СТОРІНКА 5: ПРОФІЛЬ ТА EMAIL-РОЗСИЛКА (#/profile — Double Opt-In демо)
   // ==========================================================================
 
-  function computeDigestMatches(cfg) {
-    if (!window.LootRadar || !window.LootRadar.data.isReady()) return { free: [], wl: [] };
-    const minHeat = Number(cfg.minHeatScore) || 0;
-    const minDisc = Number(cfg.minDiscountPct) || 0;
-    const skipFake = Boolean(cfg.excludeFakeDiscounts);
-    const seen = new Set();
-    const freeMatches = [];
-    const wlMatches = [];
-
-    if (cfg.emailNotifyFree) {
-      window.LootRadar.data.getGamesOnly().forEach(function (g) {
-        if (!g.isFree) return;
-        const heat = window.LootRadar.community.getHeatScore(g);
-        if (heat.worthPct >= minHeat) {
-          freeMatches.push(g);
-          seen.add(g.id);
-        }
-      });
-    }
-
-    window.LootRadar.wishlist.getAll().forEach(function (g) {
-      if (seen.has(g.id)) return;
-      if (skipFake && g.fakeDiscountFlag) return;
-      const heat = window.LootRadar.community.getHeatScore(g);
-      if (heat.worthPct < minHeat) return;
-      const matchesHl = Boolean(cfg.emailNotifyHistoricalLow && (g.isHistoricalLow || g.isFree));
-      const matchesAny = Boolean(cfg.emailNotifyAnyDiscount && (g.isFree || (g.discountPct >= minDisc && g.discountPct > 0)));
-      if (matchesHl || matchesAny) {
-        wlMatches.push(g);
-        seen.add(g.id);
-      }
-    });
-
-    return { free: freeMatches, wl: wlMatches };
-  }
-
   function renderProfilePage() {
     const root = document.getElementById('profile-page-root');
     if (!root) return;
@@ -1891,7 +1855,7 @@
                 '</button>' +
               '</div>' +
               '<p id="prof-email-err" class="hidden text-xs text-red-500 dark:text-red-400 font-semibold" role="alert"></p>' +
-              '<p class="text-[11px] text-muted leading-snug">Steam OpenID 2.0 не передає пошту користувача. Розсилка активується лише після підтвердження адреси (Double Opt-In).</p>' +
+              '<p class="text-[11px] text-muted leading-snug">Steam OpenID 2.0 не передає пошту користувача. Розсилка активується після підтвердження адреси (Double Opt-In) і надсилає лише нові знижки та роздачі.</p>' +
               '<div id="prof-pending-slot">' +
                 (emailStatus === 'pending'
                   ? '<div id="prof-pending-box" class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-[11px]">' +
@@ -1939,9 +1903,6 @@
               '</div>' +
             '</div>' +
             renderProfileToggle('excludeFakeDiscounts', 'Ігнорувати фейкові знижки', 'Не надсилати ігри зі штучно завищеною базовою ціною', st.excludeFakeDiscounts) +
-
-            '<!-- Живий попередній перегляд розсилки -->' +
-            '<div id="prof-digest-preview" class="p-3 rounded-xl bg-brand/10 border border-brand/25 text-xs space-y-1.5"></div>' +
           '</div>' +
 
           '<div class="pt-3 border-t border-subtle flex flex-wrap items-center justify-between gap-3">' +
@@ -1993,7 +1954,6 @@
     const form = document.getElementById('profile-settings-form');
     const emailInput = document.getElementById('prof-email');
     const emailErr = document.getElementById('prof-email-err');
-    const previewEl = document.getElementById('prof-digest-preview');
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
     function readDraftDigestConfig() {
@@ -2006,32 +1966,6 @@
         minDiscountPct: Number(form.querySelector('[name="minDiscountPct"]').value) || 0,
         excludeFakeDiscounts: Boolean(form.querySelector('[name="excludeFakeDiscounts"]').checked)
       };
-    }
-
-    function updateDigestPreview() {
-      if (!previewEl) return;
-      const cfg = readDraftDigestConfig();
-      const matched = computeDigestMatches(cfg);
-      const total = matched.free.length + matched.wl.length;
-      const combined = matched.free.concat(matched.wl);
-      const curStatus = window.LootRadar.settings.get().emailStatus || 'unverified';
-      const stateHint = curStatus === 'verified'
-        ? '<span class="text-brand font-bold">Розсилка активна (демо)</span>'
-        : '<span class="text-muted">Активується після підтвердження Email</span>';
-
-      previewEl.innerHTML =
-        '<div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<strong class="text-ink">Попередній перегляд листа: <span class="text-brand">' + total + ' ігор</span> (' + matched.free.length + ' Free · ' + matched.wl.length + ' Wishlist)</strong>' +
-          stateHint +
-        '</div>' +
-        (combined.length > 0
-          ? '<div class="flex flex-wrap gap-1.5 pt-1">' +
-              combined.slice(0, 5).map(function (g) {
-                return '<a href="#/game/' + encodeURIComponent(g.id) + '" class="px-2 py-0.5 rounded bg-surface border border-subtle hover:border-brand text-[11px] font-semibold text-ink">' + escapeHtml(g.title) + ' (' + (g.isFree ? 'FREE' : '-' + g.discountPct + '%') + ')</a>';
-              }).join('') +
-              (combined.length > 5 ? '<span class="text-[11px] text-muted self-center">+' + (combined.length - 5) + ' ще</span>' : '') +
-            '</div>'
-          : '<p class="text-[11px] text-muted">За поточними фільтрами листів не буде — спробуйте знизити поріг Heat-Score або увімкнути Free-роздачі.</p>');
     }
 
     const statusWrap = document.getElementById('prof-email-status-wrap');
@@ -2074,17 +2008,9 @@
           pendingSlot.innerHTML = '';
         }
       }
-      updateDigestPreview();
     }
 
     syncEmailVerificationUI(emailStatus);
-
-    if (form) {
-      form.addEventListener('change', function (ev) {
-        if (ev.target && ev.target.id === 'prof-email') return;
-        updateDigestPreview();
-      });
-    }
 
     if (emailInput) {
       emailInput.addEventListener('input', function () {
@@ -2158,7 +2084,6 @@
         const note = document.getElementById('prof-saved-note');
         if (note) note.textContent = 'Збережено о ' + saved.savedAt;
         showToast('Налаштування профілю й Email-розсилки збережено!');
-        updateDigestPreview();
       });
     }
 
