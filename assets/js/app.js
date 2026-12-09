@@ -581,9 +581,37 @@
     }).join('');
   }
 
+  function syncAllWishlistButtons() {
+    if (!window.LootRadar || !window.LootRadar.wishlist) return;
+    document.querySelectorAll('[data-wl-toggle]').forEach(function (btn) {
+      const id = btn.getAttribute('data-wl-toggle');
+      const style = btn.getAttribute('data-wl-style') || 'row';
+      const inWl = window.LootRadar.wishlist.has(id);
+      btn.setAttribute('aria-pressed', String(inWl));
+      if (style === 'card') {
+        btn.className = 'absolute top-2.5 left-2.5 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ' +
+          (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand');
+      } else if (style === 'detail') {
+        btn.className = 'min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ' +
+          (inWl ? 'bg-brand/15 border-brand text-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand');
+        const labelSpan = btn.querySelector('span');
+        if (labelSpan) labelSpan.textContent = inWl ? 'У бажаному' : '+ В Обране';
+      } else {
+        btn.className = 'w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ' +
+          (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand');
+      }
+    });
+  }
+
   function renderBestDealsCarousel() {
     const wrapper = document.getElementById('best-deals-wrapper');
     if (!wrapper || !window.LootRadar.data.isReady()) return;
+
+    // Безпечно знищуємо попередній Swiper ДО оновлення DOM, щоб уникнути спалаху слайду на 100% ширини
+    if (bestDealsSwiper && !bestDealsSwiper.destroyed) {
+      bestDealsSwiper.destroy(true, true);
+      bestDealsSwiper = null;
+    }
 
     const topIds = ['cyberpunk', 'witcher3', 'baldursgate3', 'stalker2', 'eldenring', 'hollowknight', 'rdr2', 'hades', 'clair-obscur-33', 'doometernal', 'hogwarts', 'portal2'];
     const bestGames = topIds
@@ -599,7 +627,7 @@
             '<a href="#/game/' + encodeURIComponent(g.id) + '" class="block w-full h-full">' +
               '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
             '</a>' +
-            '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" class="absolute top-2.5 left-2.5 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand') + '" aria-label="Додати ' + escapeHtml(g.title) + ' у список бажаного">' +
+            '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="card" aria-pressed="' + String(inWl) + '" class="absolute top-2.5 left-2.5 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand') + '" aria-label="Додати ' + escapeHtml(g.title) + ' у список бажаного">' +
               '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
             '</button>' +
             '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">-' + g.discountPct + '%</span>' +
@@ -861,7 +889,7 @@
               '<strong class="text-base sm:text-lg font-extrabold text-ink">' + (g.isFree ? 'Безкоштовно' : formatUAH(g.currentPrice)) + '</strong>' +
             '</div>' +
             '<div class="w-full md:w-auto flex items-center gap-2 shrink-0">' +
-              '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand') + '" aria-label="Список бажаного для ' + escapeHtml(g.title) + '">' +
+              '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="row" aria-pressed="' + String(inWl) + '" class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark text-muted hover:text-brand border-subtle hover:border-brand') + '" aria-label="Список бажаного для ' + escapeHtml(g.title) + '">' +
                 '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
               '</button>' +
               '<a href="#/game/' + encodeURIComponent(g.id) + '" class="flex-1 md:flex-initial min-h-[40px] inline-flex items-center justify-center px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs sm:text-sm transition-colors whitespace-nowrap">Дослідити</a>' +
@@ -1167,7 +1195,7 @@
               '<span>' + (game.isFree ? 'Забрати безкоштовно в Steam' : 'Купити в Steam') + '</span>' +
             '</a>' +
             '<div class="grid grid-cols-2 gap-2.5">' +
-              '<button type="button" data-wl-toggle="' + escapeHtml(game.id) + '" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ' + (inWl ? 'bg-brand/15 border-brand text-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">' +
+              '<button type="button" data-wl-toggle="' + escapeHtml(game.id) + '" data-wl-style="detail" aria-pressed="' + String(inWl) + '" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ' + (inWl ? 'bg-brand/15 border-brand text-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">' +
                 '<i class="fa-solid fa-heart" aria-hidden="true"></i>' +
                 '<span>' + (inWl ? 'У бажаному' : '+ В Обране') + '</span>' +
               '</button>' +
@@ -1218,85 +1246,7 @@
         : '') +
 
       '<!-- ВІДЖЕТ ОБГОВОРЕННЯ ГРИ (Ексклюзивно на сторінці гри згідно Lab 4 Figma!) -->' +
-      '<section id="discussion" class="mb-10 p-5 sm:p-7 rounded-2xl bg-surface border border-subtle space-y-6" aria-labelledby="discussion-heading">' +
-        '<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-subtle pb-5">' +
-          '<div>' +
-            '<h2 id="discussion-heading" class="text-xl sm:text-2xl font-extrabold font-headings text-ink">Обговорення гри та Heat-Score</h2>' +
-            '<p class="text-xs sm:text-sm text-muted mt-0.5">Жива оцінка вигідності угоди гравцями LootRadar (' + heat.total + ' голосів)</p>' +
-          '</div>' +
-          '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Голосування за пропозицію">' +
-            '<button type="button" data-heat-vote="worthIt" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all ' + (heat.userVote === 'worthIt' ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">👍 Варто брати · ' + heat.worthPct + '%</button>' +
-            '<button type="button" data-heat-vote="doubtful" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (heat.userVote === 'doubtful' ? 'bg-amber-500 text-black border-amber-500' : 'bg-surface-dark border-subtle text-muted hover:text-ink') + '">🤔 Сумнівно · ' + heat.doubtfulPct + '%</button>' +
-            '<button type="button" data-heat-vote="skip" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (heat.userVote === 'skip' ? 'bg-red-500 text-white border-red-500' : 'bg-surface-dark border-subtle text-muted hover:text-red-500') + '">👎 Пропустити · ' + heat.skipPct + '%</button>' +
-          '</div>' +
-        '</header>' +
-
-        '<!-- Прогрес-бар Heat-Score -->' +
-        '<div class="w-full h-2.5 rounded-full bg-surface-dark overflow-hidden flex" aria-hidden="true">' +
-          '<div class="bg-brand h-full transition-all" style="width:' + heat.worthPct + '%"></div>' +
-          '<div class="bg-amber-400 h-full transition-all" style="width:' + heat.doubtfulPct + '%"></div>' +
-          '<div class="bg-red-500 h-full transition-all" style="width:' + heat.skipPct + '%"></div>' +
-        '</div>' +
-
-        '<!-- Pinned Community Insight (автоматично ховається за відсутності коментарів, User Story #7) -->' +
-        (pinnedInsight
-          ? '<div class="p-4 rounded-xl bg-brand/10 border border-brand/35">' +
-              '<div class="flex items-center justify-between gap-2 mb-1.5 text-xs">' +
-                '<span class="font-extrabold text-brand"><i class="fa-solid fa-thumbtack mr-1.5" aria-hidden="true"></i>Pinned Community Insight</span>' +
-                '<span class="text-muted">' + escapeHtml(pinnedInsight.author) + ' · ' + pinnedInsight.reputation + ' реп. · ▲ ' + pinnedInsight.upvotes + '</span>' +
-              '</div>' +
-              '<p class="text-xs sm:text-sm text-ink leading-relaxed">' + escapeHtml(pinnedInsight.text) + '</p>' +
-            '</div>'
-          : '') +
-
-        '<!-- Форма додавання коментаря (Auth-gated + Антиспам перевірка) -->' +
-        (isAuth
-          ? '<form id="game-comment-form" class="space-y-3" novalidate>' +
-              '<label for="game-comment-input" class="block text-xs font-bold text-ink">Залишити відгук про цю знижку (перевірка антиспам-фільтром):</label>' +
-              '<textarea id="game-comment-input" rows="3" maxlength="600" placeholder="Поділіться досвідом: чи варто брати за цією ціною, як гра йде на Steam Deck, чи потрібні DLC..." class="w-full p-3.5 rounded-xl bg-surface-dark border border-subtle text-ink text-sm placeholder-muted focus:outline-none focus:border-brand resize-y"></textarea>' +
-              '<p id="game-comment-msg" class="hidden text-xs font-semibold px-3 py-2 rounded-lg border" role="alert"></p>' +
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                '<span class="text-[11px] text-muted">Репутація ' + window.LootRadar.auth.getUser().reputation + ' · Захист від обфускованих посилань (w w w, [.], hxxp)</span>' +
-                '<button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs sm:text-sm">Опублікувати</button>' +
-              '</div>' +
-            '</form>'
-          : '<div class="p-4 rounded-xl bg-surface-dark border border-subtle flex flex-wrap items-center justify-between gap-3">' +
-              '<span class="text-xs sm:text-sm text-muted">Увійдіть через Steam, щоб голосувати у Heat-Score та залишати коментарі.</span>' +
-              '<button type="button" onclick="window.openSteamLoginModal(\'#/game/' + encodeURIComponent(game.id) + '\')" class="px-4 py-2 rounded-xl bg-brand text-onbrand font-bold text-xs"><i class="fa-brands fa-steam mr-1.5"></i>Увійти через Steam</button>' +
-            '</div>') +
-
-        '<!-- Список коментарів із Upvote та Report (Soft-Hide після 3 скарг) -->' +
-        '<div class="space-y-3">' +
-          (comments.length === 0
-            ? '<p class="text-xs sm:text-sm text-muted py-4 text-center">Поки що немає коментарів для цієї гри. Станьте першим!</p>'
-            : comments.map(function (c) {
-                if (c.softHidden) {
-                  return (
-                    '<article class="p-3.5 rounded-xl bg-surface-dark border border-subtle text-xs text-muted flex items-center justify-between gap-2">' +
-                      '<span><i class="fa-solid fa-eye-slash mr-1.5" aria-hidden="true"></i>Коментар приховано системою модерації (soft-hide після ' + c.reports + ' скарг).</span>' +
-                      '<details><summary class="cursor-pointer text-brand font-semibold">Переглянути</summary><p class="mt-2 text-ink">' + escapeHtml(c.text) + '</p></details>' +
-                    '</article>'
-                  );
-                }
-                return (
-                  '<article class="p-4 rounded-xl bg-surface-dark border border-subtle space-y-2">' +
-                    '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
-                      '<div class="flex items-center gap-2">' +
-                        '<strong class="text-ink font-bold">' + escapeHtml(c.author) + '</strong>' +
-                        '<span class="px-2 py-0.5 rounded bg-brand/10 text-brand text-[10px] font-bold">' + escapeHtml(c.badge) + ' · ' + c.reputation + '</span>' +
-                      '</div>' +
-                      '<time class="text-[11px] text-muted">' + formatShortDate(c.createdAt) + '</time>' +
-                    '</div>' +
-                    '<p class="text-xs sm:text-sm text-ink leading-relaxed">' + escapeHtml(c.text) + '</p>' +
-                    '<div class="flex items-center gap-3 pt-1 text-xs">' +
-                      '<button type="button" data-upvote-comment="' + escapeHtml(c.id) + '" class="inline-flex items-center gap-1 font-bold ' + (c.userUpvoted ? 'text-brand' : 'text-muted hover:text-brand') + '">▲ ' + c.upvotes + '</button>' +
-                      '<button type="button" data-report-comment="' + escapeHtml(c.id) + '" class="text-muted hover:text-red-500 transition-colors">Поскаржитися' + (c.reports > 0 ? ' (' + c.reports + '/3)' : '') + '</button>' +
-                    '</div>' +
-                  '</article>'
-                );
-              }).join('')) +
-        '</div>' +
-      '</section>' +
+      '<section id="discussion" class="mb-10 p-5 sm:p-7 rounded-2xl bg-surface border border-subtle space-y-6" aria-labelledby="discussion-heading"></section>' +
 
       '<!-- Схожі пропозиції -->' +
       '<section aria-labelledby="related-heading">' +
@@ -1375,54 +1325,141 @@
       });
     }
 
-    root.querySelectorAll('[data-heat-vote]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const res = window.LootRadar.community.vote(game.id, btn.getAttribute('data-heat-vote'));
-        if (!res.ok && res.reason === 'auth') {
-          window.openSteamLoginModal('#/game/' + encodeURIComponent(game.id));
-          return;
-        }
-        renderGameDetailPage(game.id);
-        showToast('Ваш голос Heat-Score враховано!');
-      });
-    });
+    function renderDiscussionBlock() {
+      const discEl = document.getElementById('discussion');
+      if (!discEl) return;
+      const curHeat = window.LootRadar.community.getHeatScore(game);
+      const curComments = window.LootRadar.community.getComments(game.id);
+      const curPinned = curComments.find(function (c) { return c.pinned && !c.softHidden; }) ||
+        curComments.filter(function (c) { return !c.softHidden; }).sort(function (a, b) { return b.upvotes - a.upvotes; })[0] || null;
+      const authed = window.LootRadar.auth.isLoggedIn();
 
-    root.querySelectorAll('[data-upvote-comment]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        window.LootRadar.community.toggleUpvote(btn.getAttribute('data-upvote-comment'));
-        renderGameDetailPage(game.id);
-      });
-    });
+      discEl.innerHTML =
+        '<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-subtle pb-5">' +
+          '<div>' +
+            '<h2 id="discussion-heading" class="text-xl sm:text-2xl font-extrabold font-headings text-ink">Обговорення гри та Heat-Score</h2>' +
+            '<p class="text-xs sm:text-sm text-muted mt-0.5">Жива оцінка вигідності угоди гравцями LootRadar (' + curHeat.total + ' голосів)</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Голосування за пропозицію">' +
+            '<button type="button" data-heat-vote="worthIt" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all ' + (curHeat.userVote === 'worthIt' ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">👍 Варто брати · ' + curHeat.worthPct + '%</button>' +
+            '<button type="button" data-heat-vote="doubtful" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (curHeat.userVote === 'doubtful' ? 'bg-amber-500 text-black border-amber-500' : 'bg-surface-dark border-subtle text-muted hover:text-ink') + '">🤔 Сумнівно · ' + curHeat.doubtfulPct + '%</button>' +
+            '<button type="button" data-heat-vote="skip" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (curHeat.userVote === 'skip' ? 'bg-red-500 text-white border-red-500' : 'bg-surface-dark border-subtle text-muted hover:text-red-500') + '">👎 Пропустити · ' + curHeat.skipPct + '%</button>' +
+          '</div>' +
+        '</header>' +
 
-    root.querySelectorAll('[data-report-comment]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const cnt = window.LootRadar.community.reportComment(btn.getAttribute('data-report-comment'));
-        renderGameDetailPage(game.id);
-        showToast(cnt >= 3 ? 'Коментар автоматично приховано (soft-hide).' : 'Скаргу зафіксовано (' + cnt + '/3).');
-      });
-    });
+        '<div class="w-full h-2.5 rounded-full bg-surface-dark overflow-hidden flex" aria-hidden="true">' +
+          '<div class="bg-brand h-full transition-all" style="width:' + curHeat.worthPct + '%"></div>' +
+          '<div class="bg-amber-400 h-full transition-all" style="width:' + curHeat.doubtfulPct + '%"></div>' +
+          '<div class="bg-red-500 h-full transition-all" style="width:' + curHeat.skipPct + '%"></div>' +
+        '</div>' +
 
-    const commentForm = document.getElementById('game-comment-form');
-    if (commentForm) {
-      commentForm.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        const textarea = document.getElementById('game-comment-input');
-        const msgEl = document.getElementById('game-comment-msg');
-        const res = window.LootRadar.community.addComment(game.id, textarea ? textarea.value : '');
-        if (!res.ok) {
-          if (msgEl) {
-            msgEl.textContent = res.message;
-            msgEl.className = 'text-xs font-semibold px-3 py-2 rounded-lg border ' +
-              (res.reason === 'moderation'
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300'
-                : 'bg-red-500/10 border-red-500/40 text-red-600 dark:text-red-400');
+        (curPinned
+          ? '<div class="p-4 rounded-xl bg-brand/10 border border-brand/35">' +
+              '<div class="flex items-center justify-between gap-2 mb-1.5 text-xs">' +
+                '<span class="font-extrabold text-brand"><i class="fa-solid fa-thumbtack mr-1.5" aria-hidden="true"></i>Pinned Community Insight</span>' +
+                '<span class="text-muted">' + escapeHtml(curPinned.author) + ' · ' + curPinned.reputation + ' реп. · ▲ ' + curPinned.upvotes + '</span>' +
+              '</div>' +
+              '<p class="text-xs sm:text-sm text-ink leading-relaxed">' + escapeHtml(curPinned.text) + '</p>' +
+            '</div>'
+          : '') +
+
+        (authed
+          ? '<form id="game-comment-form" class="space-y-3" novalidate>' +
+              '<label for="game-comment-input" class="block text-xs font-bold text-ink">Залишити відгук про цю знижку (перевірка антиспам-фільтром):</label>' +
+              '<textarea id="game-comment-input" rows="3" maxlength="600" placeholder="Поділіться досвідом: чи варто брати за цією ціною, як гра йде на Steam Deck, чи потрібні DLC..." class="w-full p-3.5 rounded-xl bg-surface-dark border border-subtle text-ink text-sm placeholder-muted focus:outline-none focus:border-brand resize-y"></textarea>' +
+              '<p id="game-comment-msg" class="hidden text-xs font-semibold px-3 py-2 rounded-lg border" role="alert"></p>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<span class="text-[11px] text-muted">Репутація ' + window.LootRadar.auth.getUser().reputation + ' · Захист від обфускованих посилань (w w w, [.], hxxp)</span>' +
+                '<button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs sm:text-sm">Опублікувати</button>' +
+              '</div>' +
+            '</form>'
+          : '<div class="p-4 rounded-xl bg-surface-dark border border-subtle flex flex-wrap items-center justify-between gap-3">' +
+              '<span class="text-xs sm:text-sm text-muted">Увійдіть через Steam, щоб голосувати у Heat-Score та залишати коментарі.</span>' +
+              '<button type="button" onclick="window.openSteamLoginModal(\'#/game/' + encodeURIComponent(game.id) + '\')" class="px-4 py-2 rounded-xl bg-brand text-onbrand font-bold text-xs"><i class="fa-brands fa-steam mr-1.5"></i>Увійти через Steam</button>' +
+            '</div>') +
+
+        '<div class="space-y-3">' +
+          (curComments.length === 0
+            ? '<p class="text-xs sm:text-sm text-muted py-4 text-center">Поки що немає коментарів для цієї гри. Станьте першим!</p>'
+            : curComments.map(function (c) {
+                if (c.softHidden) {
+                  return (
+                    '<article class="p-3.5 rounded-xl bg-surface-dark border border-subtle text-xs text-muted flex items-center justify-between gap-2">' +
+                      '<span><i class="fa-solid fa-eye-slash mr-1.5" aria-hidden="true"></i>Коментар приховано системою модерації (soft-hide після ' + c.reports + ' скарг).</span>' +
+                      '<details><summary class="cursor-pointer text-brand font-semibold">Переглянути</summary><p class="mt-2 text-ink">' + escapeHtml(c.text) + '</p></details>' +
+                    '</article>'
+                  );
+                }
+                return (
+                  '<article class="p-4 rounded-xl bg-surface-dark border border-subtle space-y-2">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
+                      '<div class="flex items-center gap-2">' +
+                        '<strong class="text-ink font-bold">' + escapeHtml(c.author) + '</strong>' +
+                        '<span class="px-2 py-0.5 rounded bg-brand/10 text-brand text-[10px] font-bold">' + escapeHtml(c.badge) + ' · ' + c.reputation + '</span>' +
+                      '</div>' +
+                      '<time class="text-[11px] text-muted">' + formatShortDate(c.createdAt) + '</time>' +
+                    '</div>' +
+                    '<p class="text-xs sm:text-sm text-ink leading-relaxed">' + escapeHtml(c.text) + '</p>' +
+                    '<div class="flex items-center gap-3 pt-1 text-xs">' +
+                      '<button type="button" data-upvote-comment="' + escapeHtml(c.id) + '" class="inline-flex items-center gap-1 font-bold ' + (c.userUpvoted ? 'text-brand' : 'text-muted hover:text-brand') + '">▲ ' + c.upvotes + '</button>' +
+                      '<button type="button" data-report-comment="' + escapeHtml(c.id) + '" class="text-muted hover:text-red-500 transition-colors">Поскаржитися' + (c.reports > 0 ? ' (' + c.reports + '/3)' : '') + '</button>' +
+                    '</div>' +
+                  '</article>'
+                );
+              }).join('')) +
+        '</div>';
+
+      discEl.querySelectorAll('[data-heat-vote]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const res = window.LootRadar.community.vote(game.id, btn.getAttribute('data-heat-vote'));
+          if (!res.ok && res.reason === 'auth') {
+            window.openSteamLoginModal('#/game/' + encodeURIComponent(game.id));
+            return;
           }
-          return;
-        }
-        renderGameDetailPage(game.id);
-        showToast('Коментар опубліковано!');
+          renderDiscussionBlock();
+          showToast('Ваш голос Heat-Score враховано!');
+        });
       });
+
+      discEl.querySelectorAll('[data-upvote-comment]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          window.LootRadar.community.toggleUpvote(btn.getAttribute('data-upvote-comment'));
+          renderDiscussionBlock();
+        });
+      });
+
+      discEl.querySelectorAll('[data-report-comment]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cnt = window.LootRadar.community.reportComment(btn.getAttribute('data-report-comment'));
+          renderDiscussionBlock();
+          showToast(cnt >= 3 ? 'Коментар автоматично приховано (soft-hide).' : 'Скаргу зафіксовано (' + cnt + '/3).');
+        });
+      });
+
+      const commentForm = document.getElementById('game-comment-form');
+      if (commentForm) {
+        commentForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          const textarea = document.getElementById('game-comment-input');
+          const msgEl = document.getElementById('game-comment-msg');
+          const res = window.LootRadar.community.addComment(game.id, textarea ? textarea.value : '');
+          if (!res.ok) {
+            if (msgEl) {
+              msgEl.textContent = res.message;
+              msgEl.className = 'text-xs font-semibold px-3 py-2 rounded-lg border ' +
+                (res.reason === 'moderation'
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300'
+                  : 'bg-red-500/10 border-red-500/40 text-red-600 dark:text-red-400');
+            }
+            return;
+          }
+          renderDiscussionBlock();
+          showToast('Коментар опубліковано!');
+        });
+      }
     }
+
+    renderDiscussionBlock();
   }
 
   // ==========================================================================
@@ -2059,12 +2096,7 @@
         const added = window.LootRadar.wishlist.toggle(id);
         showToast(added ? 'Гру додано до Списку бажаного!' : 'Гру прибрано зі Списку бажаного.');
         syncHeaderUI();
-        if (currentRoute.name === 'home') {
-          renderBestDealsCarousel();
-          renderHomeFeed();
-        } else if (currentRoute.name === 'game') {
-          renderGameDetailPage(currentRoute.param);
-        }
+        syncAllWishlistButtons();
         return;
       }
 
@@ -2141,7 +2173,10 @@
       }
     });
 
-    window.addEventListener('lootradar:wishlist_changed', syncHeaderUI);
+    window.addEventListener('lootradar:wishlist_changed', function () {
+      syncHeaderUI();
+      syncAllWishlistButtons();
+    });
     window.addEventListener('lootradar:auth_changed', syncHeaderUI);
     window.addEventListener('hashchange', handleRouteChange);
   }
