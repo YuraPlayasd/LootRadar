@@ -1,14 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   future: {
     hoverOnlyWhenSupported: true,
   },
   content: [
     './index.html',
     './account.html',
+    './assets/js/theme.js',
+    './assets/js/store.js',
+    './assets/js/app.js',
     './assets/js/validation.js',
     './assets/js/widget.js',
-    './assets/js/media-plugins.js',
   ],
   theme: {
     extend: {
@@ -18,29 +21,31 @@ module.exports = {
       },
       colors: {
         brand: {
-          DEFAULT: '#00c853',
-          hover: '#00e676',
-          active: '#009624',
+          DEFAULT: 'rgb(var(--rgb-brand) / <alpha-value>)',
+          hover: 'rgb(var(--rgb-brand-hover) / <alpha-value>)',
+          active: 'rgb(var(--rgb-brand-active) / <alpha-value>)',
         },
         accent: {
-          DEFAULT: '#00e676',
-          subtle: 'rgba(0, 200, 83, 0.12)',
+          DEFAULT: 'rgb(var(--rgb-accent) / <alpha-value>)',
+          subtle: 'var(--color-accent-subtle)',
         },
         surface: {
-          DEFAULT: '#1a1d24',
-          hover: '#242832',
-          elevated: '#12151b',
-          dark: '#0d0f12',
+          DEFAULT: 'rgb(var(--rgb-surface) / <alpha-value>)',
+          hover: 'rgb(var(--rgb-surface-hover) / <alpha-value>)',
+          elevated: 'rgb(var(--rgb-surface-elevated) / <alpha-value>)',
+          dark: 'rgb(var(--rgb-bg) / <alpha-value>)',
         },
         border: {
-          subtle: '#2a2e39',
-          light: '#697180',
+          subtle: 'rgb(var(--rgb-border-subtle) / <alpha-value>)',
+          light: 'rgb(var(--rgb-border) / <alpha-value>)',
         },
-        muted: '#b8bec9',
+        ink: 'rgb(var(--rgb-text) / <alpha-value>)',
+        muted: 'rgb(var(--rgb-muted) / <alpha-value>)',
+        onbrand: 'var(--color-on-brand)',
       },
       boxShadow: {
-        'glow-primary': '0 0 16px rgba(0, 200, 83, 0.35)',
-        'glow-accent': '0 0 20px rgba(0, 230, 118, 0.4)',
+        'glow-primary': 'var(--shadow-glow-primary)',
+        'glow-accent': 'var(--shadow-glow-accent)',
       },
     },
   },

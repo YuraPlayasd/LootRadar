@@ -11,7 +11,7 @@ env:
 
 jobs:
   deploy:
-    name: Validate & Deploy to Vercel
+    name: Validate SPA Artifacts & Deploy to Vercel
     runs-on: ubuntu-latest
 
     steps:
@@ -23,21 +23,49 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate Project Structure & JS Syntax
+      - name: Validate Project Structure, JSON Data & JS Syntax
         run: |
-          for file in index.html account.html styles.css robots.txt sitemap.xml vercel.json assets/css/tailwind.min.css assets/js/validation.min.js assets/js/media-plugins.min.js assets/js/widget.min.js; do
+          for file in \
+            index.html account.html styles.css robots.txt sitemap.xml vercel.json \
+            assets/css/tailwind.min.css \
+            assets/data/games.json assets/data/community.json \
+            assets/images/logo.svg assets/images/logo-light.svg \
+            assets/images/hero-radar-dark.svg assets/images/hero-radar-light.svg \
+            assets/images/hero.bg.webp \
+            assets/icons/icon-filter-light.svg assets/icons/icon_historical_low-light.svg \
+            assets/icons/icon_smart_alerts-light.svg assets/icons/icon_community_insights-light.svg \
+            assets/js/theme.min.js assets/js/store.min.js assets/js/app.min.js \
+            assets/js/widget.min.js assets/js/validation.min.js; do
             if [ ! -f "$file" ]; then
               echo "Missing required release artifact: $file"
               exit 1
             fi
           done
-          node --check assets/js/validation.js
-          node --check assets/js/validation.min.js
-          node --check assets/js/media-plugins.js
-          node --check assets/js/media-plugins.min.js
+
+          node --check assets/js/theme.js
+          node --check assets/js/theme.min.js
+          node --check assets/js/store.js
+          node --check assets/js/store.min.js
+          node --check assets/js/app.js
+          node --check assets/js/app.min.js
           node --check assets/js/widget.js
           node --check assets/js/widget.min.js
-          echo "All project artifacts and JS modules passed validation."
+          node --check assets/js/validation.js
+          node --check assets/js/validation.min.js
+
+          node -e "
+            const fs = require('fs');
+            const db = JSON.parse(fs.readFileSync('assets/data/games.json', 'utf8'));
+            const comm = JSON.parse(fs.readFileSync('assets/data/community.json', 'utf8'));
+            if (!Array.isArray(db.games) || db.games.length < 500) {
+              throw new Error('games.json must contain at least 500 items');
+            }
+            const missingHistory = db.games.filter(g => !Array.isArray(g.priceHistory) || g.priceHistory.length < 5);
+            if (missingHistory.length > 0) {
+              throw new Error('Missing priceHistory on ' + missingHistory.length + ' items');
+            }
+            console.log('Validated games.json (' + db.games.length + ' items) & community.json (' + Object.keys(comm).length + ' threads).');
+          "
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest

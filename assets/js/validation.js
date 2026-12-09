@@ -372,13 +372,13 @@
 
     if (submitStatusText && submitStatusIcon && submitStatusLabel) {
       if (ready) {
-        submitStatusText.classList.remove('text-amber-400', 'text-red-400');
+        submitStatusText.classList.remove('text-amber-600', 'dark:text-amber-400', 'text-red-500', 'dark:text-red-400');
         submitStatusText.classList.add('text-brand');
         submitStatusIcon.className = 'fa-solid fa-circle-check shrink-0';
         submitStatusLabel.textContent = 'Усі поля заповнено коректно — можна надсилати';
       } else {
-        submitStatusText.classList.remove('text-brand', 'text-red-400');
-        submitStatusText.classList.add('text-amber-400');
+        submitStatusText.classList.remove('text-brand', 'text-red-500', 'dark:text-red-400');
+        submitStatusText.classList.add('text-amber-600', 'dark:text-amber-400');
         submitStatusIcon.className = 'fa-solid fa-circle-exclamation shrink-0';
         submitStatusLabel.textContent = requiredInvalid > 0
           ? `Заповніть усі обов'язкові поля (залишилось: ${requiredInvalid})`
@@ -586,12 +586,12 @@
         if (!submitBtn.disabled) return;
         validateAllFieldsAndFocus();
         if (submitStatusText) {
-          submitStatusText.classList.remove('text-amber-400');
-          submitStatusText.classList.add('text-red-400');
+          submitStatusText.classList.remove('text-amber-600', 'dark:text-amber-400');
+          submitStatusText.classList.add('text-red-500', 'dark:text-red-400');
           setTimeout(() => {
             if (submitBtn.disabled && submitStatusText) {
-              submitStatusText.classList.remove('text-red-400');
-              submitStatusText.classList.add('text-amber-400');
+              submitStatusText.classList.remove('text-red-500', 'dark:text-red-400');
+              submitStatusText.classList.add('text-amber-600', 'dark:text-amber-400');
             }
           }, 1200);
         }
