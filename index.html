@@ -54,8 +54,9 @@
     })();
   </script>
 
-  <!-- Preload критичної LCP-ілюстрації Hero (єдиний векторний банер із скринею логотипу) -->
-  <link rel="preload" as="image" href="assets/images/hero-radar-dark.svg" fetchpriority="high">
+  <!-- Preload критичної LCP-ілюстрації Hero (Desktop: векторний радар; Mobile: перший постер каруселі) -->
+  <link rel="preload" as="image" href="assets/images/hero-radar-dark.svg" media="(min-width: 1024px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/games/cyberpunk.webp" media="(max-width: 1023px)" fetchpriority="high">
 
   <!-- Preconnect до зовнішніх CDN та Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

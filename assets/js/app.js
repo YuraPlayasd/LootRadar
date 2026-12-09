@@ -655,14 +655,15 @@
       .map(function (id) { return window.LootRadar.data.getById(id); })
       .filter(Boolean);
 
-    wrapper.innerHTML = bestGames.map(function (g) {
+    wrapper.innerHTML = bestGames.map(function (g, idx) {
       const inWl = window.LootRadar.wishlist.has(g.id);
       const heat = window.LootRadar.community.getHeatScore(g);
+      const imgLoading = idx === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"';
       return (
         '<article class="swiper-slide group flex flex-col bg-surface border border-subtle hover:border-brand/60 rounded-2xl overflow-hidden transition-all shadow-sm">' +
           '<div class="relative aspect-[460/215] overflow-hidden isolate bg-surface-dark">' +
             '<a href="#/game/' + encodeURIComponent(g.id) + '" class="block w-full h-full">' +
-              '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
+              '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" ' + imgLoading + ' class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
             '</a>' +
             '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="card" aria-pressed="' + String(inWl) + '" class="absolute top-2 left-2 w-10 h-10 rounded-xl border flex items-center justify-center transition-colors select-none ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand') + '" aria-label="Додати ' + escapeHtml(g.title) + ' у список бажаного">' +
               '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
