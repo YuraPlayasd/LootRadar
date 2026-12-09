@@ -370,6 +370,20 @@
       editionLabel: dbEntry.editionLabel || null,
       genre: dbEntry.genre,
       basePrice: dbEntry.basePrice,
+      currentPrice: dbEntry.currentPrice != null ? Number(dbEntry.currentPrice) : null,
+      isHistoricalLow: Boolean(dbEntry.isHistoricalLow),
+      historicalLow: dbEntry.historicalLow
+        ? {
+            price: Number(dbEntry.historicalLow.price),
+            date: dbEntry.historicalLow.date || '',
+            discountPct: Number(dbEntry.historicalLow.discountPct) || 0
+          }
+        : null,
+      priceHistory: Array.isArray(dbEntry.priceHistory)
+        ? dbEntry.priceHistory.map(function (pt) {
+            return { date: pt.date, price: Number(pt.price), event: pt.event || '' };
+          })
+        : [],
       sales: {
         weekly: dbEntry.sales.weekly.slice(),
         spring: dbEntry.sales.spring.slice(),
@@ -386,6 +400,53 @@
         : { dropsEachSale: false, stepPct: 0, floorPrice: null },
       fromWishlist: Boolean(fromWishlist),
       isCustom: false
+    };
+  }
+
+  /**
+   * Аналіз реальної 5-річної історії цін (2022–2026) для однієї позиції:
+   * обчислює підтверджений 5-річний мінімум, кількість точок та емпіричний тренд зниження.
+   */
+  function analyzeFiveYearHistory(item) {
+    const pts = Array.isArray(item.priceHistory) ? item.priceHistory : [];
+    const base = Math.max(1, Number(item.basePrice) || 1);
+    let minPrice = item.historicalLow && Number.isFinite(item.historicalLow.price)
+      ? item.historicalLow.price
+      : null;
+    let minDate = (item.historicalLow && item.historicalLow.date) || '';
+
+    const discountedPts = [];
+    pts.forEach(function (pt) {
+      const p = Number(pt.price);
+      if (!Number.isFinite(p) || p < 0) return;
+      if (minPrice === null || p < minPrice) {
+        minPrice = p;
+        minDate = pt.date || minDate;
+      }
+      if (p < base) discountedPts.push(p);
+    });
+
+    if (minPrice === null) {
+      const summerMin = (item.sales && item.sales.summer && item.sales.summer[0]) || base;
+      minPrice = summerMin;
+    }
+
+    // Емпіричний крок падіння з 5-річної кривої (порівняння ранніх і останніх акцій)
+    let empiricalStepPct = 0;
+    if (discountedPts.length >= 4) {
+      const earlyAvg = (discountedPts[0] + discountedPts[1]) / 2;
+      const lateAvg = (discountedPts[discountedPts.length - 2] + discountedPts[discountedPts.length - 1]) / 2;
+      if (earlyAvg > 0 && lateAvg < earlyAvg) {
+        empiricalStepPct = Math.min(20, Math.max(3, Math.round(((earlyAvg - lateAvg) / earlyAvg) * 35)));
+      }
+    }
+
+    return {
+      pointsCount: pts.length,
+      minPrice5y: Math.max(0, Math.round(minPrice)),
+      minDate5y: minDate,
+      empiricalStepPct: empiricalStepPct,
+      hasRealHistory: pts.length >= 3
     };
   }
 
@@ -455,23 +516,28 @@
     const rawMax = rawRange[1];
     const fullPrice = Math.max(1, item.basePrice);
 
+    const hist5y = analyzeFiveYearHistory(item);
     const decay = item.priceDecay || { dropsEachSale: false, stepPct: 0, floorPrice: null };
-    const hasDecayFlag = Boolean(decay.dropsEachSale && decay.stepPct > 0);
+    const effectiveStepPct = decay.dropsEachSale && decay.stepPct > 0
+      ? decay.stepPct
+      : hist5y.empiricalStepPct;
+    const hasDecayFlag = Boolean(effectiveStepPct > 0);
     const cycles = Math.max(1, Math.min(2, Number(options.decayCycles) || 1));
 
-    let saleMin = rawMin;
-    let saleMax = rawMax;
+    // Нижня межа поточного циклу узгоджена з підтвердженим 5-річним Historical Low
+    let saleMin = hist5y.hasRealHistory ? Math.max(hist5y.minPrice5y, rawMin) : rawMin;
+    let saleMax = Math.max(saleMin, rawMax);
     let decayApplied = false;
 
-    // Застосовуємо прогноз падіння ВИКЛЮЧНО для ігор із явним прапорцем dropsEachSale === true
+    // Застосовуємо прогноз падіння для ігор із прапорцем priceDecay або підтвердженим 5-річним низхідним трендом
     if (options.applyPriceDecay && hasDecayFlag) {
-      const factor = Math.pow(1 - decay.stepPct / 100, cycles);
+      const factor = Math.pow(1 - effectiveStepPct / 100, cycles);
       const floor = decay.floorPrice != null
-        ? Math.max(10, decay.floorPrice)
-        : Math.max(10, Math.round(fullPrice * 0.15));
+        ? Math.max(0, decay.floorPrice)
+        : Math.max(0, Math.round(hist5y.minPrice5y * 0.8));
 
-      saleMin = Math.max(floor, Math.round(rawMin * factor));
-      saleMax = Math.max(saleMin, Math.max(floor, Math.round(rawMax * factor)));
+      saleMin = Math.max(floor, Math.round(saleMin * factor));
+      saleMax = Math.max(saleMin, Math.max(floor, Math.round(saleMax * factor)));
       decayApplied = saleMin < rawMin || saleMax < rawMax;
     }
 
@@ -488,8 +554,9 @@
       discMinPct: discMinPct,
       discMaxPct: discMaxPct,
       hasDecayFlag: hasDecayFlag,
-      decayStepPct: hasDecayFlag ? decay.stepPct : 0,
-      decayApplied: decayApplied
+      decayStepPct: hasDecayFlag ? effectiveStepPct : 0,
+      decayApplied: decayApplied,
+      hist5y: hist5y
     };
   }
 
@@ -506,6 +573,8 @@
     let fullTotal = 0;
     let subMin = 0;
     let subMax = 0;
+    let histLowTotal = 0;
+    let totalHistoryPoints = 0;
     let decayingCount = 0;
     let decayAppliedCount = 0;
 
@@ -514,6 +583,8 @@
       fullTotal += res.fullPrice;
       subMin += res.saleMin;
       subMax += res.saleMax;
+      histLowTotal += res.hist5y ? res.hist5y.minPrice5y : res.saleMin;
+      totalHistoryPoints += res.hist5y ? res.hist5y.pointsCount : 0;
       if (res.hasDecayFlag) decayingCount += 1;
       if (res.decayApplied) decayAppliedCount += 1;
       return res;
@@ -521,6 +592,7 @@
 
     const fxMin = Math.round(subMin * (fxRatePct / 100));
     const fxMax = Math.round(subMax * (fxRatePct / 100));
+    const histLowFinal = histLowTotal + Math.round(histLowTotal * (fxRatePct / 100));
 
     const finalMin = subMin + fxMin;
     const finalMax = subMax + fxMax;
@@ -549,6 +621,9 @@
       finalMin: finalMin,
       finalMax: finalMax,
       avgFinal: avgFinal,
+      histLowTotal: histLowTotal,
+      histLowFinal: histLowFinal,
+      totalHistoryPoints: totalHistoryPoints,
       savingsMin: savingsMin,
       savingsMax: savingsMax,
       netDiscMin: netDiscMin,
@@ -731,6 +806,7 @@
     const savingsBarEl = rootEl.querySelector('[data-calc-savings-bar]');
     const fullEl = rootEl.querySelector('[data-calc-full]');
     const savingsEl = rootEl.querySelector('[data-calc-savings]');
+    const histLowEl = rootEl.querySelector('[data-calc-hist-low]');
     const fxLabelPctEl = rootEl.querySelector('[data-calc-fx-label-pct]');
     const fxAmountEl = rootEl.querySelector('[data-calc-fx-amount]');
     const summaryBannerEl = rootEl.querySelector('[data-calc-summary-banner]');
@@ -776,7 +852,7 @@
       searchFeedbackEl.textContent = message;
       searchFeedbackEl.className = 'text-xs font-medium px-3 py-2 rounded-lg border';
       if (tone === 'error') {
-        searchFeedbackEl.classList.add('bg-red-500/10', 'border-red-500/35', 'text-red-600', 'dark:text-red-600 dark:text-red-300');
+        searchFeedbackEl.classList.add('bg-red-500/10', 'border-red-500/35', 'text-red-600', 'dark:text-red-300');
       } else if (tone === 'warning') {
         searchFeedbackEl.classList.add('bg-amber-500/10', 'border-amber-500/35', 'text-amber-700', 'dark:text-amber-200');
       } else {
@@ -1265,6 +1341,14 @@
           metaDiv.appendChild(customPill);
         }
 
+        if (calcItem.hist5y && calcItem.hist5y.hasRealHistory) {
+          const hlPill = document.createElement('span');
+          hlPill.className = 'px-1.5 py-0.5 rounded bg-brand/10 border border-brand/25 text-[10px] font-bold text-brand tabular-nums';
+          hlPill.textContent = '5р. мін: ' + formatUAH(calcItem.hist5y.minPrice5y);
+          hlPill.title = 'Історичний мінімум за 5 років (' + calcItem.hist5y.pointsCount + ' точок' + (calcItem.hist5y.minDate5y ? ', ' + calcItem.hist5y.minDate5y : '') + ')';
+          metaDiv.appendChild(hlPill);
+        }
+
         // Індикатор прапорця падіння ціни на наступних розпродажах
         if (calcItem.hasDecayFlag) {
           const decayPill = document.createElement('span');
@@ -1528,7 +1612,7 @@
       if (mode === 'ok') {
         statusBadgeEl.classList.add('bg-brand/15', 'border-brand/30', 'text-brand');
       } else if (mode === 'error') {
-        statusBadgeEl.classList.add('bg-red-500/15', 'border-red-500/35', 'text-red-600 dark:text-red-300');
+        statusBadgeEl.classList.add('bg-red-500/15', 'border-red-500/35', 'text-red-600', 'dark:text-red-300');
       } else {
         statusBadgeEl.classList.add('bg-surface-dark', 'border-subtle', 'text-muted');
       }
@@ -1555,6 +1639,7 @@
       if (savingsBarEl) savingsBarEl.style.width = '0%';
       if (fullEl) fullEl.textContent = '—';
       if (savingsEl) savingsEl.textContent = '—';
+      if (histLowEl) histLowEl.textContent = '—';
       if (fxAmountEl) {
         fxAmountEl.textContent = mode === 'error' ? '—' : '0 ₴';
         fxAmountEl.className = 'font-semibold text-muted whitespace-nowrap shrink-0';
@@ -1584,6 +1669,7 @@
       // Показ/приховування вибору кількості циклів падіння ціни
       if (decayCyclesRow) {
         decayCyclesRow.classList.toggle('hidden', !opts.applyPriceDecay);
+        decayCyclesRow.classList.toggle('flex', Boolean(opts.applyPriceDecay));
       }
       syncDecayCycleBtnsUI();
 
@@ -1666,6 +1752,7 @@
 
       if (fullEl) fullEl.textContent = formatUAH(forecast.fullTotal);
       if (savingsEl) savingsEl.textContent = formatUAHRange(forecast.savingsMin, forecast.savingsMax);
+      if (histLowEl) histLowEl.textContent = formatUAH(forecast.histLowFinal);
 
       if (fxAmountEl) {
         if (forecast.fxRatePct > 0) {
@@ -1698,12 +1785,16 @@
           }
         }
 
+        if (forecast.totalHistoryPoints > 0) {
+          parts.push('Розрахунок підтверджено 5-річною історією (' + forecast.totalHistoryPoints + ' точок, 5р. мінімум: ' + formatUAH(forecast.histLowFinal) + ').');
+        }
+
         if (forecast.fxRatePct > 0) {
           parts.push('Поправка на обмін валют: +' + formatPercent(forecast.fxRatePct) + '.');
         }
 
         summaryBannerEl.textContent = parts.join(' ');
-        summaryBannerEl.className = 'p-3.5 rounded-xl bg-brand/10 border border-brand/25 text-xs text-ink leading-relaxed';
+        summaryBannerEl.className = 'p-2.5 rounded-xl bg-brand/10 border border-brand/25 text-[11px] text-ink leading-relaxed';
       }
 
       setStatusBadge('Прогноз актуальний', 'ok');
@@ -1746,6 +1837,9 @@
 
       lines.push('');
       lines.push('Повна вартість без знижок: ' + formatUAH(f.fullTotal));
+      if (f.totalHistoryPoints > 0) {
+        lines.push('5-річний історичний мінімум (HL): ' + formatUAH(f.histLowFinal) + ' (' + f.totalHistoryPoints + ' точок)');
+      }
       if (f.fxRatePct > 0) {
         lines.push('Поправка на обмін валют (+' + formatPercent(f.fxRatePct) + '): +' + formatUAHRange(f.fxMin, f.fxMax));
       }

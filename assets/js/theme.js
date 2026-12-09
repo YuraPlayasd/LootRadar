@@ -7,6 +7,12 @@
   'use strict';
 
   const STORAGE_KEY = 'lootradar_theme';
+  const TOGGLE_COOLDOWN_MS = 160;
+  let activeMode = 'dark';
+  let lastToggleAt = 0;
+  let raf1 = 0;
+  let raf2 = 0;
+  let faviconTimer = 0;
 
   function getSavedTheme() {
     try {
@@ -20,13 +26,19 @@
 
   function applyTheme(theme, persist) {
     const mode = theme === 'light' ? 'light' : 'dark';
+    activeMode = mode;
     const root = document.documentElement;
+
+    if (raf1) cancelAnimationFrame(raf1);
+    if (raf2) cancelAnimationFrame(raf2);
     root.classList.add('theme-switching');
     root.classList.toggle('dark', mode === 'dark');
     root.setAttribute('data-theme', mode);
-    void window.getComputedStyle(root).backgroundColor;
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
+
+    raf1 = requestAnimationFrame(function () {
+      raf1 = 0;
+      raf2 = requestAnimationFrame(function () {
+        raf2 = 0;
         root.classList.remove('theme-switching');
       });
     });
@@ -39,16 +51,23 @@
       }
     }
 
-    // Оновлення мета-тегу theme-color та динамічного favicon
+    // Оновлення мета-тегу theme-color та відкладене оновлення favicon (без спаму мережевих запитів)
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', mode === 'dark' ? '#0d0f12' : '#ffffff');
     }
 
-    const favicon = document.querySelector('link[rel="icon"]');
-    if (favicon) {
-      favicon.setAttribute('href', mode === 'dark' ? 'assets/images/logo.svg' : 'assets/images/logo-light.svg');
-    }
+    if (faviconTimer) clearTimeout(faviconTimer);
+    faviconTimer = setTimeout(function () {
+      faviconTimer = 0;
+      const favicon = document.querySelector('link[rel="icon"]');
+      if (favicon) {
+        const targetFavicon = activeMode === 'dark' ? 'assets/images/logo.svg' : 'assets/images/logo-light.svg';
+        if (favicon.getAttribute('href') !== targetFavicon) {
+          favicon.setAttribute('href', targetFavicon);
+        }
+      }
+    }, 140);
 
     // Автоматична підміна всіх зображень і SVG-іконок із data-theme-src-dark / data-theme-src-light
     document.querySelectorAll('[data-theme-src-dark][data-theme-src-light]').forEach(function (el) {
@@ -73,16 +92,22 @@
       }
       const iconEl = btn.querySelector('[data-theme-toggle-icon]');
       if (iconEl) {
-        iconEl.setAttribute('src', isLight ? 'assets/icons/icon_sun.svg' : 'assets/icons/icon_moon.svg');
+        const nextIcon = isLight ? 'assets/icons/icon_sun.svg' : 'assets/icons/icon_moon.svg';
+        if (iconEl.getAttribute('src') !== nextIcon) iconEl.setAttribute('src', nextIcon);
       }
     });
 
     window.dispatchEvent(new CustomEvent('lootradar:theme_changed', { detail: { theme: mode } }));
   }
 
-  function toggleTheme() {
-    const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    applyTheme(current === 'dark' ? 'light' : 'dark', true);
+  function toggleTheme(ev) {
+    if (ev && typeof ev.preventDefault === 'function') {
+      ev.preventDefault();
+    }
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - lastToggleAt < TOGGLE_COOLDOWN_MS) return;
+    lastToggleAt = now;
+    applyTheme(activeMode === 'dark' ? 'light' : 'dark', true);
   }
 
   function initThemeUI() {
@@ -96,7 +121,7 @@
 
   window.LootRadarTheme = {
     get: function () {
-      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      return activeMode;
     },
     set: function (mode) {
       applyTheme(mode, true);

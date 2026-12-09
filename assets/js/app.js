@@ -544,8 +544,17 @@
     if (ctaCountEl) ctaCountEl.textContent = String(gamesCount);
   }
 
+  function getSavedRankMode() {
+    try {
+      const v = localStorage.getItem('lootradar_rank_mode');
+      if (v === 'value' || v === 'community' || v === 'balanced') return v;
+    } catch (e) {}
+    return 'balanced';
+  }
+
   function getFilterStateFromForm() {
     const typeEl = document.querySelector('input[name="filter_type"]:checked');
+    const rankEl = document.querySelector('input[name="rank_mode"]:checked');
     const genreEl = document.getElementById('filter-genre');
     const platformEl = document.getElementById('filter-platform');
     const minDiscEl = document.getElementById('filter-min-discount');
@@ -553,6 +562,7 @@
     const sliderEl = document.getElementById('price-slider');
     return {
       type: typeEl ? typeEl.value : 'all',
+      rankMode: rankEl ? rankEl.value : getSavedRankMode(),
       genre: genreEl ? genreEl.value : '',
       platform: platformEl ? platformEl.value : '',
       minDiscount: minDiscEl ? Number(minDiscEl.value) || 0 : 0,
@@ -560,6 +570,39 @@
       maxPrice: sliderEl ? Number(sliderEl.value) : 2000,
       q: (currentRoute.query && currentRoute.query.q) ? currentRoute.query.q : ''
     };
+  }
+
+  /**
+   * Нормалізоване 0–100 багатокритеріальне ранжування (GG.deals Value vs HotUKDeals Community):
+   * - valueScore (0–100): глибина знижки + 5-річний Historical Low + Free - штраф за фейкову знижку
+   * - communityScore (0–100): Heat-Score спільноти + рейтинг Steam + логарифмічна довіра за числом відгуків
+   */
+  function computeDealScore(game, rankMode, favGenres) {
+    const heat = window.LootRadar.community.getHeatScore(game);
+    const hlPrice = game.historicalLow && Number.isFinite(game.historicalLow.price) ? game.historicalLow.price : 0;
+    const nearHl = !game.isHistoricalLow && hlPrice > 0 && game.currentPrice <= hlPrice * 1.12;
+
+    const rawValue =
+      Math.min(100, Number(game.discountPct) || 0) * 0.50 +
+      (game.isHistoricalLow ? 28 : (nearHl ? 16 : 0)) +
+      (game.isFree ? 40 : 0) -
+      (game.fakeDiscountFlag ? 45 : 0);
+    const valueScore = Math.max(0, Math.min(100, rawValue));
+
+    const logConfidence = Math.min(1, Math.log10(Math.max(10, Number(game.reviewCount) || 10)) / 6) * 15;
+    const rawCommunity =
+      (Number(heat.worthPct) || 50) * 0.55 +
+      (Number(game.steamRating) || 70) * 0.30 +
+      logConfidence;
+    const communityScore = Math.max(0, Math.min(100, rawCommunity));
+
+    const favBonus = (favGenres || []).some(function (fg) {
+      return game.genre.toLowerCase().indexOf(fg.toLowerCase()) !== -1;
+    }) ? 6 : 0;
+
+    if (rankMode === 'value') return valueScore * 0.85 + communityScore * 0.15 + favBonus;
+    if (rankMode === 'community') return valueScore * 0.15 + communityScore * 0.85 + favBonus;
+    return valueScore * 0.50 + communityScore * 0.50 + favBonus;
   }
 
   function updatePriceSliderVisual(sliderEl) {
@@ -580,6 +623,10 @@
     const radio = document.querySelector('input[name="filter_type"][value="' + CSS.escape(typeVal) + '"]');
     if (radio) radio.checked = true;
 
+    const rankVal = query.rank || getSavedRankMode();
+    const rankRadio = document.querySelector('input[name="rank_mode"][value="' + CSS.escape(rankVal) + '"]');
+    if (rankRadio) rankRadio.checked = true;
+
     const genreEl = document.getElementById('filter-genre');
     if (genreEl) genreEl.value = query.genre != null ? query.genre : '';
     const platEl = document.getElementById('filter-platform');
@@ -599,6 +646,7 @@
     if (currentRoute.name !== 'deals') return;
     const params = new URLSearchParams();
     if (filters.type && filters.type !== 'all') params.set('type', filters.type);
+    if (filters.rankMode && filters.rankMode !== 'balanced') params.set('rank', filters.rankMode);
     if (filters.genre) params.set('genre', filters.genre);
     if (filters.platform) params.set('platform', filters.platform);
     if (filters.minDiscount > 0) params.set('minDiscount', String(filters.minDiscount));
@@ -719,9 +767,9 @@
           pagination: { el: '.best-deals-pagination', clickable: true },
           navigation: { nextEl: '.best-deals-next', prevEl: '.best-deals-prev' },
           breakpoints: {
-            320: { slidesPerView: 1.15, spaceBetween: 12 },
-            640: { slidesPerView: 2, spaceBetween: 16 },
-            1024: { slidesPerView: 4, spaceBetween: 20 }
+            320: { slidesPerView: 1.18, centeredSlides: true, spaceBetween: 12 },
+            640: { slidesPerView: 2, centeredSlides: false, spaceBetween: 16 },
+            1024: { slidesPerView: 4, centeredSlides: false, spaceBetween: 20 }
           }
         });
       };
@@ -841,13 +889,33 @@
     if (persBanner && persText) {
       if (isAuth && favGenres.length > 0 && filters.sort === 'popular') {
         persBanner.classList.remove('hidden');
+        persBanner.classList.add('flex');
         persText.textContent = 'Персоналізовано для ' + window.LootRadar.auth.getUser().personaName + ' за жанрами: ' + favGenres.join(', ');
       } else {
         persBanner.classList.add('hidden');
+        persBanner.classList.remove('flex');
       }
     }
 
-    // Сортування
+    // Оновлення підказки формули пріоритету
+    const rankHintEl = document.getElementById('rank-mode-hint');
+    if (rankHintEl) {
+      if (filters.rankMode === 'value') {
+        rankHintEl.textContent = '85% ціна, знижка й 5р. мін. · 15% спільнота (фейки знижено)';
+      } else if (filters.rankMode === 'community') {
+        rankHintEl.textContent = '85% Heat-Score і рейтинг Steam · 15% ціна';
+      } else {
+        rankHintEl.textContent = '50% ціна й 5р. мін. · 50% Heat-Score і Steam';
+      }
+    }
+
+    // Сортування (нормалізована багатокритеріальна формула з вибором пріоритету)
+    const scoreCache = new Map();
+    if (filters.sort === 'popular') {
+      list.forEach(function (g) {
+        scoreCache.set(g.id, computeDealScore(g, filters.rankMode, favGenres));
+      });
+    }
     list.sort(function (a, b) {
       if (filters.sort === 'discount') return b.discountPct - a.discountPct || a.currentPrice - b.currentPrice;
       if (filters.sort === 'price-asc') return a.currentPrice - b.currentPrice || b.discountPct - a.discountPct;
@@ -855,12 +923,9 @@
       if (filters.sort === 'heat') {
         return window.LootRadar.community.getHeatScore(b).worthPct - window.LootRadar.community.getHeatScore(a).worthPct;
       }
-      // popular (з персональним пріоритетом улюблених жанрів)
-      const favA = favGenres.some(function (fg) { return a.genre.toLowerCase().indexOf(fg.toLowerCase()) !== -1; }) ? 150000 : 0;
-      const favB = favGenres.some(function (fg) { return b.genre.toLowerCase().indexOf(fg.toLowerCase()) !== -1; }) ? 150000 : 0;
-      const scoreA = (a.isFree ? 900000 : 0) + (a.isHistoricalLow ? 120000 : 0) + favA + a.reviewCount;
-      const scoreB = (b.isFree ? 900000 : 0) + (b.isHistoricalLow ? 120000 : 0) + favB + b.reviewCount;
-      return scoreB - scoreA;
+      const diff = (scoreCache.get(b.id) || 0) - (scoreCache.get(a.id) || 0);
+      if (Math.abs(diff) > 0.001) return diff;
+      return b.discountPct - a.discountPct;
     });
 
     // Активні чіпи фільтрів
@@ -1404,6 +1469,15 @@
       const curPinned = curComments.find(function (c) { return c.pinned && !c.softHidden; }) ||
         curComments.filter(function (c) { return !c.softHidden; }).sort(function (a, b) { return b.upvotes - a.upvotes; })[0] || null;
       const authed = window.LootRadar.auth.isLoggedIn();
+      const worthCls = curHeat.userVote === 'worthIt'
+        ? 'bg-brand text-onbrand border-brand'
+        : 'bg-surface-dark border-subtle text-ink hover:border-brand';
+      const doubtfulCls = curHeat.userVote === 'doubtful'
+        ? 'bg-amber-500 text-black border-amber-500'
+        : 'bg-surface-dark border-subtle text-muted hover:text-ink';
+      const skipCls = curHeat.userVote === 'skip'
+        ? 'bg-red-500 text-white border-red-500'
+        : 'bg-surface-dark border-subtle text-muted hover:text-red-500';
 
       discEl.innerHTML =
         '<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-subtle pb-5">' +
@@ -1412,9 +1486,9 @@
             '<p class="text-xs sm:text-sm text-muted mt-0.5">Жива оцінка вигідності угоди гравцями LootRadar (' + curHeat.total + ' голосів)</p>' +
           '</div>' +
           '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Голосування за пропозицію">' +
-            '<button type="button" data-heat-vote="worthIt" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all ' + (curHeat.userVote === 'worthIt' ? 'bg-brand text-onbrand border-brand' : 'bg-surface-dark border-subtle text-ink hover:border-brand') + '">👍 Варто брати · ' + curHeat.worthPct + '%</button>' +
-            '<button type="button" data-heat-vote="doubtful" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (curHeat.userVote === 'doubtful' ? 'bg-amber-500 text-black border-amber-500' : 'bg-surface-dark border-subtle text-muted hover:text-ink') + '">🤔 Сумнівно · ' + curHeat.doubtfulPct + '%</button>' +
-            '<button type="button" data-heat-vote="skip" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ' + (curHeat.userVote === 'skip' ? 'bg-red-500 text-white border-red-500' : 'bg-surface-dark border-subtle text-muted hover:text-red-500') + '">👎 Пропустити · ' + curHeat.skipPct + '%</button>' +
+            '<button type="button" data-heat-vote="worthIt" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-colors select-none ' + worthCls + '">👍 Варто брати · ' + curHeat.worthPct + '%</button>' +
+            '<button type="button" data-heat-vote="doubtful" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors select-none ' + doubtfulCls + '">🤔 Сумнівно · ' + curHeat.doubtfulPct + '%</button>' +
+            '<button type="button" data-heat-vote="skip" class="min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors select-none ' + skipCls + '">👎 Пропустити · ' + curHeat.skipPct + '%</button>' +
           '</div>' +
         '</header>' +
 
@@ -2140,6 +2214,17 @@
         });
       }
     }
+
+    // Слухачі перемикача пріоритету ранжування (Цифри вигоди / Баланс / Думка гравців)
+    document.querySelectorAll('input[name="rank_mode"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        try { localStorage.setItem('lootradar_rank_mode', radio.value); } catch (e) {}
+        const sortSel = document.getElementById('filter-sort');
+        if (sortSel && sortSel.value !== 'popular') sortSel.value = 'popular';
+        visibleFeedCount = PAGE_SIZE;
+        renderHomeFeed();
+      });
+    });
 
     // Скидання фільтрів
     function resetAllFilters() {
