@@ -145,7 +145,7 @@
           ></ul>
         </div>
 
-        <!-- Головна навігація SPA (Desktop — без окремого розділу Спільнота, згідно Figma Lab 4) -->
+        <!-- Головна навігація SPA (Desktop — без дублювання Обраного/Профілю, які є праворуч у панелі дій) -->
         <nav class="hidden lg:flex items-center gap-1 shrink-0" aria-label="Головна навігація SPA">
           <ul class="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
             <li>
@@ -155,19 +155,20 @@
               </a>
             </li>
             <li>
+              <button type="button" data-jump-free class="nav-link h-10 px-3 rounded-lg text-muted hover:text-ink hover:bg-surface inline-flex items-center gap-2 transition-colors select-none">
+                <img src="assets/icons/icon_free.svg" data-theme-src-dark="assets/icons/icon_free.svg" data-theme-src-light="assets/icons/icon_free-light.svg" alt="" class="w-4 h-4 shrink-0" width="16" height="16" aria-hidden="true">
+                <span>Роздачі</span>
+              </button>
+            </li>
+            <li>
               <a href="#/calculator" data-nav-route="calculator" class="nav-link h-10 px-3 rounded-lg text-muted hover:text-ink hover:bg-surface inline-flex items-center gap-2 transition-colors">
                 <img src="assets/icons/icon_calculator.svg" data-theme-src-dark="assets/icons/icon_calculator.svg" data-theme-src-light="assets/icons/icon_calculator-light.svg" alt="" class="w-4 h-4 shrink-0" width="16" height="16" aria-hidden="true">
                 <span>Калькулятор</span>
               </a>
             </li>
             <li>
-              <a href="#/wishlist" data-nav-route="wishlist" class="nav-link h-10 px-3 rounded-lg text-muted hover:text-ink hover:bg-surface inline-flex items-center gap-2 transition-colors">
-                <span>Обране</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/profile" data-nav-route="profile" class="nav-link h-10 px-3 rounded-lg text-muted hover:text-ink hover:bg-surface inline-flex items-center gap-2 transition-colors">
-                <span>Профіль</span>
+              <a href="#/feedback" data-nav-route="feedback" class="nav-link h-10 px-3 rounded-lg text-muted hover:text-ink hover:bg-surface inline-flex items-center gap-2 transition-colors">
+                <span>Контакти</span>
               </a>
             </li>
           </ul>
@@ -203,6 +204,7 @@
           <li>
             <a
               href="#/wishlist"
+              data-nav-icon-route="wishlist"
               class="relative flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-surface border border-subtle text-muted hover:text-ink hover:border-brand active:bg-surface-hover transition-colors select-none"
               title="Мій список бажаного Steam"
             >
@@ -332,6 +334,11 @@
           <a href="#/feedback" class="mobile-nav-link col-span-2 min-h-[44px] px-3 rounded-lg bg-brand/10 border border-brand/30 text-brand flex items-center justify-center gap-2">
             <i class="fa-solid fa-envelope" aria-hidden="true"></i> Зворотний зв'язок
           </a>
+          <div id="mobile-auth-slot" class="col-span-2 sm:hidden">
+            <button type="button" onclick="window.openSteamLoginModal()" class="w-full min-h-[44px] px-3 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold flex items-center justify-center gap-2 select-none">
+              <i class="fa-brands fa-steam" aria-hidden="true"></i> Увійти через Steam
+            </button>
+          </div>
         </div>
       </nav>
     </header>
@@ -368,7 +375,7 @@
               <div class="lg:col-span-7 flex flex-col items-start text-left">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/30 text-xs font-bold text-brand mb-4">
                   <span class="w-2 h-2 rounded-full bg-brand animate-pulse" aria-hidden="true"></span>
-                  <span id="hero-db-badge">Steam UAH · 5-річна історія цін · JSON Fetch API</span>
+                  <span id="hero-db-badge">Steam UAH · 5-річна історія цін · Без фейкових знижок</span>
                 </div>
 
                 <h1 id="hero-main-title" class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold font-headings text-ink leading-[1.12] tracking-tight mb-3">
@@ -405,20 +412,26 @@
                   </button>
                 </div>
 
-                <!-- Живі метрики з assets/data/games.json -->
+                <!-- Живі інтерактивні метрики з assets/data/games.json -->
                 <ul class="flex flex-wrap items-center gap-2.5" aria-label="Живі метрики каталогу LootRadar">
-                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-sm">
-                    <strong id="metric-total-deals" class="font-extrabold text-brand tabular-nums">540</strong>
-                    <span class="text-muted">позицій у базі</span>
+                  <li>
+                    <button type="button" id="hero-metric-all-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle hover:border-brand text-xs sm:text-sm transition-colors select-none">
+                      <strong id="metric-total-deals" class="font-extrabold text-brand tabular-nums">540</strong>
+                      <span class="text-muted">позицій у базі</span>
+                    </button>
                   </li>
-                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-sm">
-                    <strong id="metric-hl-count" class="font-extrabold text-brand tabular-nums">170</strong>
-                    <span class="text-muted">Historical Low</span>
+                  <li>
+                    <button type="button" id="hero-metric-hl-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle hover:border-brand text-xs sm:text-sm transition-colors select-none">
+                      <strong id="metric-hl-count" class="font-extrabold text-brand tabular-nums">170</strong>
+                      <span class="text-muted">Historical Low</span>
+                    </button>
                   </li>
-                  <li class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-brand/40 text-xs sm:text-sm">
-                    <span class="w-2 h-2 rounded-full bg-brand animate-ping" aria-hidden="true"></span>
-                    <strong id="metric-free-count" class="font-extrabold text-brand tabular-nums">4</strong>
-                    <span class="text-ink font-semibold">100% роздачі</span>
+                  <li>
+                    <button type="button" id="hero-metric-free-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-brand/40 hover:border-brand text-xs sm:text-sm transition-colors select-none">
+                      <span class="w-2 h-2 rounded-full bg-brand animate-ping" aria-hidden="true"></span>
+                      <strong id="metric-free-count" class="font-extrabold text-brand tabular-nums">4</strong>
+                      <span class="text-ink font-semibold">100% роздачі</span>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -448,12 +461,12 @@
           </div>
         </section>
 
-        <!-- Закріплена панель фільтрів із URL-синхронізацією та пресетами (User Story #1) -->
-        <section id="filter-bar" class="relative lg:sticky lg:top-16 z-40 bg-surface-elevated/95 backdrop-blur-md border-y border-subtle shadow-sm py-3 transition-colors" aria-labelledby="filter-bar-heading">
+        <!-- Закріплена панель фільтрів із URL-синхронізацією, пресетами та швидким переходом до стрічки (User Story #1) -->
+        <section id="filter-bar" class="relative lg:sticky lg:top-16 z-40 bg-surface-elevated/95 backdrop-blur-md border-y border-subtle shadow-sm py-2.5 transition-colors" aria-labelledby="filter-bar-heading">
           <h2 id="filter-bar-heading" class="sr-only">Фільтри каталогу ігор Steam</h2>
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2.5">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
 
-            <form id="catalog-filter-form" class="min-w-0 space-y-2.5">
+            <form id="catalog-filter-form" class="min-w-0 space-y-2">
               <!-- Рядок 1: Швидкі перемикачі типу угоди + Просторий повзунок максимальної ціни -->
               <div class="min-w-0 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
                 <fieldset class="relative min-w-0 w-full max-w-full lg:w-auto flex items-center overflow-x-auto no-scrollbar bg-surface p-1 rounded-xl border border-subtle gap-1 shrink-0">
@@ -541,69 +554,74 @@
               </div>
             </form>
 
-            <!-- Рядок активних фільтрів та збережених пресетів (LocalStorage) -->
-            <div class="flex flex-wrap items-center justify-between gap-2 min-h-[36px] text-xs">
+            <!-- Рядок активних фільтрів, пресетів та швидкого переходу до стрічки знижок -->
+            <div class="flex flex-wrap items-center justify-between gap-2 min-h-[38px] text-xs">
               <div id="active-filter-chips" class="flex flex-wrap items-center gap-2"></div>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2 ml-auto">
                 <div id="saved-presets-bar" class="flex flex-wrap items-center gap-2"></div>
-                <button type="button" id="save-preset-btn" class="min-h-[34px] px-3 py-1 rounded-lg bg-surface border border-subtle hover:border-brand text-muted hover:text-brand font-semibold transition-colors">
+                <button type="button" id="save-preset-btn" class="min-h-[38px] px-3 py-1 rounded-lg bg-surface border border-subtle hover:border-brand text-muted hover:text-brand font-semibold transition-colors select-none">
                   <i class="fa-regular fa-bookmark mr-1" aria-hidden="true"></i>Зберегти пресет
                 </button>
-                <button type="button" id="reset-filters-btn" class="hidden min-h-[34px] px-3 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-400 font-semibold hover:bg-red-500/20 transition-colors">
+                <button type="button" id="reset-filters-btn" class="hidden min-h-[38px] px-3 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-400 font-semibold hover:bg-red-500/20 transition-colors select-none">
                   Скинути всі
+                </button>
+                <button type="button" id="jump-to-feed-btn" class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover active:bg-brand-active text-onbrand font-bold text-xs transition-colors shadow-sm select-none shrink-0">
+                  <span>До стрічки</span>
+                  <span id="filter-match-count" class="px-1.5 py-0.5 rounded bg-black/15 tabular-nums font-extrabold">416</span>
+                  <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Секція "Найкраще зараз" (Top Verified Deals Carousel — Swiper.js v11 CDN) -->
-        <section id="best-deals-section" class="py-10 lg:py-12 border-b border-subtle" aria-labelledby="best-deals-heading">
+        <!-- Секція "Найкраще зараз" (Компактна карусель топ-знижок — Swiper.js v11 CDN) -->
+        <section id="best-deals-section" class="py-6 lg:py-7 border-b border-subtle" aria-labelledby="best-deals-heading">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <header class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
-              <div>
-                <h2 id="best-deals-heading" class="text-2xl sm:text-3xl font-extrabold font-headings text-ink">Найкраще зараз</h2>
-                <p class="text-xs sm:text-sm text-muted mt-1">Автоматичний відбір топ-знижок та перевірених Historical Low у Steam</p>
+            <header class="flex items-center justify-between mb-4 gap-3">
+              <div class="min-w-0">
+                <h2 id="best-deals-heading" class="text-xl sm:text-2xl font-extrabold font-headings text-ink">Найкраще зараз</h2>
+                <p class="text-xs text-muted mt-0.5">Автоматичний відбір топ-знижок та перевірених Historical Low у Steam</p>
               </div>
-              <div class="flex items-center gap-2" role="group" aria-label="Керування каруселлю найкращих знижок">
-                <button type="button" class="best-deals-prev w-10 h-10 rounded-xl bg-surface border border-subtle hover:border-brand text-muted hover:text-brand flex items-center justify-center transition-colors" aria-label="Попередні знижки">
+              <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Керування каруселлю найкращих знижок">
+                <button type="button" class="best-deals-prev w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface border border-subtle hover:border-brand text-muted hover:text-brand flex items-center justify-center transition-colors select-none" aria-label="Попередні знижки">
                   <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="best-deals-next w-10 h-10 rounded-xl bg-surface border border-subtle hover:border-brand text-muted hover:text-brand flex items-center justify-center transition-colors" aria-label="Наступні знижки">
+                <button type="button" class="best-deals-next w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface border border-subtle hover:border-brand text-muted hover:text-brand flex items-center justify-center transition-colors select-none" aria-label="Наступні знижки">
                   <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
                 </button>
               </div>
             </header>
 
-            <div class="swiper best-deals-swiper min-h-[345px]">
+            <div class="swiper best-deals-swiper min-h-[245px]">
               <div id="best-deals-wrapper" class="swiper-wrapper">
                 <!-- Динамічно рендериться з assets/data/games.json через Fetch API -->
-                <div class="swiper-slide min-h-[340px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
-                <div class="swiper-slide min-h-[340px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
-                <div class="swiper-slide min-h-[340px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
-                <div class="swiper-slide min-h-[340px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
+                <div class="swiper-slide min-h-[240px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
+                <div class="swiper-slide min-h-[240px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
+                <div class="swiper-slide min-h-[240px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
+                <div class="swiper-slide min-h-[240px] rounded-2xl bg-surface border border-subtle animate-pulse"></div>
               </div>
             </div>
-            <div class="mt-5 flex justify-center">
+            <div class="mt-3 flex justify-center">
               <div class="swiper-pagination best-deals-pagination"></div>
             </div>
           </div>
         </section>
 
-        <!-- Хаб 100% Free роздач із живим таймером та експортом в ICS-календар (Lab 1 & 2) -->
-        <section id="free-hub-section" class="py-10 lg:py-12 border-b border-subtle bg-surface-elevated/60" aria-labelledby="free-hub-heading">
+        <!-- Хаб 100% Free роздач із живим таймером та експортом в ICS-календар (компактний формат) -->
+        <section id="free-hub-section" class="py-6 lg:py-7 border-b border-subtle bg-surface-elevated/60" aria-labelledby="free-hub-heading">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <header class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
-              <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-brand/10 border border-brand/30 text-xs font-bold text-brand mb-2">
-                  <img src="assets/icons/icon_free.svg" data-theme-src-dark="assets/icons/icon_free.svg" data-theme-src-light="assets/icons/icon_free-light.svg" alt="" class="w-3.5 h-3.5" width="14" height="14" aria-hidden="true">
-                  100% Безкоштовно на Steam
-                </div>
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <h2 id="free-hub-heading" class="text-xl sm:text-2xl font-extrabold font-headings text-ink">Активні роздачі та Free Weekends</h2>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand/10 border border-brand/30 text-[11px] font-bold text-brand">
+                  <img src="assets/icons/icon_free.svg" data-theme-src-dark="assets/icons/icon_free.svg" data-theme-src-light="assets/icons/icon_free-light.svg" alt="" class="w-3.5 h-3.5" width="14" height="14" aria-hidden="true">
+                  100% Free Steam
+                </span>
               </div>
               <span class="text-xs text-muted">Натисніть «.ics», щоб зберегти дедлайн у календар</span>
             </header>
-            <div id="free-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            <div id="free-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
           </div>
         </section>
 
@@ -655,52 +673,54 @@
           </div>
         </section>
 
-        <!-- Компактний блок "Чому ми створили LootRadar?" (4 картки з Figma 01_Home, тематичні SVG) -->
-        <section id="why-us" class="py-12 lg:py-16" aria-labelledby="why-us-heading">
+        <!-- Компактний блок "Чому ми створили LootRadar?" (4 картки в 1 ряд на desktop, тематичні SVG) -->
+        <section id="why-us" class="py-8 lg:py-10" aria-labelledby="why-us-heading">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <header class="mb-8 max-w-2xl">
-              <h2 id="why-us-heading" class="text-2xl sm:text-3xl font-extrabold font-headings text-ink">Чому ми створили LootRadar?</h2>
-              <p class="text-sm text-muted mt-1.5">Проблема фейкових знижок і розпорошених роздач, з якою стикається кожен геймер у Steam, та наше точне рішення.</p>
+            <header class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h2 id="why-us-heading" class="text-xl sm:text-2xl font-extrabold font-headings text-ink">Чому ми створили LootRadar?</h2>
+                <p class="text-xs sm:text-sm text-muted mt-1">Проблема фейкових знижок і розпорошених роздач у Steam та наше точне рішення.</p>
+              </div>
             </header>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
-              <article class="flex items-start gap-4 p-5 rounded-2xl bg-surface border border-subtle">
-                <div class="w-12 h-12 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
-                  <img src="assets/icons/icon_historical_low.svg" data-theme-src-dark="assets/icons/icon_historical_low.svg" data-theme-src-light="assets/icons/icon_historical_low-light.svg" alt="" class="w-7 h-7 object-contain" width="28" height="28" aria-hidden="true">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <article class="flex lg:flex-col items-start gap-3 p-4 rounded-2xl bg-surface border border-subtle">
+                <div class="w-11 h-11 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
+                  <img src="assets/icons/icon_historical_low.svg" data-theme-src-dark="assets/icons/icon_historical_low.svg" data-theme-src-light="assets/icons/icon_historical_low-light.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
                 </div>
                 <div>
-                  <h3 class="text-base font-bold font-headings text-ink mb-1">Historical Low та 5-річна історія</h3>
-                  <p class="text-xs sm:text-sm text-muted leading-relaxed">Відстежуємо мінімальну ціну кожної гри за 5 років у Steam (UAH) та викриваємо штучні націнки перед розпродажами.</p>
+                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Historical Low та 5-річна історія</h3>
+                  <p class="text-xs text-muted leading-relaxed">Відстежуємо мінімальну ціну кожної гри за 5 років у Steam (UAH) та викриваємо штучні націнки.</p>
                 </div>
               </article>
 
-              <article class="flex items-start gap-4 p-5 rounded-2xl bg-surface border border-subtle">
-                <div class="w-12 h-12 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
-                  <img src="assets/icons/icon_community_insights.svg" data-theme-src-dark="assets/icons/icon_community_insights.svg" data-theme-src-light="assets/icons/icon_community_insights-light.svg" alt="" class="w-7 h-7 object-contain" width="28" height="28" aria-hidden="true">
+              <article class="flex lg:flex-col items-start gap-3 p-4 rounded-2xl bg-surface border border-subtle">
+                <div class="w-11 h-11 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
+                  <img src="assets/icons/icon_community_insights.svg" data-theme-src-dark="assets/icons/icon_community_insights.svg" data-theme-src-light="assets/icons/icon_community_insights-light.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
                 </div>
                 <div>
-                  <h3 class="text-base font-bold font-headings text-ink mb-1">Поради спільноти на сторінці гри</h3>
-                  <p class="text-xs sm:text-sm text-muted leading-relaxed">Оцінки Heat-Score («Варто брати / Пропустити»), закріплені Pinned Insights та захист від спаму безпосередньо на картці гри.</p>
+                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Поради спільноти на сторінці гри</h3>
+                  <p class="text-xs text-muted leading-relaxed">Оцінки Heat-Score («Варто брати / Пропустити»), Pinned Insights та антиспам прямо на картці гри.</p>
                 </div>
               </article>
 
-              <article class="flex items-start gap-4 p-5 rounded-2xl bg-surface border border-subtle">
-                <div class="w-12 h-12 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
-                  <img src="assets/icons/icon-filter.svg" data-theme-src-dark="assets/icons/icon-filter.svg" data-theme-src-light="assets/icons/icon-filter-light.svg" alt="" class="w-7 h-7 object-contain" width="28" height="28" aria-hidden="true">
+              <article class="flex lg:flex-col items-start gap-3 p-4 rounded-2xl bg-surface border border-subtle">
+                <div class="w-11 h-11 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
+                  <img src="assets/icons/icon-filter.svg" data-theme-src-dark="assets/icons/icon-filter.svg" data-theme-src-light="assets/icons/icon-filter-light.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
                 </div>
                 <div>
-                  <h3 class="text-base font-bold font-headings text-ink mb-1">Миттєва фільтрація та пресети</h3>
-                  <p class="text-xs sm:text-sm text-muted leading-relaxed">Фільтруй 540+ тайтлів за жанром, платформою, ціною, українською локалізацією та підтримкою Steam Deck без перезавантаження.</p>
+                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Миттєва фільтрація та пресети</h3>
+                  <p class="text-xs text-muted leading-relaxed">Фільтруй 540+ тайтлів за жанром, ОС, ціною, українською локалізацією та Steam Deck без перезавантаження.</p>
                 </div>
               </article>
 
-              <article class="flex items-start gap-4 p-5 rounded-2xl bg-surface border border-subtle">
-                <div class="w-12 h-12 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
-                  <img src="assets/icons/icon_smart_alerts.svg" data-theme-src-dark="assets/icons/icon_smart_alerts.svg" data-theme-src-light="assets/icons/icon_smart_alerts-light.svg" alt="" class="w-7 h-7 object-contain" width="28" height="28" aria-hidden="true">
+              <article class="flex lg:flex-col items-start gap-3 p-4 rounded-2xl bg-surface border border-subtle">
+                <div class="w-11 h-11 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center shrink-0">
+                  <img src="assets/icons/icon_smart_alerts.svg" data-theme-src-dark="assets/icons/icon_smart_alerts.svg" data-theme-src-light="assets/icons/icon_smart_alerts-light.svg" alt="" class="w-6 h-6 object-contain" width="24" height="24" aria-hidden="true">
                 </div>
                 <div>
-                  <h3 class="text-base font-bold font-headings text-ink mb-1">Розумні цінові алерти та калькулятор</h3>
-                  <p class="text-xs sm:text-sm text-muted leading-relaxed">Задавай власну цільову ціну у Wishlist та прогнозуй бюджет на 5 сезонних розпродажів Steam із урахуванням банківської конвертації.</p>
+                  <h3 class="text-sm font-bold font-headings text-ink mb-1">Розумні алерти та калькулятор</h3>
+                  <p class="text-xs text-muted leading-relaxed">Задавай цільову ціну у Wishlist та прогнозуй бюджет на 5 сезонних розпродажів Steam із комісією банку.</p>
                 </div>
               </article>
             </div>

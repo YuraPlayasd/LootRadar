@@ -158,12 +158,35 @@
     }
   }
 
+  function scrollToHomeSection(sectionId) {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    const header = document.querySelector('header');
+    const filterBar = document.getElementById('filter-bar');
+    const headerH = header ? header.offsetHeight : 64;
+    const isDesktopStickyFilter =
+      window.innerWidth >= 1024 &&
+      filterBar &&
+      sectionId !== 'filter-bar';
+    const filterH = isDesktopStickyFilter ? filterBar.offsetHeight : 0;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - filterH - 10);
+    window.scrollTo({ top: top, behavior: 'smooth' });
+  }
+
   function updateNavHighlights(routeName) {
     document.querySelectorAll('[data-nav-route]').forEach(function (link) {
       const active = link.getAttribute('data-nav-route') === routeName;
       link.classList.toggle('bg-brand/15', active);
       link.classList.toggle('text-brand', active);
       link.classList.toggle('text-muted', !active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('[data-nav-icon-route]').forEach(function (link) {
+      const active = link.getAttribute('data-nav-icon-route') === routeName;
+      link.classList.toggle('border-brand', active);
+      link.classList.toggle('border-subtle', !active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -204,7 +227,13 @@
       if (window.LootRadar && window.LootRadar.data.isReady()) {
         renderHomeFeed();
       }
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (Object.keys(currentRoute.query).length > 0) {
+        setTimeout(function () {
+          scrollToHomeSection('deal-feed-section');
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     } else if (currentRoute.name === 'game') {
       renderGameDetailPage(currentRoute.param);
       if (currentRoute.query.scroll === 'discussion') {
@@ -268,6 +297,26 @@
           '<button type="button" onclick="window.openSteamLoginModal()" class="inline-flex items-center justify-center h-10 px-3.5 text-xs sm:text-sm font-bold text-onbrand bg-brand hover:bg-brand-hover active:bg-brand-active rounded-lg transition-all shadow-sm gap-2 whitespace-nowrap">' +
             '<i class="fa-brands fa-steam text-sm" aria-hidden="true"></i>' +
             '<span>Увійти<span class="hidden xl:inline"> через Steam</span></span>' +
+          '</button>';
+      }
+    }
+
+    const mobAuth = document.getElementById('mobile-auth-slot');
+    if (mobAuth) {
+      if (window.LootRadar.auth.isLoggedIn()) {
+        const user = window.LootRadar.auth.getUser();
+        mobAuth.innerHTML =
+          '<div class="flex items-center gap-2">' +
+            '<a href="#/profile" class="flex-1 min-h-[44px] px-3 rounded-lg bg-surface border border-brand/50 text-ink flex items-center gap-2 truncate">' +
+              '<i class="fa-brands fa-steam text-brand shrink-0" aria-hidden="true"></i>' +
+              '<span class="truncate">' + escapeHtml(user.personaName) + '</span>' +
+            '</a>' +
+            '<button type="button" onclick="window.handleLogoutSite()" class="min-h-[44px] px-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 font-bold text-xs shrink-0">Вийти</button>' +
+          '</div>';
+      } else {
+        mobAuth.innerHTML =
+          '<button type="button" onclick="window.openSteamLoginModal()" class="w-full min-h-[44px] px-3 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold flex items-center justify-center gap-2 select-none">' +
+            '<i class="fa-brands fa-steam" aria-hidden="true"></i> Увійти через Steam' +
           '</button>';
       }
     }
@@ -452,8 +501,7 @@
       const trimmed = String(q || '').trim();
       navigateTo(trimmed ? '#/?q=' + encodeURIComponent(trimmed) : '#/');
       setTimeout(function () {
-        const feed = document.getElementById('filter-bar');
-        if (feed) feed.scrollIntoView({ behavior: 'smooth' });
+        scrollToHomeSection('deal-feed-section');
       }, 100);
     }
 
@@ -589,7 +637,7 @@
       const inWl = window.LootRadar.wishlist.has(id);
       btn.setAttribute('aria-pressed', String(inWl));
       if (style === 'card') {
-        btn.className = 'absolute top-2.5 left-2.5 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ' +
+        btn.className = 'absolute top-2 left-2 w-10 h-10 rounded-xl border flex items-center justify-center transition-colors select-none ' +
           (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand');
       } else if (style === 'detail') {
         btn.className = 'min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ' +
@@ -623,35 +671,35 @@
       const heat = window.LootRadar.community.getHeatScore(g);
       return (
         '<article class="swiper-slide group flex flex-col bg-surface border border-subtle hover:border-brand/60 rounded-2xl overflow-hidden transition-all shadow-sm">' +
-          '<div class="relative aspect-[16/9] overflow-hidden isolate bg-surface-dark">' +
+          '<div class="relative aspect-[460/215] overflow-hidden isolate bg-surface-dark">' +
             '<a href="#/game/' + encodeURIComponent(g.id) + '" class="block w-full h-full">' +
               '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
             '</a>' +
-            '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="card" aria-pressed="' + String(inWl) + '" class="absolute top-2.5 left-2.5 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand') + '" aria-label="Додати ' + escapeHtml(g.title) + ' у список бажаного">' +
+            '<button type="button" data-wl-toggle="' + escapeHtml(g.id) + '" data-wl-style="card" aria-pressed="' + String(inWl) + '" class="absolute top-2 left-2 w-10 h-10 rounded-xl border flex items-center justify-center transition-colors select-none ' + (inWl ? 'bg-brand text-onbrand border-brand' : 'bg-surface/90 text-ink border-subtle hover:border-brand') + '" aria-label="Додати ' + escapeHtml(g.title) + ' у список бажаного">' +
               '<i class="fa-solid fa-heart text-xs" aria-hidden="true"></i>' +
             '</button>' +
-            '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">-' + g.discountPct + '%</span>' +
+            '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">-' + g.discountPct + '%</span>' +
           '</div>' +
-          '<div class="p-4 flex flex-col flex-1 justify-between gap-2.5">' +
+          '<div class="p-3 flex flex-col flex-1 justify-between gap-2">' +
             '<div>' +
-              '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">' +
-                (g.isHistoricalLow ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-brand/15 text-brand border border-brand/30">Historical Low</span>' : '') +
-                '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-dark text-muted border border-subtle">Deck: ' + escapeHtml(g.steamDeck) + '</span>' +
+              '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
+                '<div class="flex flex-wrap items-center gap-1">' +
+                  (g.isHistoricalLow ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-brand/15 text-brand border border-brand/30">Historical Low</span>' : '') +
+                  '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-dark text-muted border border-subtle">Deck: ' + escapeHtml(g.steamDeck) + '</span>' +
+                '</div>' +
+                '<a href="#/game/' + encodeURIComponent(g.id) + '?scroll=discussion" class="text-[11px] font-bold text-brand hover:underline shrink-0" title="Оцінка спільноти Heat-Score">👍 ' + heat.worthPct + '%</a>' +
               '</div>' +
-              '<h3 class="text-sm sm:text-base font-bold text-ink group-hover:text-brand transition-colors line-clamp-1">' +
+              '<h3 class="text-sm font-bold text-ink group-hover:text-brand transition-colors line-clamp-1">' +
                 '<a href="#/game/' + encodeURIComponent(g.id) + '">' + escapeHtml(g.title) + '</a>' +
               '</h3>' +
               '<p class="text-[11px] text-muted mt-0.5 truncate">' + escapeHtml(g.developer) + ' · ★ ' + g.steamRating + '%</p>' +
             '</div>' +
-            '<div class="pt-2.5 border-t border-subtle space-y-2.5">' +
-              '<div class="flex items-baseline justify-between gap-2">' +
-                '<div class="flex items-baseline gap-2">' +
-                  '<strong class="text-lg font-extrabold text-ink tabular-nums">' + formatUAH(g.currentPrice) + '</strong>' +
-                  '<del class="text-xs text-muted tabular-nums">' + formatUAH(g.basePrice) + '</del>' +
-                '</div>' +
-                '<a href="#/game/' + encodeURIComponent(g.id) + '?scroll=discussion" class="text-[11px] font-bold text-brand hover:underline" title="Оцінка спільноти Heat-Score">👍 ' + heat.worthPct + '%</a>' +
+            '<div class="pt-2 border-t border-subtle flex items-center justify-between gap-2">' +
+              '<div class="flex items-baseline gap-1.5 min-w-0">' +
+                '<strong class="text-base font-extrabold text-ink tabular-nums">' + formatUAH(g.currentPrice) + '</strong>' +
+                '<del class="text-[11px] text-muted tabular-nums truncate">' + formatUAH(g.basePrice) + '</del>' +
               '</div>' +
-              '<a href="#/game/' + encodeURIComponent(g.id) + '" class="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs transition-colors">Дослідити гру</a>' +
+              '<a href="#/game/' + encodeURIComponent(g.id) + '" class="min-h-[36px] inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs transition-colors shrink-0">До гри <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i></a>' +
             '</div>' +
           '</div>' +
         '</article>'
@@ -693,23 +741,23 @@
     grid.innerHTML = freeGames.map(function (g) {
       return (
         '<article class="flex flex-col justify-between bg-surface border border-brand/40 rounded-2xl overflow-hidden shadow-sm">' +
-          '<a href="#/game/' + encodeURIComponent(g.id) + '" class="relative block aspect-[16/9] overflow-hidden bg-surface-dark">' +
+          '<a href="#/game/' + encodeURIComponent(g.id) + '" class="relative block aspect-[460/215] overflow-hidden isolate bg-surface-dark">' +
             '<img src="' + escapeHtml(g.cover) + '" onerror="this.src=\'' + COVER_FALLBACK_SVG + '\'" alt="' + escapeHtml(g.title) + '" width="460" height="215" loading="lazy" class="w-full h-full object-cover">' +
-            '<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-brand text-onbrand">FREE -100%</span>' +
+            '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brand text-onbrand">FREE -100%</span>' +
           '</a>' +
-          '<div class="p-4 flex flex-col flex-1 justify-between gap-3">' +
+          '<div class="p-3 flex flex-col flex-1 justify-between gap-2">' +
             '<div>' +
               '<h3 class="text-sm font-bold text-ink line-clamp-1"><a href="#/game/' + encodeURIComponent(g.id) + '" class="hover:text-brand">' + escapeHtml(g.title) + '</a></h3>' +
-              '<p class="text-[11px] text-muted mt-1 line-clamp-2">' + escapeHtml(g.freeNote || 'Обмежена безкоштовна роздача на Steam.') + '</p>' +
+              '<p class="text-[11px] text-muted mt-0.5 line-clamp-1">' + escapeHtml(g.freeNote || 'Обмежена безкоштовна роздача на Steam.') + '</p>' +
             '</div>' +
-            '<div class="space-y-2">' +
-              '<div class="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-surface-dark border border-subtle">' +
+            '<div class="space-y-1.5">' +
+              '<div class="flex items-center justify-between text-[11px] px-2.5 py-1 rounded-lg bg-surface-dark border border-subtle">' +
                 '<span class="text-muted">До кінця:</span>' +
                 '<time data-countdown="' + escapeHtml(g.freeUntil) + '" class="font-extrabold text-brand tabular-nums">' + formatCountdown(g.freeUntil) + '</time>' +
               '</div>' +
-              '<div class="flex items-center gap-2">' +
-                '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs">Забрати</a>' +
-                '<button type="button" data-download-ics="' + escapeHtml(g.id) + '" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-surface-dark border border-subtle hover:border-brand text-ink text-xs font-bold" title="Завантажити нагадування .ics у календар">.ics</button>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<a href="' + escapeHtml(g.steamUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-brand hover:bg-brand-hover text-onbrand font-bold text-xs">Забрати</a>' +
+                '<button type="button" data-download-ics="' + escapeHtml(g.id) + '" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-surface-dark border border-subtle hover:border-brand text-ink text-xs font-bold select-none" title="Завантажити нагадування .ics у календар">.ics</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -830,6 +878,9 @@
       }).join('');
     }
     if (resetBtn) resetBtn.classList.toggle('hidden', chips.length === 0);
+
+    const matchCountEl = document.getElementById('filter-match-count');
+    if (matchCountEl) matchCountEl.textContent = String(list.length);
 
     const sliced = list.slice(0, visibleFeedCount);
     if (subtitleEl) {
@@ -1996,14 +2047,55 @@
       });
     }
 
-    // Hero CTA кнопки
+    // Hero CTA кнопки та інтерактивні метрики
     const exploreBtn = document.getElementById('hero-explore-btn');
     if (exploreBtn) {
       exploreBtn.addEventListener('click', function () {
-        const bar = document.getElementById('filter-bar');
-        if (bar) bar.scrollIntoView({ behavior: 'smooth' });
+        scrollToHomeSection('filter-bar');
       });
     }
+    const jumpFeedBtn = document.getElementById('jump-to-feed-btn');
+    if (jumpFeedBtn) {
+      jumpFeedBtn.addEventListener('click', function () {
+        scrollToHomeSection('deal-feed-section');
+      });
+    }
+    const metricAllBtn = document.getElementById('hero-metric-all-btn');
+    if (metricAllBtn) {
+      metricAllBtn.addEventListener('click', function () {
+        const allRadio = document.querySelector('input[name="filter_type"][value="all"]');
+        if (allRadio) allRadio.checked = true;
+        visibleFeedCount = PAGE_SIZE;
+        renderHomeFeed();
+        scrollToHomeSection('deal-feed-section');
+      });
+    }
+    const metricHlBtn = document.getElementById('hero-metric-hl-btn');
+    if (metricHlBtn) {
+      metricHlBtn.addEventListener('click', function () {
+        const hlRadio = document.querySelector('input[name="filter_type"][value="historical-low"]');
+        if (hlRadio) hlRadio.checked = true;
+        visibleFeedCount = PAGE_SIZE;
+        renderHomeFeed();
+        scrollToHomeSection('deal-feed-section');
+      });
+    }
+    function goToFreeHub() {
+      if (currentRoute.name !== 'home') {
+        navigateTo('#/');
+        setTimeout(function () {
+          scrollToHomeSection('free-hub-section');
+        }, 120);
+      } else {
+        scrollToHomeSection('free-hub-section');
+      }
+    }
+    const metricFreeBtn = document.getElementById('hero-metric-free-btn');
+    if (metricFreeBtn) metricFreeBtn.addEventListener('click', goToFreeHub);
+    document.querySelectorAll('[data-jump-free]').forEach(function (btn) {
+      btn.addEventListener('click', goToFreeHub);
+    });
+
     const heroSyncBtn = document.getElementById('hero-steam-sync-btn');
     if (heroSyncBtn) {
       heroSyncBtn.addEventListener('click', function () {
@@ -2063,6 +2155,10 @@
         updatePriceSliderVisual(sl);
       }
       currentRoute.query.q = '';
+      ['global-search', 'mobile-global-search'].forEach(function (id) {
+        const inp = document.getElementById(id);
+        if (inp) inp.value = '';
+      });
       visibleFeedCount = PAGE_SIZE;
       renderHomeFeed();
     }
@@ -2133,7 +2229,13 @@
       const clearChip = ev.target.closest('[data-clear-chip]');
       if (clearChip) {
         const field = clearChip.getAttribute('data-clear-chip');
-        if (field === 'q') currentRoute.query.q = '';
+        if (field === 'q') {
+          currentRoute.query.q = '';
+          ['global-search', 'mobile-global-search'].forEach(function (id) {
+            const inp = document.getElementById(id);
+            if (inp) inp.value = '';
+          });
+        }
         else if (field === 'type') document.querySelector('input[name="filter_type"][value="all"]').checked = true;
         else if (field === 'genre') document.getElementById('filter-genre').value = '';
         else if (field === 'platform') document.getElementById('filter-platform').value = '';
